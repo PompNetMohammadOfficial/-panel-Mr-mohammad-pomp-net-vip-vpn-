@@ -1,6 +1,18 @@
 name: Docker build and runtime smoke test
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "login.html"
+      - "subpage.html"
+      - "pompTelegram.html"
+      - "index.html"
+      - "entrypoint.sh"
+      - "Caddyfile"
+      - "railway.json"
+      - ".github/workflows/docker-build.yml"
   push:
     branches: [main]
     paths:
