@@ -11,6 +11,7 @@ COPY login.html web/html/login.html
 COPY subpage.html web/html/settings/panel/subscription/subpage.html
 COPY pompTelegram.html web/html/component/pompTelegram.html
 COPY index.html web/html/index.html
+COPY announcements.html /app/announcements/index.html
 ENV CGO_ENABLED=1 CGO_CFLAGS="-D_LARGEFILE64_SOURCE"
 RUN go build -ldflags "-w -s" -o build/x-ui main.go && ./DockerInit.sh "$TARGETARCH"
 
