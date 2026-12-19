@@ -33,6 +33,16 @@ export PANEL_PATH SUB_PATH WS_PATH="${WS_PATH:-/pomp-ws}" XHTTP_PATH="${XHTTP_PA
 
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
+
+# Never initialize a publicly reachable panel with the upstream admin/admin default.
+# Check BEFORE migration creates a new database, so a failed first boot cannot bypass this guard.
+if [ "$DB_EXISTED" = "0" ]; then
+  if [ -z "$P" ] || [ "${#P}" -lt 16 ]; then
+    echo "ERROR: first deployment requires XUI_PASSWORD with at least 16 characters; no database was initialized." >&2
+    exit 1
+  fi
+fi
+
 /app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
 [ -s "$DB" ] || { echo "ERROR: database was not created at $DB" >&2; exit 1; }
 
