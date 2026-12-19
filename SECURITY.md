@@ -3,7 +3,7 @@
 ## Changes in this hardening branch
 
 - New installations are refused unless `XUI_PASSWORD` is set to a value of at least 16 characters. The check runs before database migration, so a failed first boot does not create a database and silently bypass the guard.
-- Existing non-empty databases are not reset or migrated differently by this change. Existing credentials remain unchanged unless an operator explicitly supplies `XUI_PASSWORD`, which retains the repository's existing credential-rotation behavior.
+- Existing non-empty databases are not reset or migrated differently by this change. Existing usernames and passwords are never overwritten from environment variables on restart; change credentials from inside the panel after logging in. The strong `XUI_PASSWORD` is used only for the first initialization of a brand-new database.
 - Caddy adds browser security headers: `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, and `Strict-Transport-Security`.
 
 ## Important limits
