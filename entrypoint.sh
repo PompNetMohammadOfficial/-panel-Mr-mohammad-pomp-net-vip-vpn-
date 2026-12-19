@@ -33,6 +33,16 @@ export PANEL_PATH SUB_PATH WS_PATH="${WS_PATH:-/pomp-ws}" XHTTP_PATH="${XHTTP_PA
 
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
+
+# Never initialize a publicly reachable panel with the upstream admin/admin default.
+# Check BEFORE migration creates a new database, so a failed first boot cannot bypass this guard.
+if [ "$DB_EXISTED" = "0" ]; then
+  if [ -z "$P" ] || [ "${#P}" -lt 16 ]; then
+    echo "ERROR: first deployment requires XUI_PASSWORD with at least 16 characters; no database was initialized." >&2
+    exit 1
+  fi
+fi
+
 /app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
 [ -s "$DB" ] || { echo "ERROR: database was not created at $DB" >&2; exit 1; }
 
@@ -49,16 +59,11 @@ set_kv subJsonURI "https://$DOMAIN/$SUB_PATH-json/"
 set_kv subClashURI "https://$DOMAIN/$SUB_PATH-clash/"
 set_kv subDomain "$DOMAIN"
 
-if [ -n "$P" ]; then
-  # An explicitly supplied secret may update credentials on an existing installation.
+if [ "$DB_EXISTED" = "0" ]; then
+  # Credentials are initialized only once, on a brand-new database.
+  # On every later start, environment variables must never rotate or overwrite
+  # credentials: the owner changes the password from inside the panel.
   /app/x-ui setting -username "$U" -password "$P" >/dev/null
-elif [ "$DB_EXISTED" = "0" ]; then
-  # Fixed default is applied only on a brand-new database; never overwrite existing users/passwords.
-  /app/x-ui setting -username "$U" -password "admin" >/dev/null
-  echo "==> WARNING: first-login credentials are admin / admin; set XUI_PASSWORD to a strong secret before exposing this service publicly."
-elif [ -n "${XUI_USERNAME:-}" ]; then
-  # Changing the username alone must not reset an existing password.
-  /app/x-ui setting -username "$U" >/dev/null
 fi
 
 if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp');")" = "0" ]; then
