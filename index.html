@@ -576,6 +576,35 @@
     </div>
   </a-modal>
 </a-layout>
+
+<script>
+/* POMP NET MOHAMMAD announcements menu entry */
+(function () {
+  var href = '/pomp-announcements/';
+  function addAnnouncementsLink() {
+    var menus = document.querySelectorAll('a-sidebar ul.ant-menu, a-sidebar .ant-menu, #app a-sidebar ul');
+    menus.forEach(function (menu) {
+      if (menu.querySelector('[data-pomp-announcements="1"]')) return;
+      var item = document.createElement('li');
+      item.className = 'ant-menu-item';
+      item.setAttribute('data-pomp-announcements', '1');
+      item.setAttribute('role', 'menuitem');
+      item.style.cssText = 'display:flex;align-items:center;gap:10px;';
+      var link = document.createElement('a');
+      link.href = href;
+      link.style.cssText = 'display:flex;align-items:center;gap:10px;width:100%;color:inherit;text-decoration:none;';
+      link.innerHTML = '<span aria-hidden="true">📢</span><span>POMP NET MOHAMMAD — اطلاعیه‌ها</span>';
+      item.appendChild(link);
+      menu.appendChild(item);
+    });
+  }
+  addAnnouncementsLink();
+  var observer = new MutationObserver(addAnnouncementsLink);
+  observer.observe(document.documentElement, {childList:true,subtree:true});
+  setTimeout(function(){ observer.disconnect(); }, 15000);
+})();
+</script>
+
 {{template "page/body_scripts" .}}
 {{template "component/aSidebar" .}}
 {{template "component/aThemeSwitch" .}}
