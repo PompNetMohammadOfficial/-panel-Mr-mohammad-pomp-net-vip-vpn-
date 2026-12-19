@@ -17,6 +17,13 @@
   # Keep route order explicit: specific VPN, subscription and panel routes
   # must be evaluated before the catch-all 404.
   route {
+    @announcements path /pomp-announcements /pomp-announcements/*
+    handle @announcements {
+      root * /app/announcements
+      rewrite * /index.html
+      file_server
+    }
+
     @ws path /pomp-ws /pomp-ws/*
     reverse_proxy @ws 127.0.0.1:10001 {
       flush_interval -1

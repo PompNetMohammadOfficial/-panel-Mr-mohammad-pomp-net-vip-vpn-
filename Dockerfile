@@ -23,6 +23,7 @@ COPY --from=builder /app/build/ /app/
 COPY --from=builder /app/x-ui.sh /usr/bin/x-ui
 COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
 COPY Caddyfile /etc/caddy/Caddyfile
+COPY announcements.html /app/announcements/index.html
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh /app/x-ui /usr/bin/x-ui
 EXPOSE 8080

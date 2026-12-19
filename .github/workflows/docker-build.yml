@@ -1,6 +1,19 @@
 name: Docker build and runtime smoke test
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "login.html"
+      - "subpage.html"
+      - "pompTelegram.html"
+      - "index.html"
+      - "announcements.html"
+      - "entrypoint.sh"
+      - "Caddyfile"
+      - "railway.json"
+      - ".github/workflows/docker-build.yml"
   push:
     branches: [main]
     paths:
@@ -89,4 +102,7 @@ jobs:
           sub_code=$(curl --max-time 5 -H "Host: localhost" -sS -o /tmp/pomp-sub.txt -w '%{http_code}' "http://127.0.0.1:8080$sub_path" || true)
           [ "$sub_code" = "200" ] || { echo "Subscription endpoint failed: HTTP $sub_code path=$sub_path"; exit 1; }
           [ -s /tmp/pomp-sub.txt ] || { echo "Subscription endpoint returned an empty body"; exit 1; }
-          echo "PASS: panel HTTP $code at $panel_path; subscription HTTP $sub_code at $sub_path with non-empty response."
+          announcement_code=$(curl --max-time 5 -sS -o /tmp/pomp-announcements.html -w '%{http_code}' "http://127.0.0.1:8080/pomp-announcements/" || true)
+          [ "$announcement_code" = "200" ] || { echo "Announcements page failed: HTTP $announcement_code"; exit 1; }
+          grep -q "POMP NET MOHAMMAD" /tmp/pomp-announcements.html || { echo "Announcements page branding/content missing"; exit 1; }
+          echo "PASS: panel HTTP $code; subscription HTTP $sub_code; POMP NET MOHAMMAD announcements HTTP $announcement_code."
