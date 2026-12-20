@@ -55,8 +55,16 @@ set_default_kv() {
   fi
 }
 
-PANEL_PATH="pomp-panel"
-SUB_DEFAULT="sub"
+PANEL_PATH="${XUI_PANEL_PATH:-pomp-panel}"
+SUB_DEFAULT="${XUI_SUB_PATH:-sub}"
+if ! printf '%s' "$PANEL_PATH" | grep -Eq '^[A-Za-z0-9_-]{1,64}$'; then
+  echo "ERROR: invalid XUI_PANEL_PATH" >&2
+  exit 1
+fi
+if ! printf '%s' "$SUB_DEFAULT" | grep -Eq '^[A-Za-z0-9_-]{1,64}$'; then
+  echo "ERROR: invalid XUI_SUB_PATH" >&2
+  exit 1
+fi
 WS_PATH="${WS_PATH:-/jinx}"
 XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
 export PANEL_PATH WS_PATH XHTTP_PATH
