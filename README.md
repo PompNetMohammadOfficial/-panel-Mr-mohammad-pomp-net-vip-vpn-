@@ -256,9 +256,7 @@ flowchart TD
 2. مطمئن شوید Builder روی **Dockerfile** قرار دارد؛ فایل `railway.json` نیز همین روش را مشخص می‌کند.
 3. یک Volume بسازید و Mount Path را دقیقاً برابر `/etc/x-ui` قرار دهید.
 4. برای سرویس یک دامنهٔ عمومی فعال کنید.
-5. متغیرهای ورود پنل را در بخش Variables تنظیم کنید:
-   - `XUI_USERNAME`
-   - `XUI_PASSWORD` (در صورت خالی بودن، مقدار پیش‌فرض `admin` اعمال می‌شود)
+5. اگر نصب کاملاً تازه و دیتابیس خالی است، `XUI_USERNAME` و `XUI_PASSWORD` را برای ساخت مدیر اولیه تنظیم کنید. اگر می‌خواهید ورود مدیر پروژهٔ مبدا حفظ شود، ابتدا دیتابیس همان پنل را به Volume مقصد در مسیر `/etc/x-ui/x-ui.db` منتقل کنید؛ روی دیتابیس موجود این متغیرها نام کاربری یا رمز را تغییر نمی‌دهند.
 6. Deploy را اجرا کنید و لاگ‌های Build و Runtime را بررسی کنید.
 7. پس از شروع موفق سرویس، آدرس پنل و لینک Subscription را از لاگ اجرای برنامه بردارید.
 8. ورود، صفحهٔ اشتراک، ماندگاری داده‌ها و اتصال کلاینت را جداگانه آزمایش کنید.
@@ -324,8 +322,8 @@ docker stop pomp-net-mohammad
 <tbody>
 <tr><td bgcolor="#110D1C" align="right">`PORT`</td><td bgcolor="#110D1C" align="center">پورت ورودی Caddy در کانتینر</td><td bgcolor="#110D1C" align="center">`8080`</td></tr>
 <tr><td bgcolor="#191126" align="right">`RAILWAY_PUBLIC_DOMAIN`</td><td bgcolor="#191126" align="center">دامنهٔ عمومی سرویس</td><td bgcolor="#191126" align="center">`localhost`</td></tr>
-<tr><td bgcolor="#110D1C" align="right">`XUI_USERNAME`</td><td bgcolor="#110D1C" align="center">نام کاربری مدیر</td><td bgcolor="#110D1C" align="center">`admin`</td></tr>
-<tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز عبور مدیر</td><td bgcolor="#191126" align="center">تولید تصادفی در نصب تازه</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`XUI_USERNAME`</td><td bgcolor="#110D1C" align="center">نام مدیر فقط برای دیتابیس تازه</td><td bgcolor="#110D1C" align="center">`admin` فقط در نصب تازه</td></tr>
+<tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز مدیر فقط برای دیتابیس تازه</td><td bgcolor="#191126" align="center">در نصب تازه الزامی؛ دیتابیس موجود دست‌نخورده</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_PANEL_PATH`</td><td bgcolor="#110D1C" align="center">مسیر اختصاصی پنل</td><td bgcolor="#110D1C" align="center">`pomp-panel`</td></tr>
 <tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`pomp-sub`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/pomp-ws`</td></tr>
@@ -335,10 +333,14 @@ docker stop pomp-net-mohammad
 </table>
 
 **نکات تنظیم متغیرها:**
-- مقدار پیش‌فرض ورود `admin / admin` است. این رمز برای سرویس عمومی ناامن است؛ پیش از انتشار عمومی، حتماً `XUI_PASSWORD` را به یک رمز قوی و اختصاصی تغییر دهید.
+- در دیتابیس موجود، نام کاربری و رمز مدیر از خود دیتابیس خوانده می‌شود و `XUI_USERNAME`/`XUI_PASSWORD` آن را بازنویسی نمی‌کنند. در نصب کاملاً تازه، `XUI_PASSWORD` حداقل ۱۶ کاراکتر لازم دارد و نام کاربری تازه از `XUI_USERNAME` (پیش‌فرض `admin`) می‌آید. رمز مدیر پروژهٔ مبدا فقط با انتقال دیتابیس همان پروژه حفظ می‌شود؛ سورس GitHub به‌تنهایی رمز را در خود ندارد.
 - مسیرهای پنل و اشتراک در Volume ذخیره می‌شوند؛ تغییر متغیرها پس از راه‌اندازی اولیه را بدون بررسی وضعیت مسیرهای ذخیره‌شده انجام ندهید.
 - `XUI_TAG` متغیر زمان Build است؛ تغییر آن نیازمند Build مجدد تصویر است.
 - `PORT` را مطابق پورتی تنظیم کنید که پلتفرم میزبان به کانتینر معرفی می‌کند.
+
+## 🔑 حفظ ورود مدیر پروژهٔ مبدا
+
+برای اینکه همان نام کاربری و رمز مدیر پروژهٔ مبدا باقی بماند، باید **فایل دیتابیس واقعی همان پنل** (`/etc/x-ui/x-ui.db`) به Volume متصل‌شده به سرویس POMP در همان مسیر منتقل شود. دیتابیس خالی، رمز قبلی را در خود ندارد. پیش از انتقال از دیتابیس نسخهٔ پشتیبان تهیه کنید، سرویس مبدا را هنگام تهیهٔ نسخهٔ پشتیبان متوقف کنید، و هرگز Volume اصلی را حذف نکنید. راهنمای مرحله‌به‌مرحله در [MIGRATION-ORIGINAL-LOGIN.md](MIGRATION-ORIGINAL-LOGIN.md) است.
 
 ## 🔐 ماندگاری اطلاعات و امنیت
 
