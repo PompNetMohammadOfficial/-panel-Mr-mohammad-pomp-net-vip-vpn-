@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
 <title id="title">POMP NET MOHAMMAD — animated heartbeat emblem</title>
-<desc id="desc">A blue and violet neon heartbeat waveform with a softly beating heart at its center, on a dark circular field.</desc>
+<desc id="desc">A red neon heartbeat waveform with a softly beating heart at its center, on a dark circular field.</desc>
 <defs>
  <radialGradient id="bg" cx="50%" cy="45%" r="65%"><stop stop-color="#1A0B2C"/><stop offset="1" stop-color="#05030B"/></radialGradient>
- <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#C9A6FF"/><stop offset=".48" stop-color="#8B35FF"/><stop offset="1" stop-color="#37BBFE"/></linearGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FF9AA8"/><stop offset=".48" stop-color="#FF173D"/><stop offset="1" stop-color="#8B0000"/></linearGradient>
  <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <style>
@@ -16,10 +16,10 @@
  @media(prefers-reduced-motion:reduce){.orbit,.pulse-line,.heart{animation:none}.pulse-line{stroke-dasharray:none}}
 </style>
 <circle cx="256" cy="256" r="238" fill="url(#bg)" stroke="#6F2ACB" stroke-width="5"/>
-<g class="orbit" fill="none" stroke="#8D35FF" opacity=".8"><circle cx="256" cy="256" r="215" stroke-width="5" stroke-dasharray="34 17 8 18"/><circle cx="256" cy="256" r="196" stroke-width="2.5" stroke-dasharray="3 15"/></g>
-<path d="M45 265 H132 L158 265 L183 230 L211 305 L246 166 L281 342 L316 245 L340 265 H467" fill="none" stroke="#176B98" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>
+<g class="orbit" fill="none" stroke="#D90429" opacity=".8"><circle cx="256" cy="256" r="215" stroke-width="5" stroke-dasharray="34 17 8 18"/><circle cx="256" cy="256" r="196" stroke-width="2.5" stroke-dasharray="3 15"/></g>
+<path d="M45 265 H132 L158 265 L183 230 L211 305 L246 166 L281 342 L316 245 L340 265 H467" fill="none" stroke="#8B0000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>
 <path class="pulse-line" d="M45 265 H132 L158 265 L183 230 L211 305 L246 166 L281 342 L316 245 L340 265 H467"/>
 <g class="heart" transform="translate(256 256)">
- <path d="M0 68 C-20 47 -66 16 -66 -20 C-66 -62 -15 -73 0 -31 C15 -73 66 -62 66 -20 C66 16 20 47 0 68Z" fill="#8B35FF" stroke="#C9A6FF" stroke-width="5"/>
+ <path d="M0 68 C-20 47 -66 16 -66 -20 C-66 -62 -15 -73 0 -31 C15 -73 66 -62 66 -20 C66 16 20 47 0 68Z" fill="#D90429" stroke="#FF9AA8" stroke-width="5"/>
 </g>
 </svg>
