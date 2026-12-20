@@ -105,7 +105,10 @@
 <tr><td bgcolor="#110D1C" align="right">پورت داخلی پنل</td><td bgcolor="#110D1C" align="center">`2053`</td></tr>
 <tr><td bgcolor="#191126" align="right">پورت داخلی اشتراک</td><td bgcolor="#191126" align="center">`2096`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">انتقال‌های تعریف‌شدهٔ اولیه</td><td bgcolor="#110D1C" align="center">VLESS / WebSocket و VLESS / XHTTP</td></tr>
-<tr><td bgcolor="#191126" align="right">Official Channel</td><td bgcolor="#191126" align="center">[@pompnet](https://t.me/pompnet)</td></tr>\n<tr><td bgcolor="#110D1C" align="right">Community Group</td><td bgcolor="#110D1C" align="center">[@pompnett](https://t.me/pompnett)</td></tr>\n</tbody>
+<tr><td bgcolor="#191126" align="right">Official Channel</td><td bgcolor="#191126" align="center">[@pompnet](https://t.me/pompnet)</td></tr>\n<tr><td bgcolor="#110D1C" align="right">Community Group</td><td bgcolor="#110D1C" align="center">[@pompnett](https://t.me/pompnett)</td></tr>\n
+<tr><td bgcolor="#191126" align="right">Official Channel</td><td bgcolor="#191126" align="center">[@pompnet](https://t.me/pompnet)</td></tr>
+<tr><td bgcolor="#110D1C" align="right">Community Group</td><td bgcolor="#110D1C" align="center">[@pompnett](https://t.me/pompnett)</td></tr>
+</tbody>
 </table>
 
 ## ✨ قابلیت‌ها
