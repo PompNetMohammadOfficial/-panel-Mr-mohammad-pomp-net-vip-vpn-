@@ -38,5 +38,7 @@
 - Volume قبلی را حذف یا با Volume خالی جایگزین نکنید؛ این کار ممکن است مدیر، کاربران و تنظیمات پروژهٔ مبدا را از دسترس خارج کند.
 - TLS دامنه، دسترسی پورت‌ها و اتصال واقعی کلاینت را پس از استقرار بررسی کنید.
 
-### پشتیبانی
-Telegram: [@NovaTunneli](https://t.me/NovaTunneli)
+### راه‌های ارتباطی رسمی
+- Support: [@NovaTunneli](https://t.me/NovaTunneli)
+- کانال رسمی: [@pompnet](https://t.me/pompnet)
+- گروه کاربران: [@pompnett](https://t.me/pompnett)
