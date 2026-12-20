@@ -218,14 +218,22 @@ if [ "${POMP_JINX_ENABLED:-1}" = "1" ] && [ "$JINX_DOMAIN" != "pomp-control.inva
   export DATA_DIR="${POMP_JINX_DATA_DIR:-/etc/x-ui/pomp-jinx-data}"
   export POMP_CORE_PORT=443
   export POMP_CORE_PROTOCOL="vless-ws"
-  if ! printf '%s' "$XUI_INBOUND_ID" | grep -Eq '^[0-9]+
-    mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
-    POMP_JINX_ENABLED=1
-    echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
-  else
-    POMP_JINX_ENABLED=0
-    echo "WARNING: Jinx control plane disabled: configure XUI credentials and POMP_JINX_ADMIN_PASSWORD securely."
-  fi
+  case "$XUI_INBOUND_ID" in
+    ""|*[!0-9]*)
+      POMP_JINX_ENABLED=0
+      echo "WARNING: Jinx control plane disabled: XUI_INBOUND_ID is not numeric."
+      ;;
+    *)
+      if [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
+        mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
+        POMP_JINX_ENABLED=1
+        echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
+      else
+        POMP_JINX_ENABLED=0
+        echo "WARNING: Jinx control plane disabled: configure core credentials and POMP_JINX_ADMIN_PASSWORD securely."
+      fi
+      ;;
+  esac
 else
   POMP_JINX_ENABLED=0
   echo "==> Jinx control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
