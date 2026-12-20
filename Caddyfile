@@ -27,9 +27,9 @@
       file_server
     }
 
-    # Current POMP paths plus compatibility aliases for databases migrated
-    # from the source distribution. The aliases are routing-only; the UI and
-    # generated links continue to use POMP NET MOHAMMAD paths.
+    # Jinx-compatible WS/XHTTP transport endpoints plus POMP aliases.
+    # The connection paths are protocol-compatible; all visible UI branding
+    # and generated remarks remain POMP NET MOHAMMAD.
     @ws path /pomp-ws /pomp-ws/* /jinx /jinx/*
     reverse_proxy @ws 127.0.0.1:10001 {
       flush_interval -1
