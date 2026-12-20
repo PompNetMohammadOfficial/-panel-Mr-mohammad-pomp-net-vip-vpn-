@@ -1,6 +1,6 @@
 # POMP NET MOHAMMAD - independent deployment wrapper for upstream 3x-ui
 ARG XUI_TAG=v2.9.4
-ARG JINX_REF=b994570d0e0a24ac59196bb8948f4e51d9f374bf
+ARG JINX_REF=e44c4744078e33a3745db778bb11b18a3c4a25a4
 FROM golang:1.26-alpine AS builder
 ARG XUI_TAG
 ARG TARGETARCH
