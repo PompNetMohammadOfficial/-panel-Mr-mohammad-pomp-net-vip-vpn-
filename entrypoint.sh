@@ -74,6 +74,8 @@ set_default_kv subPort 2096
 set_default_kv subPath "/$SUB_DEFAULT/"
 set_default_kv subJsonPath "/$SUB_DEFAULT-json/"
 set_default_kv subClashPath "/$SUB_DEFAULT-clash/"
+set_default_kv subJsonEnable true
+set_default_kv subClashEnable true
 
 # Seed only missing POMP-managed transports. This also repairs a populated
 # database without managed WS/XHTTP inbounds, while preserving custom entries.
@@ -91,8 +93,14 @@ SUBID="${EXISTING_SUBID:-$(rnd 32)}"
   WS="{\"network\":\"ws\",\"security\":\"none\",\"externalProxy\":$EXT,\"wsSettings\":{\"acceptProxyProtocol\":false,\"path\":\"$WS_PATH\",\"host\":\"\",\"headers\":{},\"heartbeatPeriod\":30},$SOCK}"
   XH="{\"network\":\"xhttp\",\"security\":\"none\",\"externalProxy\":$EXT,\"xhttpSettings\":{\"path\":\"$XHTTP_PATH\",\"host\":\"\",\"headers\":{},\"mode\":\"auto\",\"noSSEHeader\":false,\"xPaddingBytes\":\"100-1000\",\"scMaxEachPostBytes\":\"1000000\",\"scMaxBufferedPosts\":30},$SOCK}"
   ins() {
-    if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag='$3';")" != "0" ]; then
-      echo "==> Preserving existing managed inbound: $3"
+    local managed_tags
+    case "$3" in
+      inbound-pomp-ws) managed_tags="'inbound-pomp-ws','inbound-jinx-ws'" ;;
+      inbound-pomp-xhttp) managed_tags="'inbound-pomp-xhttp','inbound-jinx-xhttp'" ;;
+      *) echo "ERROR: refusing to seed unknown inbound tag: $3" >&2; return 1 ;;
+    esac
+    if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ($managed_tags);")" != "0" ]; then
+      echo "==> Preserving existing managed inbound family: $managed_tags"
       return
     fi
     q "INSERT INTO inbounds(user_id,up,down,total,all_time,remark,enable,expiry_time,traffic_reset,last_traffic_reset_time,listen,port,protocol,settings,stream_settings,tag,sniffing)
