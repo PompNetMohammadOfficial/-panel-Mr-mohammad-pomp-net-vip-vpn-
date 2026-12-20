@@ -112,8 +112,8 @@ jobs:
           sub_path=""
           for i in $(seq 1 30); do
             logs=$(docker logs pomp-smoke 2>&1 || true)
-            panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://localhost\(/[^ ]*\).*#\1#p' | tail -n 1)
-            sub_path=$(printf '%s\n' "$logs" | sed -n 's#.*Sub: https://localhost\(/[^ ]*\).*#\1#p' | tail -n 1)
+            panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
+            sub_path=$(printf '%s\n' "$logs" | sed -n 's#.*Sub: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
             if [ -n "$panel_path" ]; then
               backend_code=$(docker exec pomp-smoke curl --max-time 3 -sS -o /tmp/pomp-backend.html -w '%{http_code}' "http://127.0.0.1:2053$panel_path" || true)
               code=$(curl --max-time 3 -sS -o /tmp/pomp-panel.html -w '%{http_code}' "http://127.0.0.1:8080$panel_path" || true)
