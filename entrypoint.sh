@@ -134,7 +134,77 @@ exit 1
 SUB_PATH="$(route_path subPath /pomp-sub)"
 SUB_JSON_PATH="$(route_path subJsonPath /pomp-sub-json)"
 SUB_CLASH_PATH="$(route_path subClashPath /pomp-sub-clash)"
-export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH
+SUB_PORT="$(q "SELECT value FROM settings WHERE key='subPort' LIMIT 1;")"
+[ -n "$SUB_PORT" ] || SUB_PORT=2096
+if ! printf '%s' "$SUB_PORT" | grep -Eq '^[0-9]{1,5}
+if [ "$DB_EXISTED" = "0" ]; then
+  # POMP subscription defaults are applied only to a brand-new database.
+  set_kv subEnable true
+  set_kv subListen 127.0.0.1
+  set_kv subPort 2096
+  set_kv subPath "/$SUB_PATH/"
+  set_kv subJsonPath "/$SUB_PATH-json/"
+  set_kv subClashPath "/$SUB_PATH-clash/"
+  set_kv subURI "https://$DOMAIN/$SUB_PATH/"
+  set_kv subJsonURI "https://$DOMAIN/$SUB_PATH-json/"
+  set_kv subClashURI "https://$DOMAIN/$SUB_PATH-clash/"
+  set_kv subDomain "$DOMAIN"
+
+  # Credentials are initialized only once, on a brand-new database.
+  # On every later start, environment variables must never rotate or overwrite
+  # credentials: the owner changes the password from inside the panel.
+  /app/x-ui setting -username "$U" -password "$P" >/dev/null
+fi
+
+if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp');")" = "0" ]; then
+  UUID=$(cat /proc/sys/kernel/random/uuid)
+  SUBID=$(rnd 32)            # 128-bit, not brute-forceable
+  NOW=$(($(date +%s) * 1000))
+  CL() { printf '{"id":"%s","flow":"","email":"%s","limitIp":0,"totalGB":0,"expiryTime":0,"enable":true,"tgId":0,"subId":"%s","comment":"POMP NET MOHAMMAD","reset":0,"created_at":%s,"updated_at":%s}' "$UUID" "$1" "$SUBID" "$NOW" "$NOW"; }
+  EXT="[{\"forceTls\":\"tls\",\"dest\":\"$DOMAIN\",\"port\":443,\"remark\":\"\"}]"
+  SNIFF='{"enabled":true,"destOverride":["http","tls","quic"],"metadataOnly":false,"routeOnly":true}'
+  SOCK='"sockopt":{"tcpFastOpen":true,"tcpNoDelay":true,"tcpKeepAliveIdle":30,"tcpKeepAliveInterval":15}'
+  WS="{\"network\":\"ws\",\"security\":\"none\",\"externalProxy\":$EXT,\"wsSettings\":{\"acceptProxyProtocol\":false,\"path\":\"$WS_PATH\",\"host\":\"\",\"headers\":{},\"heartbeatPeriod\":30},$SOCK}"
+  XH="{\"network\":\"xhttp\",\"security\":\"none\",\"externalProxy\":$EXT,\"xhttpSettings\":{\"path\":\"$XHTTP_PATH\",\"host\":\"\",\"headers\":{},\"mode\":\"auto\",\"noSSEHeader\":false,\"xPaddingBytes\":\"100-1000\",\"scMaxEachPostBytes\":\"1000000\",\"scMaxBufferedPosts\":30},$SOCK}"
+  ins() { # port remark tag stream email
+    q "INSERT INTO inbounds(user_id,up,down,total,all_time,remark,enable,expiry_time,traffic_reset,last_traffic_reset_time,listen,port,protocol,settings,stream_settings,tag,sniffing)
+       VALUES(1,0,0,0,0,'$2',1,0,'never',0,'127.0.0.1',$1,'vless','{\"clients\":[$(CL "$5")],\"decryption\":\"none\",\"fallbacks\":[]}','$4','$3','$SNIFF');"
+    local IID; IID=$(q "SELECT id FROM inbounds WHERE tag='$3';")
+    q "INSERT INTO client_traffics(inbound_id,enable,email,up,down,all_time,expiry_time,total,reset,last_online) VALUES($IID,1,'$5',0,0,0,0,0,0,0);"
+  }
+  ins 10001 '💎 POMP NET MOHAMMAD | VLESS WS' inbound-pomp-ws "$WS" '💎 POMP NET MOHAMMAD | VLESS WS'
+  ins 10002 '🚀 POMP NET MOHAMMAD | VLESS XHTTP' inbound-pomp-xhttp "$XH" '🚀 POMP NET MOHAMMAD | VLESS XHTTP'
+  # Printed ONCE (first seed only) – afterwards read it in the panel (client -> QR/info)
+  echo "==> POMP NET MOHAMMAD inbounds ready. Sub: https://$DOMAIN/$SUB_PATH/$SUBID"
+fi
+
+# Keep externalProxy host in sync only for the POMP inbounds created on first install.
+if [ "$DB_EXISTED" = "0" ] && [ "$DOMAIN" != "localhost" ]; then
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
+fi
+# Do not remove or rewrite files in a migrated data directory.
+
+if [ "$DB_EXISTED" = "1" ]; then
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
+  echo "==> Existing database detected: original administrator username/password were left unchanged."
+  echo "==> Use the administrator credentials already stored in the mounted /etc/x-ui/x-ui.db."
+else
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/  (new-install username: $U)"
+fi
+
+/app/x-ui &
+XUI=$!
+caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
+CAD=$!
+trap 'kill $XUI $CAD 2>/dev/null' TERM INT
+wait -n || true
+kill $XUI $CAD 2>/dev/null || true
+exit 1
+ || [ "$SUB_PORT" -lt 1 ] || [ "$SUB_PORT" -gt 65535 ]; then
+  echo "ERROR: invalid subscription port in database; refusing to start" >&2
+  exit 1
+fi
+export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH SUB_PORT
 
 if [ "$DB_EXISTED" = "0" ]; then
   # POMP subscription defaults are applied only to a brand-new database.
