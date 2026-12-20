@@ -46,27 +46,31 @@ fi
 /app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
 [ -s "$DB" ] || { echo "ERROR: database was not created at $DB" >&2; exit 1; }
 
-# Always: panel/sub listen locally behind caddy; sub URL follows Railway domain
+# Keep the panel's private listener and branded web route stable.
+# For an existing database, do not rewrite subscription settings or create
+# extra inbounds: those belong to the owner's source panel and must survive migration.
 /app/x-ui setting -port 2053 -listenIP 127.0.0.1 -webBasePath "/$PANEL_PATH/" >/dev/null
-set_kv subEnable true
-set_kv subListen 127.0.0.1
-set_kv subPort 2096
-set_kv subPath "/$SUB_PATH/"
-set_kv subJsonPath "/$SUB_PATH-json/"
-set_kv subClashPath "/$SUB_PATH-clash/"
-set_kv subURI "https://$DOMAIN/$SUB_PATH/"
-set_kv subJsonURI "https://$DOMAIN/$SUB_PATH-json/"
-set_kv subClashURI "https://$DOMAIN/$SUB_PATH-clash/"
-set_kv subDomain "$DOMAIN"
 
 if [ "$DB_EXISTED" = "0" ]; then
+  # POMP subscription defaults are applied only to a brand-new database.
+  set_kv subEnable true
+  set_kv subListen 127.0.0.1
+  set_kv subPort 2096
+  set_kv subPath "/$SUB_PATH/"
+  set_kv subJsonPath "/$SUB_PATH-json/"
+  set_kv subClashPath "/$SUB_PATH-clash/"
+  set_kv subURI "https://$DOMAIN/$SUB_PATH/"
+  set_kv subJsonURI "https://$DOMAIN/$SUB_PATH-json/"
+  set_kv subClashURI "https://$DOMAIN/$SUB_PATH-clash/"
+  set_kv subDomain "$DOMAIN"
+
   # Credentials are initialized only once, on a brand-new database.
   # On every later start, environment variables must never rotate or overwrite
   # credentials: the owner changes the password from inside the panel.
   /app/x-ui setting -username "$U" -password "$P" >/dev/null
 fi
 
-if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp');")" = "0" ]; then
+if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp');")" = "0" ]; then
   UUID=$(cat /proc/sys/kernel/random/uuid)
   SUBID=$(rnd 32)            # 128-bit, not brute-forceable
   NOW=$(($(date +%s) * 1000))
@@ -88,11 +92,11 @@ if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inboun
   echo "==> POMP NET MOHAMMAD inbounds ready. Sub: https://$DOMAIN/$SUB_PATH/$SUBID"
 fi
 
-# Keep externalProxy host in sync with the current Railway domain (seed may have used "localhost")
-if [ "$DOMAIN" != "localhost" ]; then
+# Keep externalProxy host in sync only for the POMP inbounds created on first install.
+if [ "$DB_EXISTED" = "0" ] && [ "$DOMAIN" != "localhost" ]; then
   q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
 fi
-rm -f /etc/x-ui/pompnet-subid   # old versions stored the sub id in plain text
+# Do not remove or rewrite files in a migrated data directory.
 
 if [ "$DB_EXISTED" = "1" ]; then
   echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
