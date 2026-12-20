@@ -86,6 +86,8 @@ jobs:
             -e RAILWAY_PUBLIC_DOMAIN=ci.example \
             -e XUI_USERNAME=ci-admin \
             -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
+            -e JINX_DOMAIN=control.ci.example \
+            -e POMP_JINX_ADMIN_PASSWORD='CI-Jinx-Only-NotARealSecret-93841' \
             pomp-net-mohammad:ci
           cleanup() { docker logs pomp-smoke || true; docker rm -f pomp-smoke >/dev/null 2>&1 || true; }
           trap cleanup EXIT
@@ -116,6 +118,109 @@ jobs:
           [ "$ready" = "1" ] || { echo "Panel did not become ready; path=$panel_path backend_HTTP=${backend_code:-unknown} Caddy_HTTP=$code"; exit 1; }
           [ "$panel_path" = "/pomp-panel/" ] || { echo "Railway health-check path mismatch: actual=$panel_path expected=/pomp-panel/"; exit 1; }
           [ -n "$sub_path" ] || { echo "Subscription URL was not emitted at first boot"; exit 1; }
+
+          # The dedicated control host must route to the embedded Jinx FastAPI process.
+          jinx_health=$(curl --max-time 8 -H "Host: control.ci.example" -sS -o /tmp/jinx-health.json -w '%{http_code}' http://127.0.0.1:8080/health || true)
+          [ "$jinx_health" = "200" ] || { echo "Jinx health route failed: HTTP $jinx_health"; cat /tmp/jinx-health.json || true; exit 1; }
+          jinx_login=$(curl --max-time 8 -H "Host: control.ci.example" -sS -o /tmp/jinx-login.html -w '%{http_code}' http://127.0.0.1:8080/login || true)
+          [ "$jinx_login" = "200" ] || { echo "Jinx login page failed: HTTP $jinx_login"; exit 1; }
+          grep -q 'POMP NET' /tmp/jinx-login.html || { echo "Jinx login page branding missing"; exit 1; }
+
+          # Exercise real 3x-ui HTTP authentication and create/read/delete on this disposable CI database.
+          core_inbound_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id FROM inbounds WHERE tag='inbound-pomp-ws' LIMIT 1;")
+          docker exec \
+            -e XUI_BASE_URL=http://127.0.0.1:2053/pomp-panel/ \
+            -e XUI_USERNAME=ci-admin \
+            -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
+            -e XUI_INBOUND_ID="$core_inbound_id" \
+            -w /opt/jinx pomp-smoke /opt/jinx-venv/bin/python -c 
+          # Match Jinx behavior: both subscription directory roots (with and without trailing slash) return 404.
+          sub_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subPath';")
+          json_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
+          clash_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashPath';")
+          for root in "$sub_root" "$json_root" "$clash_root"; do
+            root="${root%/}"
+            for path in "$root" "$root/"; do
+              root_code=$(curl --max-time 5 -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path" || true)
+              [ "$root_code" = "404" ] || { echo "Subscription directory root must return 404: $path returned HTTP $root_code"; exit 1; }
+            done
+          done
+
+          sub_code=$(curl --max-time 5 -H "Host: ci.example" -sS -o /tmp/pomp-sub.txt -w '%{http_code}' "http://127.0.0.1:8080$sub_path" || true)
+          [ "$sub_code" = "200" ] || { echo "Subscription endpoint failed: HTTP $sub_code path=$sub_path"; exit 1; }
+          [ -s /tmp/pomp-sub.txt ] || { echo "Subscription endpoint returned an empty body"; exit 1; }
+
+          # Verify the Jinx-compatible connection defaults are actual DB values and routes.
+          ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pomp-ws';")
+          xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pomp-xhttp';")
+          [ "$ws_path" = "/jinx" ] || { echo "WebSocket transport path mismatch: $ws_path"; exit 1; }
+          [ "$xhttp_path" = "/jinx-x" ] || { echo "XHTTP transport path mismatch: $xhttp_path"; exit 1; }
+          sub_json_enabled=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonEnable';")
+          sub_clash_enabled=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashEnable';")
+          [ "$sub_json_enabled" = "true" ] || { echo "JSON subscription is not enabled"; exit 1; }
+          [ "$sub_clash_enabled" = "true" ] || { echo "Clash subscription is not enabled"; exit 1; }
+
+          sub_id=$(basename "$sub_path")
+          sub_json_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
+          sub_clash_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashPath';")
+          sub_json_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.json -w '%{http_code}' -H "Host: ci.example" "http://127.0.0.1:8080${sub_json_path%/}/$sub_id" || true)
+          sub_clash_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.clash -w '%{http_code}' -H "Host: ci.example" "http://127.0.0.1:8080${sub_clash_path%/}/$sub_id" || true)
+          [ "$sub_json_code" = "200" ] && [ -s /tmp/pomp-sub.json ] || { echo "JSON subscription failed: HTTP $sub_json_code"; exit 1; }
+          [ "$sub_clash_code" = "200" ] && [ -s /tmp/pomp-sub.clash ] || { echo "Clash subscription failed: HTTP $sub_clash_code"; exit 1; }
+
+          announcement_code=$(curl --max-time 5 -sS -o /tmp/pomp-announcements.html -w '%{http_code}' "http://127.0.0.1:8080/pomp-announcements/" || true)
+          [ "$announcement_code" = "200" ] || { echo "Announcements page failed: HTTP $announcement_code"; exit 1; }
+          grep -q "POMP NET MOHAMMAD" /tmp/pomp-announcements.html || { echo "Announcements page branding/content missing"; exit 1; }
+
+          # Simulate a restart with an already-populated database. The source
+          # subscription path and inbound count must not be overwritten/seeded.
+          inbound_count_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
+          sub_id=$(basename "$sub_path")
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "BEGIN;
+          UPDATE settings SET value='/source-sub-sentinel/' WHERE key='subPath';
+          UPDATE settings SET value='/source-json-sentinel/' WHERE key='subJsonPath';
+          UPDATE settings SET value='/source-clash-sentinel/' WHERE key='subClashPath';
+          UPDATE settings SET value='2097' WHERE key='subPort';
+          UPDATE settings SET value='true' WHERE key='subJsonEnable';
+          UPDATE settings SET value='true' WHERE key='subClashEnable';
+          UPDATE settings SET value='old-source.example' WHERE key='subDomain';
+          UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI';
+          UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI';
+          UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';
+          UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.wsSettings.path','/old-jinx-ws') WHERE tag='inbound-pomp-ws' AND json_valid(stream_settings);
+          UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.xhttpSettings.path','/old-jinx-x') WHERE tag='inbound-pomp-xhttp' AND json_valid(stream_settings);
+          UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pomp-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pomp-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END,
+            stream_settings=json_set(stream_settings,'$.externalProxy[0].dest','old-source.example')
+            WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'$.externalProxy[0]') IS NOT NULL;
+          INSERT INTO settings(key,value) SELECT 'subJsonEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subJsonEnable');
+          INSERT INTO settings(key,value) SELECT 'subClashEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subClashEnable');
+          COMMIT;"
+          docker restart pomp-smoke >/dev/null
+          sleep 5
+          # A restart with an existing DB must create a consistent pre-migration snapshot.
+          backup_file=$(docker exec pomp-smoke sh -c 'ls -1t /etc/x-ui/backups/x-ui-*.db | head -n 1')
+          [ -n "$backup_file" ] || { echo "Pre-migration database backup was not created"; exit 1; }
+          backup_integrity=$(docker exec pomp-smoke sqlite3 "$backup_file" "PRAGMA integrity_check;")
+          [ "$backup_integrity" = "ok" ] || { echo "Database backup integrity check failed: $backup_integrity"; exit 1; }
+          inbound_count_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
+          source_paths=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT (SELECT value FROM settings WHERE key='subPath') || '|' || (SELECT value FROM settings WHERE key='subJsonPath') || '|' || (SELECT value FROM settings WHERE key='subClashPath');")
+          [ "$inbound_count_before" = "$inbound_count_after" ] || { echo "Existing database inbound count changed: before=$inbound_count_before after=$inbound_count_after"; exit 1; }
+          [ "$source_paths" = "/source-sub-sentinel/|/source-json-sentinel/|/source-clash-sentinel/" ] || { echo "Existing database subscription paths were overwritten: $source_paths"; exit 1; }
+          subscription_urls=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT (SELECT value FROM settings WHERE key='subDomain') || '|' || (SELECT value FROM settings WHERE key='subURI') || '|' || (SELECT value FROM settings WHERE key='subJsonURI') || '|' || (SELECT value FROM settings WHERE key='subClashURI');")
+          [ "$subscription_urls" = "ci.example|https://ci.example/source-sub-sentinel/|https://ci.example/source-json-sentinel/|https://ci.example/source-clash-sentinel/" ] || { echo "Subscription host URLs were not migrated to the current Railway domain: $subscription_urls"; exit 1; }
+          source_proxy_hosts=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT group_concat(dest,'|') FROM (SELECT json_extract(stream_settings,'$.externalProxy[0].dest') AS dest FROM inbounds WHERE tag IN ('inbound-jinx-ws','inbound-jinx-xhttp') ORDER BY tag);")
+           migrated_ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-jinx-ws';")
+           migrated_xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-jinx-xhttp';")
+           [ "$migrated_ws_path" = "/jinx" ] || { echo "Legacy Jinx WS path migration failed: $migrated_ws_path"; exit 1; }
+           [ "$migrated_xhttp_path" = "/jinx-x" ] || { echo "Legacy Jinx XHTTP path migration failed: $migrated_xhttp_path"; exit 1; }
+          [ "$source_proxy_hosts" = "ci.example|ci.example" ] || { echo "Legacy Jinx inbound externalProxy hosts were not migrated: $source_proxy_hosts"; exit 1; }
+          for route in source-sub-sentinel source-json-sentinel source-clash-sentinel; do
+            route_code=$(curl --max-time 5 -H "Host: ci.example" -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
+            [ "$route_code" = "200" ] || { echo "Legacy subscription route failed: /$route/$sub_id HTTP $route_code"; exit 1; }
+            [ -s "/tmp/$route.txt" ] || { echo "Legacy subscription route returned an empty body: /$route/$sub_id"; exit 1; }
+          done
+          echo "PASS: fresh install panel HTTP $code; subscription HTTP $sub_code; announcements HTTP $announcement_code; migrated-DB restart preserved all three source paths and inbound count, and all three legacy routes returned HTTP 200 with the migrated host header."
+import asyncio, json, uuid\nfrom xui_adapter import XUIClient\nasync def main():\n c=XUIClient.from_env()\n uid=str(uuid.uuid4())\n email="ci-smoke-"+uid[:8]\n try:\n  inbounds=await c.list_inbounds()\n  assert any(int(x.get("id",0))==int(__import__("os").environ["XUI_INBOUND_ID"]) for x in inbounds)\n  await c.add_client(int(__import__("os").environ["XUI_INBOUND_ID"]),client_uuid=uid,email=email,total_bytes=1024*1024,sub_id="ci-smoke-token")\n  refreshed=await c.list_inbounds()\n  found=False\n  for inbound in refreshed:\n   settings=json.loads(inbound.get("settings") or "{}")\n   found=found or any(x.get("id")==uid for x in settings.get("clients",[]))\n  assert found, "client create not visible in core"\n  await c.delete_client(int(__import__("os").environ["XUI_INBOUND_ID"]),uid)\n  print("REAL CORE API: login, list, add, read and delete passed on disposable CI database")\n finally:\n  await c.close()\nasyncio.run(main())'
 
           # Match Jinx behavior: both subscription directory roots (with and without trailing slash) return 404.
           sub_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subPath';")
