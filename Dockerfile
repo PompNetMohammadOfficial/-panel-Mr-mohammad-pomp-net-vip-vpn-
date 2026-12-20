@@ -3,6 +3,7 @@ ARG XUI_TAG=v2.9.4
 ARG JINX_REF=e44c4744078e33a3745db778bb11b18a3c4a25a4
 FROM golang:1.26-alpine AS builder
 ARG XUI_TAG
+ARG JINX_REF
 ARG TARGETARCH
 RUN apk add --no-cache build-base gcc git curl unzip bash
 WORKDIR /app
