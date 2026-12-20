@@ -30,8 +30,9 @@ PANEL_PATH="pomp-panel"
 SUB_DEFAULT="sub"
 WS_PATH="${WS_PATH:-/jinx}"
 XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
-for transport_path in "$WS_PATH" "$XHTTP_PATH"; do
-  if ! printf '%s' "$transport_path" | grep -Eq '^(/[A-Za-z0-9._~-]+)+
+case "$WS_PATH" in /*) ;; *) echo "ERROR: WS_PATH must be an absolute URL path" >&2; exit 1 ;; esac
+case "$XHTTP_PATH" in /*) ;; *) echo "ERROR: XHTTP_PATH must be an absolute URL path" >&2; exit 1 ;; esac
+export PANEL_PATH WS_PATH XHTTP_PATH
 
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
@@ -137,13 +138,13 @@ if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z
 fi
 
 # Migrate only managed inbounds to the Jinx-compatible transport paths.
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
 
 # Keep the public proxy destination in sync for only the inbounds managed by
 # this image. All user-created inbounds and their transport settings remain untouched.
 if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\\$.externalProxy[0]') IS NOT NULL;"
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
 fi
 
 
