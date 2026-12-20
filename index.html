@@ -1548,7 +1548,7 @@
       },
       downloadXrayLogs() {
         if (!Array.isArray(this.xraylogModal.logs) || this.xraylogModal.logs.length === 0) {
-          FileManager.downloadTextFile('', 'x-ui.log');
+          FileManager.downloadTextFile('', 'POMP-NET-MOHAMMAD.log');
           return;
         }
         const lines = this.xraylogModal.logs.map(l => {
@@ -1568,7 +1568,7 @@
             return JSON.stringify(l);
           }
         }).join('\n');
-        FileManager.downloadTextFile(lines, 'x-ui.log');
+        FileManager.downloadTextFile(lines, 'POMP-NET-MOHAMMAD.log');
       },
       async openConfig() {
         this.loading(true);
