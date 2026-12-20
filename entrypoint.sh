@@ -14,10 +14,12 @@ P="${XUI_PASSWORD:-}"
 rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-"$1"; }
 q() { sqlite3 "$DB" "$1"; }
 set_kv() {
-  if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$1';")" = "0" ]; then
-    q "INSERT INTO settings(key,value) VALUES('$1','$2');"
+  local key="$1" value="$2" hex
+  hex="$(printf '%s' "$value" | od -An -tx1 | tr -d ' \\n')"
+  if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$key';")" = "0" ]; then
+    q "INSERT INTO settings(key,value) VALUES('$key',CAST(X'$hex' AS TEXT));"
   else
-    q "UPDATE settings SET value='$2' WHERE key='$1';"
+    q "UPDATE settings SET value=CAST(X'$hex' AS TEXT) WHERE key='$key';"
   fi
 }
 
@@ -41,9 +43,32 @@ fi
 /app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
 [ -s "$DB" ] || { echo "ERROR: database was not created at $DB" >&2; exit 1; }
 
+# The x-ui CLI may rewrite subscription defaults while applying web settings.
+# Snapshot existing subscription settings and restore them immediately afterward.
+# This protects migrated users' original paths, port, format flags and URLs.
+declare -A SAVED_SETTING_PRESENT=()
+declare -A SAVED_SETTING_VALUE=()
+PRESERVED_KEYS=(subPath subJsonPath subClashPath subPort subJsonEnable subClashEnable subDomain subURI subJsonURI subClashURI)
+if [ "$DB_EXISTED" = "1" ]; then
+  for key in "${PRESERVED_KEYS[@]}"; do
+    if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$key';")" != "0" ]; then
+      SAVED_SETTING_PRESENT["$key"]=1
+      SAVED_SETTING_VALUE["$key"]="$(q "SELECT value FROM settings WHERE key='$key' LIMIT 1;")"
+    fi
+  done
+fi
+
 # Keep the panel's private listener and branded web route stable.
 # Existing administrator credentials are not modified by this command.
 /app/x-ui setting -port 2053 -listenIP 127.0.0.1 -webBasePath "/$PANEL_PATH/" >/dev/null
+
+if [ "$DB_EXISTED" = "1" ]; then
+  for key in "${PRESERVED_KEYS[@]}"; do
+    if [ "${SAVED_SETTING_PRESENT[$key]:-0}" = "1" ]; then
+      set_kv "$key" "${SAVED_SETTING_VALUE[$key]}"
+    fi
+  done
+fi
 
 if [ "$DB_EXISTED" = "0" ]; then
   set_kv subEnable true
