@@ -46,6 +46,8 @@
 	@panel path /{$PANEL_PATH} /{$PANEL_PATH}/*
 	reverse_proxy @panel 127.0.0.1:2053
 
+	respond /healthz 200
+	redir / /{$PANEL_PATH}/ 302
 	respond /robots.txt "User-agent: *
 Disallow: /" 200
 	respond 404
