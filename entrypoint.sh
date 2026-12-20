@@ -297,10 +297,6 @@ else
 fi
 kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true
 exit 1
-; then
-  echo "ERROR: invalid JINX_DOMAIN; use a valid dedicated DNS host name" >&2
-  exit 1
-fi
 if [ "$WS_PATH" = "$XHTTP_PATH" ]; then
   echo "ERROR: WS_PATH and XHTTP_PATH must be different" >&2
   exit 1
