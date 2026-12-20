@@ -3,7 +3,7 @@
 ## Changes in this hardening branch
 
 - New installations are refused unless `XUI_PASSWORD` is set to a value of at least 16 characters. The check runs before database migration, so a failed first boot does not create a database and silently bypass the guard.
-- Existing non-empty databases are not reset or migrated differently by this change. Existing usernames and passwords are never overwritten from environment variables on restart; change credentials from inside the panel after logging in. The strong `XUI_PASSWORD` is used only for the first initialization of a brand-new database.
+- Existing non-empty databases are not reset by the entrypoint. `XUI_USERNAME` and `XUI_PASSWORD` are applied only when initializing a brand-new database; they do not overwrite credentials in an existing database. To keep the source project's administrator login, the source database file must be carried over to the persistent volume at `/etc/x-ui/x-ui.db` before the first start of this service. A fresh empty volume cannot contain the source project's password.
 - Caddy adds browser security headers: `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, and `Strict-Transport-Security`.
 
 ## Important limits
@@ -14,8 +14,8 @@ Do not expose the Xray inbound ports as administrative interfaces. Use host fire
 
 ## Deployment checklist
 
-1. Set a unique `XUI_PASSWORD` of at least 16 characters in the deployment platform's secret/environment settings before the first deployment.
-2. Keep the existing persistent volume mounted at `/etc/x-ui`. Do not remove or recreate it during an upgrade.
+1. For a brand-new empty database only, set a unique `XUI_PASSWORD` of at least 16 characters before first start. For migration, restore the source database to `/etc/x-ui/x-ui.db` first and do not expect environment variables to recreate its administrator login.
+2. Keep the original persistent volume/database mounted at `/etc/x-ui`. Do not remove, recreate, or replace it with an empty volume during migration or upgrade.
 3. Confirm only the public Caddy port is reachable from the internet; restrict direct access to ports 2053 and 2096.
 4. Enable edge WAF/bot protection and rate-limit repeated login attempts on the public hostname.
 5. After deployment, verify login, user/inbound management, subscription URLs, and QR output before promoting this branch.
