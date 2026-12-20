@@ -333,6 +333,9 @@ docker stop pomp-net-mohammad
 <tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`sub`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
 <tr><td bgcolor="#191126" align="right">`XHTTP_PATH`</td><td bgcolor="#191126" align="center">مسیر XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`JINX_DOMAIN`</td><td bgcolor="#110D1C" align="center">دامنهٔ DNS اختصاصی برای رابط مدیریت POMP؛ بدون این دامنه سرویس مدیریت فعال نمی‌شود</td><td bgcolor="#110D1C" align="center">تنظیم‌نشده</td></tr>
+<tr><td bgcolor="#191126" align="right">`POMP_JINX_ADMIN_USERNAME`</td><td bgcolor="#191126" align="center">نام کاربری مدیر رابط مدیریت؛ در صورت خالی بودن از نام مدیر هسته استفاده می‌شود</td><td bgcolor="#191126" align="center">نام مدیر هسته</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`POMP_JINX_ADMIN_PASSWORD`</td><td bgcolor="#110D1C" align="center">رمز مستقل مدیر رابط مدیریت؛ باید جدا از رمز هسته و به‌صورت Secret تنظیم شود</td><td bgcolor="#110D1C" align="center">الزامی برای فعال‌سازی</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_TAG`</td><td bgcolor="#110D1C" align="center">نسخهٔ هسته در زمان Build</td><td bgcolor="#110D1C" align="center">`v2.9.4`</td></tr>
 </tbody>
 </table>
@@ -342,6 +345,7 @@ docker stop pomp-net-mohammad
 - مسیرهای پنل و اشتراک در Volume ذخیره می‌شوند؛ تغییر متغیرها پس از راه‌اندازی اولیه را بدون بررسی وضعیت مسیرهای ذخیره‌شده انجام ندهید.
 - `XUI_TAG` متغیر زمان Build است؛ تغییر آن نیازمند Build مجدد تصویر است.
 - `PORT` را مطابق پورتی تنظیم کنید که پلتفرم میزبان به کانتینر معرفی می‌کند.
+- برای فعال‌سازی رابط مدیریت POMP روی دامنهٔ جدا، یک DNS host اختصاصی مثل `control.example.com` به همان سرویس وصل کنید و `JINX_DOMAIN` را دقیقاً برابر همان hostname قرار دهید؛ سپس `POMP_JINX_ADMIN_PASSWORD` را به‌عنوان Secret مستقل تنظیم کنید. اگر دامنه یا رمز مستقل تنظیم نشود، رابط مدیریت عمداً خاموش می‌ماند و پنل اصلی بدون تغییر در دسترس است.
 
 ## 🔑 حفظ ورود مدیر پروژهٔ مبدا
 
