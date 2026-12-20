@@ -30,12 +30,10 @@ export PANEL_PATH WS_PATH XHTTP_PATH
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
 
-# Never initialize a publicly reachable panel with the upstream admin/admin default.
-if [ "$DB_EXISTED" = "0" ]; then
-  if [ -z "$P" ] || [ "${#P}" -lt 16 ]; then
-    echo "ERROR: first deployment requires XUI_PASSWORD with at least 16 characters; no database was initialized." >&2
-    exit 1
-  fi
+# Match Jinx defaults only on a brand-new database.
+# Existing databases keep their current administrator credentials unchanged.
+if [ "$DB_EXISTED" = "0" ] && [ -z "$P" ]; then
+  P=admin
 fi
 
 /app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
