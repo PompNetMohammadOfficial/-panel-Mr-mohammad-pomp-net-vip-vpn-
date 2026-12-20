@@ -66,8 +66,15 @@ jobs:
           logs=$(docker logs pomp-smoke 2>&1)
           panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
           [ -n "$panel_path" ] || { echo "Panel path missing from startup log"; exit 1; }
+          echo "Panel route from startup: $panel_path"
+          backend_slash=$(docker exec pomp-smoke curl --max-time 5 -sS -o /tmp/backend-slash.html -w '%{http_code}' "http://127.0.0.1:2053${panel_path}" || true)
+          backend_plain=$(docker exec pomp-smoke curl --max-time 5 -sS -o /tmp/backend-plain.html -w '%{http_code}' "http://127.0.0.1:2053${panel_path%/}" || true)
+          caddy_slash=$(curl --max-time 5 -sS -o /tmp/caddy-slash.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
+          caddy_plain=$(curl --max-time 5 -sS -o /tmp/caddy-plain.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path%/}" || true)
+          echo "Route diagnostics: backend_slash=$backend_slash backend_plain=$backend_plain caddy_slash=$caddy_slash caddy_plain=$caddy_plain"
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT key || '=' || value FROM settings WHERE key LIKE '%webBasePath%';" || true
           code=$(curl -L --max-time 10 -sS -o /tmp/login.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
-          [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Panel login route failed: HTTP $code"; exit 1; }
+          [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Panel login route failed: HTTP $code (backend slash=$backend_slash plain=$backend_plain; Caddy slash=$caddy_slash plain=$caddy_plain)"; exit 1; }
           grep -q 'POMP NET MOHAMMAD' /tmp/login.html || { echo "Branded login template not served"; exit 1; }
           user_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
           inbounds_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
