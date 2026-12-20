@@ -12,3 +12,31 @@ The panel application itself is built from the open-source **3x-ui** project. Th
 The POMP NET MOHAMMAD name identifies this distribution's own branding and integration. It does not replace upstream copyright, license, or attribution notices. The upstream source and its notices remain applicable to the upstream components.
 
 No upstream author's endorsement or affiliation is implied.
+
+
+---
+
+3x-ui Super Jinx
+Copyright (C) 2026 Super Jinx — https://t.me/Super_Jinx
+
+This project is a modified distribution of 3x-ui (https://github.com/MHSanaei/3x-ui),
+Copyright (C) its respective authors, licensed under the GNU General Public License v3.0.
+The Super Jinx additions (Railway/Caddy deploy files, entrypoint, banner, pages)
+are likewise released under GPL-3.0. See LICENSE.
+
+Additional term under GPL-3.0 section 7(b) (for the Super Jinx additions only):
+Conveyed copies and modified versions must preserve this NOTICE file and the
+author attribution "Super Jinx — https://t.me/Super_Jinx" in the appropriate
+legal notices (this file, file headers, and the About/credits section of README).
+
+Under GPL-3.0 sections 4 and 5, you must also keep intact all existing copyright
+and license notices, including the original 3x-ui notices.
+
+This notice does not restrict your GPL rights to use, study, modify and share the
+software; it only asks that credit be preserved.
+
+---
+۳x-ui سوپر جینکس — حق نشر © ۲۰۲۶ Super Jinx ‏(https://t.me/Super_Jinx)
+این پروژه نسخهٔ تغییریافتهٔ 3x-ui تحت مجوز GPL-3.0 است. طبق بند ۷(ب) GPL-3.0،
+در هر کپی یا فورک باید این فایل NOTICE و انتساب «Super Jinx — https://t.me/Super_Jinx»
+حفظ شود. حذف اعلان‌های حق نشر و مجوز (از جمله اعلان‌های 3x-ui اصلی) با شرایط GPL مغایر است.
