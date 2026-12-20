@@ -2,13 +2,13 @@
 
 <img src="./banner.svg" alt="POMP NET MOHAMMAD" width="100%"/>
 
-<img src="./emblem.svg" alt="Jinx emblem" width="160"/>
+<img src="./emblem.svg" alt="POMP NET emblem" width="160"/>
 
-<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=00F0FF&center=true&vCenter=true&width=800&height=50&lines=%E2%9A%A1+Super+Jinx+%E2%80%94+Fast.+Free.+Secure.;Jinx+never+sleeps.+Your+connection+never+drops.;3x-ui+v2.9.4+%C2%B7+One-click+Railway+deploy;VLESS+WS+%2Fjinx+%C2%B7+XHTTP+%2Fjinx-x;Join+%40pompnet+on+Telegram+%F0%9F%9A%80" alt="Typing SVG"/></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=00F0FF&center=true&vCenter=true&width=800&height=50&lines=%E2%9A%A1+Super+POMP NET+%E2%80%94+Fast.+Free.+Secure.;POMP NET+never+sleeps.+Your+connection+never+drops.;3x-ui+v2.9.4+%C2%B7+One-click+Railway+deploy;VLESS+WS+%2Fjinx+%C2%B7+XHTTP+%2Fjinx-x;Join+%40pompnet+on+Telegram+%F0%9F%9A%80" alt="Typing SVG"/></a>
 
 <a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=FF00E0&center=true&vCenter=true&width=800&height=50&lines=%D8%B3%D9%88%D9%BE%D8%B1+%D8%AC%DB%8C%D9%86%DA%A9%D8%B3+%E2%80%94+%D8%B3%D8%B1%DB%8C%D8%B9%D8%8C+%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86%D8%8C+%D8%A7%D9%85%D9%86;%D9%BE%D9%86%D9%84+%D9%88+%DA%A9%D8%A7%D9%86%D9%81%DB%8C%DA%AF+%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86+%D8%AF%D8%B1+%40pompnet" alt="Typing SVG FA"/></a>
 
-[![Telegram](https://img.shields.io/badge/JOIN_TELEGRAM-@Super__Jinx-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/pompnet)
+[![Telegram](https://img.shields.io/badge/JOIN_TELEGRAM-@Super__POMP NET-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/pompnet)
 [![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.com/new)
 [![Xray](https://img.shields.io/badge/Xray-VLESS_WS_%7C_XHTTP-7C3AED?style=for-the-badge)](https://github.com/XTLS/Xray-core)
 [![3x-ui](https://img.shields.io/badge/3x--ui-v2.9.4-FF00E0?style=for-the-badge)](https://github.com/MHSanaei/3x-ui)
@@ -81,9 +81,9 @@
 
 <p align="center"><img src="./divider.svg" width="100%"/></p>
 
-## 🦄 The Jinx Story
+## 🦄 The POMP NET Story
 
-**POMP NET MOHAMMAD** isn't just a panel — it's an identity. A Telegram channel for **fast, free and secure** connections, dropping panels, configs and guides nonstop. Jinx never sleeps ⚡ — and this repo brings that power to Railway in one click: **3x-ui v2.9.4** with the POMP NET MOHAMMAD channel banner, Caddy reverse proxy and ready-made inbounds.
+**POMP NET MOHAMMAD** isn't just a panel — it's an identity. A Telegram channel for **fast, free and secure** connections, dropping panels, configs and guides nonstop. POMP NET stays online ⚡ — and this repo brings that power to Railway in one click: **3x-ui v2.9.4** with the POMP NET MOHAMMAD channel banner, Caddy reverse proxy and ready-made inbounds.
 
 > 📢 **For more panels and free panels & configs, join our channel 👉 [@pompnet](https://t.me/pompnet)**
 
@@ -152,14 +152,14 @@ Based on [3x-ui](https://github.com/MHSanaei/3x-ui), released under **GPL-3.0** 
 
 <img src="./divider.svg" width="100%"/>
 
-<img src="./h-join-jinx.svg" width="80%"/>
+<img src="./h-join-pomp.svg" width="80%"/>
 
 <img src="./emblem.svg" width="110"/>
 
 ### برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 [@pompnet](https://t.me/pompnet)
 ### For more panels and free panels & configs, join our channel 👉 [@pompnet](https://t.me/pompnet)
 
-<a href="https://t.me/pompnet"><img src="https://img.shields.io/badge/%F0%9F%9A%80_JOIN_SUPER_JINX-t.me%2FSuper__Jinx-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" height="48"/></a>
+<a href="https://t.me/pompnet"><img src="https://img.shields.io/badge/%F0%9F%9A%80_JOIN_SUPER_JINX-t.me%2FSuper__POMP NET-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" height="48"/></a>
 
 <sub>© 2026 POMP NET MOHAMMAD · GPL-3.0 · Built on <a href="https://github.com/MHSanaei/3x-ui">3x-ui</a> · Made with ⚡ by POMP NET MOHAMMAD</sub>
 
