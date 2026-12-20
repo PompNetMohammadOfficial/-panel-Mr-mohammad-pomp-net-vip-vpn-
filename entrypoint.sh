@@ -210,9 +210,9 @@ if [ "$JINX_DOMAIN" != "pomp-control.invalid" ] && [ "${POMP_JINX_ENABLED:-1}" =
   export XUI_BASE_URL="${XUI_BASE_URL:-http://127.0.0.1:2053/$PANEL_PATH/}"
   export XUI_USERNAME="${XUI_USERNAME:-$U}"
   export XUI_PASSWORD="${XUI_PASSWORD:-$P}"
-  CORE_INBOUND_ID="${XUI_INBOUND_ID:-$(q "SELECT id FROM inbounds WHERE tag='inbound-pomp-ws' LIMIT 1;")}"
+  CORE_INBOUND_ID="${XUI_INBOUND_ID:-$(q "SELECT id FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') ORDER BY CASE tag WHEN 'inbound-pomp-ws' THEN 0 ELSE 1 END LIMIT 1;")}"
   if [ -z "$CORE_INBOUND_ID" ]; then
-    CORE_INBOUND_ID="$(q "SELECT id FROM inbounds WHERE tag='inbound-pomp-xhttp' LIMIT 1;")"
+    CORE_INBOUND_ID="$(q "SELECT id FROM inbounds WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') ORDER BY CASE tag WHEN 'inbound-pomp-xhttp' THEN 0 ELSE 1 END LIMIT 1;")"
   fi
   export XUI_INBOUND_ID="$CORE_INBOUND_ID"
   export XUI_SUB_URL_TEMPLATE="${XUI_SUB_URL_TEMPLATE:-https://$JINX_DOMAIN$SUB_PATH/{sub_id}}"
