@@ -189,8 +189,15 @@ jobs:
           INSERT INTO settings(key,value) SELECT 'subJsonEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subJsonEnable');
           INSERT INTO settings(key,value) SELECT 'subClashEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subClashEnable');
           COMMIT;"
+          # Set a distinctive source administrator before restart. The supplied
+          # Railway XUI_* environment values must not replace this existing login.
+          docker exec pomp-smoke /app/x-ui setting -username source-admin -password 'Source-Only-Secret-93841' >/dev/null
           docker restart pomp-smoke >/dev/null
           sleep 5
+          source_login=$(curl --max-time 5 -sS -H "Host: ci.example" -d 'username=source-admin&password=Source-Only-Secret-93841' "http://127.0.0.1:8080/pomp-panel/login")
+          echo "$source_login" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true' || { echo "Existing source administrator credentials were not preserved: $source_login"; exit 1; }
+          new_login=$(curl --max-time 5 -sS -H "Host: ci.example" -d 'username=ci-admin&password=CI-only-NotARealSecret-93841' "http://127.0.0.1:8080/pomp-panel/login")
+          echo "$new_login" | grep -Eq '"success"[[:space:]]*:[[:space:]]*false' || { echo "Deployment environment unexpectedly replaced the existing administrator credentials: $new_login"; exit 1; }
           # A restart with an existing DB must create a consistent pre-migration snapshot.
           backup_file=$(docker exec pomp-smoke sh -c 'ls -1t /etc/x-ui/backups/x-ui-*.db | head -n 1')
           [ -n "$backup_file" ] || { echo "Pre-migration database backup was not created"; exit 1; }
