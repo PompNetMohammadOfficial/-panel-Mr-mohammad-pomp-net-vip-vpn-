@@ -10,8 +10,8 @@ export PORT="${PORT:-8080}"
 DOMAIN="${RAILWAY_PUBLIC_DOMAIN:-localhost}"
 U="${XUI_USERNAME:-admin}"
 P="${XUI_PASSWORD:-}"
-WS_PATH="${WS_PATH:-/jinx}"
-XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
+WS_PATH="${WS_PATH:-/pomp-ws}"
+XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
 JINX_DOMAIN="${JINX_DOMAIN:-pomp-control.invalid}"
 export JINX_DOMAIN
 
@@ -65,8 +65,8 @@ if ! printf '%s' "$SUB_DEFAULT" | grep -Eq '^[A-Za-z0-9_-]{1,64}$'; then
   echo "ERROR: invalid XUI_SUB_PATH" >&2
   exit 1
 fi
-WS_PATH="${WS_PATH:-/jinx}"
-XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
+WS_PATH="${WS_PATH:-/pomp-ws}"
+XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
 export PANEL_PATH WS_PATH XHTTP_PATH
 
 DB_EXISTED=0
