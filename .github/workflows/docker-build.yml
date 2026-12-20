@@ -128,7 +128,7 @@ jobs:
             done
           done
 
-          sub_code=$(curl --max-time 5 -H "Host: localhost" -sS -o /tmp/pomp-sub.txt -w '%{http_code}' "http://127.0.0.1:8080$sub_path" || true)
+          sub_code=$(curl --max-time 5 -H "Host: ci.example" -sS -o /tmp/pomp-sub.txt -w '%{http_code}' "http://127.0.0.1:8080$sub_path" || true)
           [ "$sub_code" = "200" ] || { echo "Subscription endpoint failed: HTTP $sub_code path=$sub_path"; exit 1; }
           [ -s /tmp/pomp-sub.txt ] || { echo "Subscription endpoint returned an empty body"; exit 1; }
 
@@ -145,8 +145,8 @@ jobs:
           sub_id=$(basename "$sub_path")
           sub_json_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
           sub_clash_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashPath';")
-          sub_json_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.json -w '%{http_code}' "http://127.0.0.1:8080${sub_json_path%/}/$sub_id" || true)
-          sub_clash_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.clash -w '%{http_code}' "http://127.0.0.1:8080${sub_clash_path%/}/$sub_id" || true)
+          sub_json_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.json -w '%{http_code}' -H "Host: ci.example" "http://127.0.0.1:8080${sub_json_path%/}/$sub_id" || true)
+          sub_clash_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.clash -w '%{http_code}' -H "Host: ci.example" "http://127.0.0.1:8080${sub_clash_path%/}/$sub_id" || true)
           [ "$sub_json_code" = "200" ] && [ -s /tmp/pomp-sub.json ] || { echo "JSON subscription failed: HTTP $sub_json_code"; exit 1; }
           [ "$sub_clash_code" = "200" ] && [ -s /tmp/pomp-sub.clash ] || { echo "Clash subscription failed: HTTP $sub_clash_code"; exit 1; }
 
