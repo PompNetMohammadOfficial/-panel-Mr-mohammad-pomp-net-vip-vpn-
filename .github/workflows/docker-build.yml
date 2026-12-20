@@ -148,6 +148,7 @@ jobs:
           [ "$sub_json_enabled" = "true" ] || { echo "JSON subscription is not enabled"; exit 1; }
           [ "$sub_clash_enabled" = "true" ] || { echo "Clash subscription is not enabled"; exit 1; }
 
+          sub_id=$(basename "$sub_path")
           sub_json_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
           sub_clash_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashPath';")
           sub_json_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.json -w '%{http_code}' "http://127.0.0.1:8080${sub_json_path%/}/$sub_id" || true)
