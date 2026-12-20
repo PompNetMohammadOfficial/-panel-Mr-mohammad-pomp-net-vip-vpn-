@@ -5,11 +5,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="POMP NET MOHAMMAD — https://t.me/NovaTunneli">
-<title>POMP NET MOHAMMAD · 3x-ui on Railway</title>
+<title>POMP NET MOHAMMAD · Premium VPN Platform</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--c:#8B35FF;--m:#6f2cff;--p:#7c3aed;--bg:#05010f}
+:root{--c:#8B35FF;--m:#6f2cff;--p:#37BBFE;--bg:#07080c}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:#e9e3ff;font-family:Vazirmatn,system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
 canvas#fx{position:fixed;inset:0;z-index:0}
@@ -17,7 +17,7 @@ main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:40px 20px}
 .hero{text-align:center;padding:70px 0 40px}
 .glitch{position:relative;font-size:clamp(56px,12vw,140px);font-weight:900;letter-spacing:.08em;direction:ltr;
  background:linear-gradient(90deg,var(--c),var(--m),var(--p),var(--c));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;
- animation:hue 6s linear infinite;filter:drop-shadow(0 0 18px rgba(255,0,224,.55))}
+ animation:hue 6s linear infinite;filter:drop-shadow(0 0 18px rgba(139,53,255,.55))}
 .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;background:inherit;-webkit-background-clip:text;background-clip:text}
 .glitch::before{animation:g1 2.2s infinite steps(2);clip-path:inset(0 0 60% 0);transform:translate(-4px,0)}
 .glitch::after{animation:g2 1.8s infinite steps(2);clip-path:inset(55% 0 0 0);transform:translate(4px,0)}
@@ -29,17 +29,17 @@ main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:40px 20px}
 @keyframes bl{50%{border-color:transparent}}
 .sub{opacity:.8;margin-top:8px;direction:ltr}
 .cta{display:inline-flex;gap:12px;align-items:center;margin-top:34px;padding:20px 44px;border-radius:999px;font-size:24px;font-weight:900;color:#fff;text-decoration:none;
- background:linear-gradient(90deg,#26a5e4,var(--m));box-shadow:0 0 30px rgba(38,165,228,.7),0 0 60px rgba(255,0,224,.4);animation:pulse 1.8s ease-in-out infinite}
+ background:linear-gradient(110deg,#126a9a,var(--m),#8B35FF);box-shadow:0 0 30px rgba(55,187,254,.35),0 0 60px rgba(139,53,255,.4);animation:pulse 1.8s ease-in-out infinite}
 .cta:hover{transform:scale(1.06)}
-@keyframes pulse{50%{box-shadow:0 0 50px rgba(38,165,228,1),0 0 90px rgba(255,0,224,.7)}}
-.promo{margin:26px auto 0;max-width:820px;padding:16px 22px;border:1px solid var(--m);border-radius:16px;background:rgba(255,0,224,.08);font-weight:700;animation:glow 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 50px rgba(55,187,254,.7),0 0 90px rgba(139,53,255,.65)}}
+.promo{margin:26px auto 0;max-width:820px;padding:16px 22px;border:1px solid var(--m);border-radius:16px;background:rgba(139,53,255,.08);font-weight:700;animation:glow 2.4s ease-in-out infinite}
 .promo .en{direction:ltr;opacity:.85;font-weight:400;margin-top:6px}
-@keyframes glow{50%{box-shadow:0 0 28px rgba(255,0,224,.6)}}
+@keyframes glow{50%{box-shadow:0 0 28px rgba(139,53,255,.45)}}
 h2{text-align:center;font-size:34px;margin:70px 0 26px;background:linear-gradient(90deg,var(--c),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.card{background:rgba(20,6,45,.7);border:1px solid rgba(124,58,237,.5);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:.3s;opacity:0;transform:translateY(30px)}
+.card{background:rgba(20,6,45,.7);border:1px solid rgba(55,187,254,.5);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:.3s;opacity:0;transform:translateY(30px)}
 .card.in{opacity:1;transform:none}
-.card:hover{border-color:var(--c);box-shadow:0 0 26px rgba(0,240,255,.4);transform:translateY(-6px)}
+.card:hover{border-color:var(--c);box-shadow:0 0 26px rgba(55,187,254,.22);transform:translateY(-6px)}
 .card b{display:block;font-size:20px;color:var(--c);margin-bottom:6px}
 .card .en{direction:ltr;text-align:left;opacity:.7;font-size:14px;margin-top:6px}
 code{direction:ltr;unicode-bidi:embed;background:#1b0b3a;padding:2px 6px;border-radius:6px;color:var(--m)}
@@ -59,10 +59,10 @@ footer{text-align:center;padding:60px 0 30px}
 <section class="hero">
   <h1 class="glitch" data-t="POMP NET MOHAMMAD">POMP NET MOHAMMAD</h1>
   <div class="tag"><span id="type"></span></div>
-  <p class="sub">3x-ui v2.9.4 · Railway + Caddy · VLESS WS <code>/pomp-ws</code> · XHTTP <code>/pomp-xhttp</code></p>
-  <a class="cta pomp-link" href="https://t.me/NovaTunneli" target="_blank" rel="noopener">✈️ عضویت در تلگرام · Join Telegram</a>
-  <div class="promo">📢 برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 <a class="pomp-link" href="https://t.me/NovaTunneli" style="color:#8B35FF">@NovaTunneli</a>
-   <div class="en">For more panels and free panels &amp; configs, join our channel 👉 @NovaTunneli</div></div>
+  <p class="sub">فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال</p><p class="sub">POMP NET MOHAMMAD · Railway + Caddy · VLESS WS <code>/pomp-ws</code> · XHTTP <code>/pomp-xhttp</code></p>
+  <a class="cta pomp-link" href="https://t.me/pompnet" target="_blank" rel="noopener">✈️ عضویت در کانال رسمی · Join Telegram</a>
+  <div class="promo">📢 برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 <a class="pomp-link" href="https://t.me/pompnet" style="color:#8B35FF">@pompnet</a>
+   <div class="en">For more panels and free panels &amp; configs, join our channel 👉 @pompnet</div></div>
 </section>
 
 <h2>⚡ ویژگی‌ها · Features</h2>
@@ -70,11 +70,11 @@ footer{text-align:center;padding:60px 0 30px}
 
 <h2>🚀 راه‌اندازی · Setup</h2>
 <ol id="steps"></ol>
-<div class="warn">⚠️ نام کاربری/رمز پیش‌فرض <b>admin / admin</b> است — بلافاصله تغییرش دهید یا <code>XUI_USERNAME</code>/<code>XUI_PASSWORD</code> را تنظیم کنید.<div style="direction:ltr;text-align:left;opacity:.8;margin-top:6px">Default login is admin / admin — change it immediately.</div></div>
+<div class="warn">⚠️ نصب تازه بدون رمز امن شروع نمی‌شود؛ برای دیتابیس جدید، متغیر <code>XUI_PASSWORD</code> با حداقل ۱۶ نویسه لازم است. اطلاعات ورود دیتابیس موجود بازنویسی نمی‌شود.<div style="direction:ltr;text-align:left;opacity:.8;margin-top:6px">Fresh installs require XUI_PASSWORD (16+ characters). Existing database credentials are preserved.</div></div>
 
 <footer>
-  <div class="promo">📢 برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 @NovaTunneli<div class="en">For more panels and free panels &amp; configs, join our channel @NovaTunneli</div></div>
-  <a class="cta pomp-link" href="https://t.me/NovaTunneli" target="_blank" rel="noopener">✈️ @NovaTunneli</a>
+  <div class="promo">📢 برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال رسمی ما بپیوندید 👉 @pompnet<div class="en">For more panels and free panels &amp; configs, join our channel @pompnet</div></div>
+  <a class="cta pomp-link" href="https://t.me/pompnet" target="_blank" rel="noopener">✈️ @pompnet</a>
   <p style="margin-top:24px;opacity:.6" id="copy"></p>
 </footer>
 </main>
@@ -82,15 +82,15 @@ footer{text-align:center;padding:60px 0 30px}
 <script>
 /* © 2026 POMP NET MOHAMMAD — https://t.me/NovaTunneli — GPL-3.0 */
 (function(){
-  var POMP = { name: 'POMP NET MOHAMMAD', h: '@NovaTunneli', url: 'https://t.me/NovaTunneli' };
+  var POMP = { name: 'POMP NET MOHAMMAD', h: '@NovaTunneli', url: 'https://t.me/NovaTunneli', channel: '@pompnet', channelUrl: 'https://t.me/pompnet' };
 
   // Branding rendered by JS (several places)
-  document.getElementById('copy').innerHTML = '© 2026 ' + POMP.name + ' · GPL-3.0 · based on 3x-ui · <a style="color:#8B35FF" href="' + POMP.url + '">' + POMP.h + '</a>';
+  document.getElementById('copy').innerHTML = '© 2026 ' + POMP.name + ' · GPL-3.0 · open-source components and notices · <a style="color:#8B35FF" href="' + POMP.url + '">' + POMP.h + '</a>';
   document.getElementById('wm').innerHTML = '⚡ ' + POMP.name + ' · <a href="' + POMP.url + '" target="_blank">' + POMP.h + '</a>';
-  document.title = 'POMP NET MOHAMMAD · ' + POMP.h + ' · 3x-ui on Railway';
+  document.title = 'POMP NET MOHAMMAD · ' + POMP.h + ' · Premium VPN Platform';
   console.log('%c' + POMP.name + ' %c' + POMP.url, 'color:#6f2cff;font-size:28px;font-weight:900', 'color:#8B35FF;font-size:16px');
   setInterval(function(){
-    document.querySelectorAll('.pomp-link').forEach(function(a){ a.href = POMP.url; });
+    document.querySelectorAll('.pomp-link[data-pomp-support]').forEach(function(a){ a.href = POMP.url; });
     if (!document.getElementById('wm')) { var d = document.createElement('div'); d.className = 'wm'; d.id = 'wm'; d.innerHTML = '⚡ ' + POMP.name + ' · <a href="' + POMP.url + '">' + POMP.h + '</a>'; document.body.appendChild(d); }
   }, 3000);
 
@@ -105,7 +105,7 @@ footer{text-align:center;padding:60px 0 30px}
   });
 
   // Typing effect
-  var lines = ['⚡ ' + POMP.name + ' — سریع، رایگان، امن', 'Fast. Free. Secure. — ' + POMP.h, 'پمپ نت محمد همیشه در حرکته ✨', 'One-click 3x-ui on Railway 🚀'];
+  var lines = ['⚡ ' + POMP.name + ' — مهندسی تجربه‌های دیجیتال', 'NETWORK · AUTOMATION · DIGITAL ENGINEERING', 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال', 'POMP NET MOHAMMAD · OFFICIAL'];
   var el = document.getElementById('type'), li = 0, ci = 0, del = false;
   (function tick(){
     var s = lines[li];
@@ -117,12 +117,12 @@ footer{text-align:center;padding:60px 0 30px}
 
   // Cards & steps
   var cards = [
-    ['🚀 دیپلوی یک‌کلیکی', 'Railway + Dockerfile، بدون دردسر', 'One-click Railway deploy'],
+    ['🚀 استقرار کنترل‌شده', 'Docker و Railway با حفظ داده‌های موجود', 'Controlled Docker and Railway deployment'],
     ['🔷 VLESS + WS', 'اینباند ' + POMP.h + ' روی <code>/pomp-ws</code>', 'Primary inbound on /pomp-ws'],
     ['🔶 VLESS + XHTTP', 'مسیر <code>/pomp-xhttp</code>، حالت auto', 'XHTTP inbound on /pomp-xhttp'],
     ['🔗 سابسکریپشن خودکار', '<code>/sub/</code> · <code>/json/</code> · <code>/clash/</code>', 'Auto subscription with shared subId'],
     ['🔒 TLS توسط Railway', 'Caddy ریورس‌پراکسی روی یک پورت', 'Caddy routes everything on $PORT'],
-    ['🎨 بنر ' + POMP.name, 'بنر اختصاصی کانال داخل پنل 3x-ui v2.9.4', 'Channel banner inside the panel']
+    ['🎨 بنر ' + POMP.name, 'بنر اختصاصی کانال داخل پنل POMP NET MOHAMMAD', 'Channel banner inside the POMP NET MOHAMMAD panel']
   ];
   document.getElementById('cards').innerHTML = cards.map(function(c){
     return '<div class="card"><b>' + c[0] + '</b>' + c[1] + '<div class="en">' + c[2] + '</div></div>';

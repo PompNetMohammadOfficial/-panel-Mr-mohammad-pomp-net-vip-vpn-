@@ -7,9 +7,9 @@
 <img src="banner.svg" width="100%" alt="POMP NET MOHAMMAD — animated neon banner">
 
 
-<a href="https://t.me/NovaTunneli"><img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=26&duration=2400&pause=650&color=B879FF&center=true&vCenter=true&width=1000&height=62&lines=%E2%9A%A1+POMP+NET+MOHAMMAD;YOUR+NETWORK+%C2%B7+YOUR+SIGNATURE;PANEL+%26+SUBSCRIPTION+MANAGEMENT;BUILT+WITH+THE+POMP+IDENTITY" alt="POMP NET MOHAMMAD animated English headline"></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=26&duration=2400&pause=650&color=B879FF&center=true&vCenter=true&width=1000&height=62&lines=%E2%9A%A1+POMP+NET+MOHAMMAD;YOUR+NETWORK+%C2%B7+YOUR+SIGNATURE;PANEL+%26+SUBSCRIPTION+MANAGEMENT;BUILT+WITH+THE+POMP+IDENTITY" alt="POMP NET MOHAMMAD animated English headline"></a>
 
-<a href="https://t.me/NovaTunneli"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=23&duration=2600&pause=700&color=E2C8FF&center=true&vCenter=true&width=1000&height=58&lines=%D9%BE%D9%85%D9%BE+%D9%86%D8%AA+%D9%85%D8%AD%D9%85%D8%AF;_%D8%A7%D9%85%D8%B6%D8%A7%DB%8C+%D8%AE%D8%A7%D8%B5+%D8%B4%D8%A8%DA%A9%D9%87+%D8%B4%D9%85%D8%A7;_%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA+%D9%BE%D9%86%D9%84+%D9%88+%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%DA%A9;_%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C+%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C+%D8%A8%D8%A7+%D9%87%D9%88%DB%8C%D8%AA+POMP" alt="امضای فارسی متحرک POMP NET MOHAMMAD"></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=23&duration=2600&pause=700&color=E2C8FF&center=true&vCenter=true&width=1000&height=58&lines=%D9%BE%D9%85%D9%BE+%D9%86%D8%AA+%D9%85%D8%AD%D9%85%D8%AF;_%D8%A7%D9%85%D8%B6%D8%A7%DB%8C+%D8%AE%D8%A7%D8%B5+%D8%B4%D8%A8%DA%A9%D9%87+%D8%B4%D9%85%D8%A7;_%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA+%D9%BE%D9%86%D9%84+%D9%88+%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%DA%A9;_%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C+%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C+%D8%A8%D8%A7+%D9%87%D9%88%DB%8C%D8%AA+POMP" alt="امضای فارسی متحرک POMP NET MOHAMMAD"></a>
 
 <p><strong>کدنویسی، توسعه و سفارشی‌سازی توسط تیم POMP NET MOHAMMAD</strong></p>
 
@@ -42,7 +42,7 @@
 این مخزن نسخهٔ سفارشی‌شدهٔ پنل مدیریت **3x-ui** را با لایهٔ استقرار Docker، پراکسی معکوس Caddy، مسیرهای اتصال و اجزای اختصاصی POMP کنار هم قرار می‌دهد. هدف، حفظ هسته و امکانات مدیریتی پنل و ارائهٔ آن با هویت مستقل **POMP NET MOHAMMAD** است؛ نه ساخت یک تصویر نمایشی یا پنل ساختگی.
 
 <p align="center">
-<a href="https://t.me/NovaTunneli"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=22&duration=2600&pause=700&color=FFB84D&center=true&vCenter=true&width=850&height=52&lines=%E2%9C%A6+%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C+%D9%88+%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D8%A7%D8%AA+%D8%B1%D8%B3%D9%85%DB%8C+POMP;_%D8%A8%D8%B1%D8%A7%DB%8C+%D8%AF%D8%B1%DB%8C%D8%A7%D9%81%D8%AA+%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D9%88+%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7+%D8%A8%D9%87+%DA%A9%D8%A7%D9%86%D8%A7%D9%84+%D9%85%D8%A7+%D8%A8%D9%BE%DB%8C%D9%88%D9%86%D8%AF%DB%8C%D8%AF+%F0%9F%9A%80" alt="POMP animated support call to action"></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=22&duration=2600&pause=700&color=8B35FF&center=true&vCenter=true&width=850&height=52&lines=%E2%9C%A6+%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C+%D9%88+%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D8%A7%D8%AA+%D8%B1%D8%B3%D9%85%DB%8C+POMP;_%D8%A8%D8%B1%D8%A7%DB%8C+%D8%AF%D8%B1%DB%8C%D8%A7%D9%81%D8%AA+%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D9%88+%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7+%D8%A8%D9%87+%DA%A9%D8%A7%D9%86%D8%A7%D9%84+%D9%85%D8%A7+%D8%A8%D9%BE%DB%8C%D9%88%D9%86%D8%AF%DB%8C%D8%AF+%F0%9F%9A%80" alt="POMP animated support call to action"></a>
 </p>
 
 <p align="center">
@@ -83,6 +83,8 @@
 
 برنامهٔ اصلی پنل و منطق مدیریتی آن از نسخهٔ مشخص‌شدهٔ **3x-ui** ساخته می‌شود. این مخزن لایهٔ استقرار Docker، پراکسی وب Caddy، تنظیمات راه‌اندازی، مسیرهای اتصال و اجزای رابط اختصاصی POMP NET MOHAMMAD را فراهم می‌کند.
 
+برای شفافیت دربارهٔ اجزای متن‌باز، نسخهٔ هسته و محدودهٔ سفارشی‌سازی، [مستند منبع و انتساب](UPSTREAM-SOURCE.md) و [NOTICE](NOTICE) را ببینید.
+
 هدف پروژه این است که پنل مدیریتی واقعی و داده‌های عملیاتی آن حفظ شوند و ظاهر و تجربهٔ ارائه‌شده، هویت یکپارچهٔ POMP NET MOHAMMAD داشته باشد. این مخزن صرفاً یک قالب گرافیکی یا پیش‌نمایش غیرعملیاتی نیست؛ مدیریت کاربران و اینباندها به پایگاه داده و سرویس پنل متصل است.
 
 > **شفافیت فنی:** تعریف یک قابلیت در کد یا ایجاد رکورد اینباند به‌تنهایی تضمین‌کنندهٔ اتصال موفق از اینترنت نیست. وضعیت نهایی به تنظیمات دامنه، شبکه، TLS، پورت‌های در دسترس و تست کلاینت روی سرور مقصد بستگی دارد.
@@ -103,6 +105,9 @@
 <tr><td bgcolor="#110D1C" align="right">پورت داخلی پنل</td><td bgcolor="#110D1C" align="center">`2053`</td></tr>
 <tr><td bgcolor="#191126" align="right">پورت داخلی اشتراک</td><td bgcolor="#191126" align="center">`2096`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">انتقال‌های تعریف‌شدهٔ اولیه</td><td bgcolor="#110D1C" align="center">VLESS / WebSocket و VLESS / XHTTP</td></tr>
+<tr><td bgcolor="#191126" align="right">Official Channel</td><td bgcolor="#191126" align="center">[@pompnet](https://t.me/pompnet)</td></tr>\n<tr><td bgcolor="#110D1C" align="right">Community Group</td><td bgcolor="#110D1C" align="center">[@pompnett](https://t.me/pompnett)</td></tr>\n
+<tr><td bgcolor="#191126" align="right">Official Channel</td><td bgcolor="#191126" align="center">[@pompnet](https://t.me/pompnet)</td></tr>
+<tr><td bgcolor="#110D1C" align="right">Community Group</td><td bgcolor="#110D1C" align="center">[@pompnett](https://t.me/pompnett)</td></tr>
 </tbody>
 </table>
 
@@ -256,9 +261,7 @@ flowchart TD
 2. مطمئن شوید Builder روی **Dockerfile** قرار دارد؛ فایل `railway.json` نیز همین روش را مشخص می‌کند.
 3. یک Volume بسازید و Mount Path را دقیقاً برابر `/etc/x-ui` قرار دهید.
 4. برای سرویس یک دامنهٔ عمومی فعال کنید.
-5. متغیرهای ورود پنل را در بخش Variables تنظیم کنید:
-   - `XUI_USERNAME`
-   - `XUI_PASSWORD` (در صورت خالی بودن، مقدار پیش‌فرض `admin` اعمال می‌شود)
+5. اگر نصب کاملاً تازه و دیتابیس خالی است، `XUI_USERNAME` و `XUI_PASSWORD` را برای ساخت مدیر اولیه تنظیم کنید. اگر می‌خواهید ورود مدیر پروژهٔ مبدا حفظ شود، ابتدا دیتابیس همان پنل را به Volume مقصد در مسیر `/etc/x-ui/x-ui.db` منتقل کنید؛ روی دیتابیس موجود این متغیرها نام کاربری یا رمز را تغییر نمی‌دهند.
 6. Deploy را اجرا کنید و لاگ‌های Build و Runtime را بررسی کنید.
 7. پس از شروع موفق سرویس، آدرس پنل و لینک Subscription را از لاگ اجرای برنامه بردارید.
 8. ورود، صفحهٔ اشتراک، ماندگاری داده‌ها و اتصال کلاینت را جداگانه آزمایش کنید.
@@ -324,8 +327,8 @@ docker stop pomp-net-mohammad
 <tbody>
 <tr><td bgcolor="#110D1C" align="right">`PORT`</td><td bgcolor="#110D1C" align="center">پورت ورودی Caddy در کانتینر</td><td bgcolor="#110D1C" align="center">`8080`</td></tr>
 <tr><td bgcolor="#191126" align="right">`RAILWAY_PUBLIC_DOMAIN`</td><td bgcolor="#191126" align="center">دامنهٔ عمومی سرویس</td><td bgcolor="#191126" align="center">`localhost`</td></tr>
-<tr><td bgcolor="#110D1C" align="right">`XUI_USERNAME`</td><td bgcolor="#110D1C" align="center">نام کاربری مدیر</td><td bgcolor="#110D1C" align="center">`admin`</td></tr>
-<tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز عبور مدیر</td><td bgcolor="#191126" align="center">تولید تصادفی در نصب تازه</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`XUI_USERNAME`</td><td bgcolor="#110D1C" align="center">نام مدیر فقط برای دیتابیس تازه</td><td bgcolor="#110D1C" align="center">`admin` فقط در نصب تازه</td></tr>
+<tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز مدیر فقط برای دیتابیس تازه</td><td bgcolor="#191126" align="center">در نصب تازه الزامی؛ دیتابیس موجود دست‌نخورده</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_PANEL_PATH`</td><td bgcolor="#110D1C" align="center">مسیر اختصاصی پنل</td><td bgcolor="#110D1C" align="center">`pomp-panel`</td></tr>
 <tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`pomp-sub`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/pomp-ws`</td></tr>
@@ -335,10 +338,14 @@ docker stop pomp-net-mohammad
 </table>
 
 **نکات تنظیم متغیرها:**
-- مقدار پیش‌فرض ورود `admin / admin` است. این رمز برای سرویس عمومی ناامن است؛ پیش از انتشار عمومی، حتماً `XUI_PASSWORD` را به یک رمز قوی و اختصاصی تغییر دهید.
+- در دیتابیس موجود، نام کاربری و رمز مدیر از خود دیتابیس خوانده می‌شود و `XUI_USERNAME`/`XUI_PASSWORD` آن را بازنویسی نمی‌کنند. در نصب کاملاً تازه، `XUI_PASSWORD` حداقل ۱۶ کاراکتر لازم دارد و نام کاربری تازه از `XUI_USERNAME` (پیش‌فرض `admin`) می‌آید. رمز مدیر پروژهٔ مبدا فقط با انتقال دیتابیس همان پروژه حفظ می‌شود؛ سورس GitHub به‌تنهایی رمز را در خود ندارد.
 - مسیرهای پنل و اشتراک در Volume ذخیره می‌شوند؛ تغییر متغیرها پس از راه‌اندازی اولیه را بدون بررسی وضعیت مسیرهای ذخیره‌شده انجام ندهید.
 - `XUI_TAG` متغیر زمان Build است؛ تغییر آن نیازمند Build مجدد تصویر است.
 - `PORT` را مطابق پورتی تنظیم کنید که پلتفرم میزبان به کانتینر معرفی می‌کند.
+
+## 🔑 حفظ ورود مدیر پروژهٔ مبدا
+
+برای اینکه همان نام کاربری و رمز مدیر پروژهٔ مبدا باقی بماند، باید **فایل دیتابیس واقعی همان پنل** (`/etc/x-ui/x-ui.db`) به Volume متصل‌شده به سرویس POMP در همان مسیر منتقل شود. دیتابیس خالی، رمز قبلی را در خود ندارد. پیش از انتقال از دیتابیس نسخهٔ پشتیبان تهیه کنید، سرویس مبدا را هنگام تهیهٔ نسخهٔ پشتیبان متوقف کنید، و هرگز Volume اصلی را حذف نکنید. راهنمای مرحله‌به‌مرحله در [MIGRATION-ORIGINAL-LOGIN.md](MIGRATION-ORIGINAL-LOGIN.md) است.
 
 ## 🔐 ماندگاری اطلاعات و امنیت
 
@@ -448,7 +455,7 @@ docker stop pomp-net-mohammad
 <table align="center" border="1" cellpadding="10" cellspacing="0" bordercolor="#7542C8" width="100%">
 <thead><tr><th bgcolor="#24143B" align="center"><strong>شبکه</strong></th><th bgcolor="#24143B" align="center"><strong>شناسه</strong></th></tr></thead>
 <tbody>
-<tr><td bgcolor="#110D1C" align="right">Telegram</td><td bgcolor="#110D1C" align="center">[![Telegram](https://img.shields.io/badge/Telegram-مستقیم_و_رسمی-229ED9?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/NovaTunneli)</td></tr>
+<tr><td bgcolor="#110D1C" align="right">Support</td><td bgcolor="#110D1C" align="center">[@NovaTunneli](https://t.me/NovaTunneli)</td></tr>
 <tr><td bgcolor="#191126" align="right">Instagram</td><td bgcolor="#191126" align="center">[![Instagram](https://img.shields.io/badge/Instagram-صفحه_رسمی-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/mohammad_panel_pomp_net)</td></tr>
 <tr><td bgcolor="#110D1C" align="right">YouTube</td><td bgcolor="#110D1C" align="center">[![YouTube](https://img.shields.io/badge/YouTube-ویدئوها_و_آموزش‌ها-FF0033?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@pompnetmohammad_m)</td></tr>
 </tbody>
