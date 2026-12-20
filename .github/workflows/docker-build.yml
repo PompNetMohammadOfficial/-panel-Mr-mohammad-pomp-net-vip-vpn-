@@ -56,7 +56,7 @@ jobs:
           jq -e '
             .build.builder == "DOCKERFILE" and
             .build.dockerfilePath == "Dockerfile" and
-            .deploy.healthcheckPath == "/pomp-panel/" and
+            .deploy.healthcheckPath == "/healthz" and
             .deploy.healthcheckTimeout == 300 and
             .deploy.numReplicas == 1
           ' railway.json >/dev/null
