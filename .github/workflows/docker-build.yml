@@ -50,13 +50,13 @@ jobs:
         run: |
           set -euo pipefail
           bash -n entrypoint.sh
-          test "$(grep -c '^PANEL_PATH="pomp-panel"$' entrypoint.sh)" -eq 1
+          grep -Fq 'PANEL_PATH="${XUI_PANEL_PATH:-pomp-panel}"' entrypoint.sh
           grep -Fq '@ws path {$WS_PATH:/jinx} {$WS_PATH:/jinx}/* /pomp-ws /pomp-ws/*' Caddyfile
           grep -Fq '@xhttp path {$XHTTP_PATH:/jinx-x} {$XHTTP_PATH:/jinx-x}/* /pomp-xhttp /pomp-xhttp/*' Caddyfile
           jq -e '
             .build.builder == "DOCKERFILE" and
             .build.dockerfilePath == "Dockerfile" and
-            .deploy.healthcheckPath == "/pomp-panel/" and
+            .deploy.healthcheckPath == "/healthz" and
             .deploy.healthcheckTimeout == 300 and
             .deploy.numReplicas == 1
           ' railway.json >/dev/null

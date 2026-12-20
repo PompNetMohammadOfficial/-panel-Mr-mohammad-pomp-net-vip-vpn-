@@ -7,6 +7,16 @@ on:
       - "Dockerfile"
       - "entrypoint.sh"
       - "Caddyfile"
+      - "login.html"
+      - "index.html"
+      - "subpage.html"
+      - "landing.html"
+      - "landing.min.html"
+      - "announcements.html"
+      - "pompTelegram.html"
+      - "*.svg"
+      - "NOTICE"
+      - "LICENSE"
       - ".github/workflows/jinx-integration.yml"
   push:
     branches: [main]
@@ -24,6 +34,35 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate startup shell
         run: bash -n entrypoint.sh
+      - name: Verify branded UI assets and required legal notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s LICENSE
+          test -s NOTICE
+          public_ui=(login.html index.html subpage.html landing.html landing.min.html announcements.html pompTelegram.html banner.svg emblem.svg h-features.svg h-join-pomp.svg h-routes.svg h-security.svg h-setup.svg h-subscription.svg heartbeat.svg heartbeat-mark.svg pomp-orbit.svg)
+          for file in "${public_ui[@]}"; do
+            test -s "$file"
+            if grep -Eiq 'Super[[:space:]]+Jinx|JinxXv|Nahan|Genix' "$file"; then
+              echo "Non-POMP brand found in public UI asset: $file"
+              exit 1
+            fi
+          done
+          grep -Fq 'POMP NET MOHAMMAD' login.html
+          grep -Fq 'POMP NET MOHAMMAD' index.html
+          grep -Fq 'component/pompTelegramStyle' index.html
+          grep -Fq 'component/pompTelegram' index.html
+          grep -Fq 'qrious2.min.js' subpage.html
+          for qr in qrcode qrcode-subjson qrcode-subclash; do
+            grep -Fq "id=\"$qr\"" subpage.html
+          done
+          for feature in '/panel/api/server/status' '/panel/api/server/getConfigJson' '/panel/api/server/importDB' 'window.wsClient.connect()'; do
+            grep -Fq "$feature" index.html
+          done
+          grep -Fq 'inbound-pomp-ws' entrypoint.sh
+          grep -Fq 'inbound-pomp-xhttp' entrypoint.sh
+          grep -Fq '@ws path' Caddyfile
+          grep -Fq '@xhttp path' Caddyfile
       - name: Build complete production image
         run: docker build --pull -t pomp-net-mohammad:jinx-ci .
       - name: Start panel and embedded control plane
