@@ -32,32 +32,6 @@ on:
       - ".github/workflows/docker-build.yml"
   push:
     branches: [main, 'fix/**']
-    paths:
-      - "Dockerfile"
-      - "login.html"
-      - "subpage.html"
-      - "pompTelegram.html"
-      - "index.html"
-      - "entrypoint.sh"
-      - "Caddyfile"
-      - "railway.json"
-      - "landing.html"
-      - "landing.min.html"
-      - "about.txt"
-      - "README.md"
-      - "NOTICE"
-      - "UPSTREAM-SOURCE.md"
-      - "MIGRATION-ORIGINAL-LOGIN.md"
-      - "SECURITY.md"
-      - "SETUP-FA.md"
-      - "banner.svg"
-      - "emblem.svg"
-      - "heartbeat.svg"
-      - "heartbeat-mark.svg"
-      - "pomp-orbit.svg"
-      - "divider.svg"
-      - "h-*.svg"
-      - ".github/workflows/docker-build.yml"
   workflow_dispatch:
 
 permissions:
