@@ -480,3 +480,5 @@ docker stop pomp-net-mohammad
 *Built with precision. Styled with purpose.*
 
 </div>
+
+<!-- CI diagnostic: trigger the production Docker smoke workflow on a PR. -->
