@@ -463,6 +463,16 @@ docker stop pomp-net-mohammad
 
 </div>
 
+
+---
+
+## Upstream attribution — Super Jinx deployment additions
+
+This distribution adapts deployment-wrapper and integration components from the Super Jinx distribution of 3x-ui. The upstream attribution below is retained for the adapted components under the notice supplied with that distribution; it is a legal source credit, not product branding. The user-facing product identity, panel UI, login page, subscription page and announcements remain **POMP NET MOHAMMAD**.
+
+**Super Jinx — https://t.me/Super_Jinx**
+
+
 ## 📜 مجوز
 
 این مخزن شامل فایل `LICENSE` با متن **GNU General Public License v3.0 (GPL-3.0)** است. استفاده، تغییر و بازتوزیع نرم‌افزار باید مطابق شرایط کامل همان مجوز انجام شود. برای جزئیات حقوقی، متن فایل `LICENSE` را مطالعه کنید.
