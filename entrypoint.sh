@@ -98,8 +98,8 @@ if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN
     IID=$(q "SELECT id FROM inbounds WHERE tag='$3';")
     q "INSERT INTO client_traffics(inbound_id,enable,email,up,down,all_time,expiry_time,total,reset,last_online) VALUES($IID,1,'$5',0,0,0,0,0,0,0);"
   }
-  ins 10001 '💎 POMP NET MOHAMMAD | VLESS WS' inbound-pomp-ws "$WS" '💎 POMP NET MOHAMMAD | VLESS WS'
-  ins 10002 '🚀 POMP NET MOHAMMAD | VLESS XHTTP' inbound-pomp-xhttp "$XH" '🚀 POMP NET MOHAMMAD | VLESS XHTTP'
+  ins 10001 '💎 POMP NET MOHAMMAD | VIP VLESS WS' inbound-pomp-ws "$WS" '💎 POMP NET MOHAMMAD | VIP VLESS WS'
+  ins 10002 '⚡ POMP NET MOHAMMAD | PRIME VLESS XHTTP' inbound-pomp-xhttp "$XH" '⚡ POMP NET MOHAMMAD | PRIME VLESS XHTTP'
   echo "==> POMP NET MOHAMMAD inbounds ready. Sub: https://$DOMAIN/$SUB_DEFAULT/$SUBID"
 fi
 
