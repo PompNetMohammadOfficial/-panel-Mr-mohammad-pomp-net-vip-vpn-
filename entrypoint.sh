@@ -66,7 +66,7 @@ backup_existing_database() {
   local backup_file integrity stamp
   mkdir -p "$backup_dir"
   chmod 700 "$backup_dir"
-  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$"
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
   backup_file="$backup_dir/x-ui-$stamp.db"
   if ! sqlite3 "$DB" ".timeout 10000" ".backup '$backup_file'"; then
     echo "ERROR: could not create a pre-migration database backup; refusing to continue" >&2
