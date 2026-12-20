@@ -15,7 +15,7 @@ on:
       - "railway.json"
       - ".github/workflows/docker-build.yml"
   push:
-    branches: [main]
+    branches: [main, 'fix/**']
     paths:
       - "Dockerfile"
       - "login.html"
