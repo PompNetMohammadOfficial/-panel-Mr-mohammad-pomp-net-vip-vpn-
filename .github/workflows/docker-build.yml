@@ -159,24 +159,24 @@ jobs:
           inbound_count_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           sub_id=$(basename "$sub_path")
           docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "BEGIN;
-UPDATE settings SET value='/source-sub-sentinel/' WHERE key='subPath';
-UPDATE settings SET value='/source-json-sentinel/' WHERE key='subJsonPath';
-UPDATE settings SET value='/source-clash-sentinel/' WHERE key='subClashPath';
-UPDATE settings SET value='2097' WHERE key='subPort';
-UPDATE settings SET value='true' WHERE key='subJsonEnable';
-UPDATE settings SET value='true' WHERE key='subClashEnable';
-UPDATE settings SET value='old-source.example' WHERE key='subDomain';
-UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI';
-UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI';
-UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';
-UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.wsSettings.path','/old-jinx-ws') WHERE tag='inbound-pomp-ws' AND json_valid(stream_settings);
-UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.xhttpSettings.path','/old-jinx-x') WHERE tag='inbound-pomp-xhttp' AND json_valid(stream_settings);
-UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pomp-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pomp-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END,
-  stream_settings=json_set(stream_settings,'$.externalProxy[0].dest','old-source.example')
-  WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'$.externalProxy[0]') IS NOT NULL;
-INSERT INTO settings(key,value) SELECT 'subJsonEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subJsonEnable');
-INSERT INTO settings(key,value) SELECT 'subClashEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subClashEnable');
-COMMIT;"
+          UPDATE settings SET value='/source-sub-sentinel/' WHERE key='subPath';
+          UPDATE settings SET value='/source-json-sentinel/' WHERE key='subJsonPath';
+          UPDATE settings SET value='/source-clash-sentinel/' WHERE key='subClashPath';
+          UPDATE settings SET value='2097' WHERE key='subPort';
+          UPDATE settings SET value='true' WHERE key='subJsonEnable';
+          UPDATE settings SET value='true' WHERE key='subClashEnable';
+          UPDATE settings SET value='old-source.example' WHERE key='subDomain';
+          UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI';
+          UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI';
+          UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';
+          UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.wsSettings.path','/old-jinx-ws') WHERE tag='inbound-pomp-ws' AND json_valid(stream_settings);
+          UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.xhttpSettings.path','/old-jinx-x') WHERE tag='inbound-pomp-xhttp' AND json_valid(stream_settings);
+          UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pomp-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pomp-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END,
+            stream_settings=json_set(stream_settings,'$.externalProxy[0].dest','old-source.example')
+            WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'$.externalProxy[0]') IS NOT NULL;
+          INSERT INTO settings(key,value) SELECT 'subJsonEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subJsonEnable');
+          INSERT INTO settings(key,value) SELECT 'subClashEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subClashEnable');
+          COMMIT;"
           docker restart pomp-smoke >/dev/null
           sleep 5
           inbound_count_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
