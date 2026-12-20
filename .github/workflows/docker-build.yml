@@ -143,7 +143,20 @@ jobs:
           # subscription path and inbound count must not be overwritten/seeded.
           inbound_count_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           sub_id=$(basename "$sub_path")
-          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "INSERT OR REPLACE INTO settings(key,value) VALUES ('subPath','/source-sub-sentinel/'),('subJsonPath','/source-json-sentinel/'),('subClashPath','/source-clash-sentinel/'),('subPort','2097'),('subJsonEnable','true'),('subClashEnable','true'),('subDomain','old-source.example'),('subURI','https://old-source.example/old-sub/'),('subJsonURI','https://old-source.example/old-json/'),('subClashURI','https://old-source.example/old-clash/');"
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "BEGIN;
+UPDATE settings SET value='/source-sub-sentinel/' WHERE key='subPath';
+UPDATE settings SET value='/source-json-sentinel/' WHERE key='subJsonPath';
+UPDATE settings SET value='/source-clash-sentinel/' WHERE key='subClashPath';
+UPDATE settings SET value='2097' WHERE key='subPort';
+UPDATE settings SET value='true' WHERE key='subJsonEnable';
+UPDATE settings SET value='true' WHERE key='subClashEnable';
+UPDATE settings SET value='old-source.example' WHERE key='subDomain';
+UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI';
+UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI';
+UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';
+INSERT INTO settings(key,value) SELECT 'subJsonEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subJsonEnable');
+INSERT INTO settings(key,value) SELECT 'subClashEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subClashEnable');
+COMMIT;"
           docker restart pomp-smoke >/dev/null
           sleep 5
           inbound_count_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
