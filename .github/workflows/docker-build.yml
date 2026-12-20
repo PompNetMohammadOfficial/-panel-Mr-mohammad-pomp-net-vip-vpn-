@@ -119,6 +119,79 @@ jobs:
           [ "$panel_path" = "/pomp-panel/" ] || { echo "Railway health-check path mismatch: actual=$panel_path expected=/pomp-panel/"; exit 1; }
           [ -n "$sub_path" ] || { echo "Subscription URL was not emitted at first boot"; exit 1; }
 
+          # Verify the embedded Jinx control plane against the actual 3x-ui process in this same container.
+          jinx_health=""
+          for i in $(seq 1 30); do
+            jinx_health=$(curl --max-time 3 -sS -H "Host: control.ci.example" -o /tmp/pomp-jinx-health.json -w '%{http_code}' "http://127.0.0.1:8080/health" || true)
+            [ "$jinx_health" = "200" ] && break
+            sleep 2
+          done
+          [ "$jinx_health" = "200" ] || { echo "Embedded Jinx health endpoint failed: HTTP $jinx_health"; docker logs pomp-smoke; exit 1; }
+          python3 - <<'PY'
+          import http.cookiejar, json, urllib.parse, urllib.request
+          base = "http://127.0.0.1:8080"
+          host = {"Host": "control.ci.example"}
+          jar = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+          def call(path, payload=None, extra=None):
+              headers = dict(host)
+              if extra: headers.update(extra)
+              data = None if payload is None else json.dumps(payload).encode()
+              if data is not None: headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(base + path, data=data, headers=headers)
+              with opener.open(req, timeout=20) as response:
+                  return response.status, response.headers, response.read()
+          status, _, raw = call("/health")
+          health = json.loads(raw)
+          assert status == 200 and health.get("app") == "POMP NET MOHAMMAD", health
+          _, _, raw = call("/api/captcha")
+          captcha = json.loads(raw)
+          _, _, raw = call("/api/login", {
+              "username": "ci-admin", "password": "CI-Jinx-Only-NotARealSecret-93841",
+              "captcha_id": captcha["captcha_id"], "captcha_code": captcha["captcha_code"],
+          })
+          assert json.loads(raw).get("ok") is True
+          _, _, raw = call("/api/core/status")
+          core = json.loads(raw)
+          assert core.get("connected") is True and core.get("inbound_count", 0) >= 1, core
+          _, _, raw = call("/api/core/clients")
+          assert isinstance(json.loads(raw).get("clients"), list)
+          _, _, raw = call("/api/links", {
+              "label": "POMP NET CI temporary", "limit_value": 1,
+              "limit_unit": "GB", "expires_days": 1, "ip_limit": 1,
+          })
+          created = json.loads(raw)
+          uid = created["uuid"]
+          sub_url = created["subscription_url"]
+          assert sub_url and created["link"]["subscription_url"] == sub_url
+          _, _, raw = call("/api/links")
+          assert any(x.get("uuid") == uid for x in json.loads(raw)["links"])
+          sub_path = urllib.parse.urlsplit(sub_url).path
+          _, _, raw = call(sub_path)
+          assert raw.strip(), "Core subscription returned an empty body"
+          _, _, raw = call("/api/subs", {"name": "POMP NET CI group", "desc": "ephemeral"})
+          group = json.loads(raw)
+          _, _, raw = call(f"/api/subs/{group['sub_id']}/links", {"link_id": uid, "action": "add"})
+          _, _, raw = call(f"/api/public/sub/{group['uuid_key']}")
+          assert json.loads(raw).get("locked") is False
+          _, _, raw = call(f"/sub-group/{group['uuid_key']}")
+          assert raw.strip(), "Core-backed group subscription returned an empty body"
+          _, _, raw = call("/api/system")
+          assert json.loads(raw).get("source") == "core"
+          _, _, raw = call("/stats")
+          assert json.loads(raw).get("source") == "core"
+          _, _, raw = call("/api/connections")
+          assert json.loads(raw).get("source") == "core"
+          _, headers, raw = call("/api/qr?data=" + urllib.parse.quote(sub_url, safe=""))
+          assert headers.get_content_type() == "image/png" and raw.startswith(b"\x89PNG"), headers
+          call(f"/api/links/{uid}/reset", {})
+          call(f"/api/links/{uid}", {}) if False else None
+          req = urllib.request.Request(base + f"/api/links/{uid}", data=None, headers=host, method="DELETE")
+          with opener.open(req, timeout=20) as response:
+              assert response.status == 200
+          print("PASS: embedded Jinx login, live 3x-ui API, create/list/delete, native subscription, group subscription, core stats, reset and local QR.")
+          PY
+
           # The dedicated control host must route to the embedded Jinx FastAPI process.
           jinx_health=$(curl --max-time 8 -H "Host: control.ci.example" -sS -o /tmp/jinx-health.json -w '%{http_code}' http://127.0.0.1:8080/health || true)
           [ "$jinx_health" = "200" ] || { echo "Jinx health route failed: HTTP $jinx_health"; cat /tmp/jinx-health.json || true; exit 1; }
