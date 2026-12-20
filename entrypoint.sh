@@ -10,6 +10,8 @@ export PORT="${PORT:-8080}"
 DOMAIN="${RAILWAY_PUBLIC_DOMAIN:-localhost}"
 U="${XUI_USERNAME:-admin}"
 P="${XUI_PASSWORD:-}"
+WS_PATH="${WS_PATH:-/jinx}"
+XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
 
 # Validate externally supplied values before they reach SQLite, JSON or Caddy.
 if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$'; then
