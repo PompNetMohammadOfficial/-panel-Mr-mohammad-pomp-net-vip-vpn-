@@ -6,10 +6,10 @@ umask 077
 DB=/etc/x-ui/x-ui.db
 export XUI_DB_FOLDER=/etc/x-ui
 mkdir -p /etc/x-ui
-export PORT="\${PORT:-8080}"
-DOMAIN="\${RAILWAY_PUBLIC_DOMAIN:-localhost}"
-U="\${XUI_USERNAME:-admin}"
-P="\${XUI_PASSWORD:-}"
+export PORT="${PORT:-8080}"
+DOMAIN="${RAILWAY_PUBLIC_DOMAIN:-localhost}"
+U="${XUI_USERNAME:-admin}"
+P="${XUI_PASSWORD:-}"
 
 rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-"$1"; }
 q() { sqlite3 "$DB" "$1"; }
@@ -25,8 +25,8 @@ set_kv() {
 
 PANEL_PATH="pomp-panel"
 SUB_DEFAULT="pomp-sub"
-WS_PATH="\${WS_PATH:-/pomp-ws}"
-XHTTP_PATH="\${XHTTP_PATH:-/pomp-xhttp}"
+WS_PATH="${WS_PATH:-/pomp-ws}"
+XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
 export PANEL_PATH WS_PATH XHTTP_PATH
 
 DB_EXISTED=0
@@ -38,13 +38,13 @@ declare -A SAVED_SETTING_PRESENT=()
 declare -A SAVED_SETTING_VALUE=()
 PRESERVED_KEYS=(subPath subJsonPath subClashPath subPort subJsonEnable subClashEnable subDomain subURI subJsonURI subClashURI)
 if [ "$DB_EXISTED" = "1" ]; then
-  for key in "\${PRESERVED_KEYS[@]}"; do
+  for key in "${PRESERVED_KEYS[@]}"; do
     if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$key';")" != "0" ]; then
       SAVED_SETTING_PRESENT["$key"]=1
       SAVED_SETTING_VALUE["$key"]="$(q "SELECT value FROM settings WHERE key='$key' LIMIT 1;")"
     fi
   done
-elif [ -z "$P" ] || [ "\${#P}" -lt 16 ]; then
+elif [ -z "$P" ] || [ "${#P}" -lt 16 ]; then
   echo "ERROR: first deployment requires XUI_PASSWORD with at least 16 characters." >&2
   exit 1
 fi
@@ -96,7 +96,7 @@ fi
 
 # On a fresh database, preserve the values we just seeded through daemon startup too.
 if [ "$DB_EXISTED" = "0" ]; then
-  for key in "\${PRESERVED_KEYS[@]}"; do
+  for key in "${PRESERVED_KEYS[@]}"; do
     if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$key';")" != "0" ]; then
       SAVED_SETTING_PRESENT["$key"]=1
       SAVED_SETTING_VALUE["$key"]="$(q "SELECT value FROM settings WHERE key='$key' LIMIT 1;")"
@@ -108,8 +108,8 @@ echo "==> POMP NET MOHAMMAD panel booting at /$PANEL_PATH/"
 /app/x-ui &
 XUI=$!
 cleanup() {
-  [ -n "\${CAD:-}" ] && kill "$CAD" 2>/dev/null || true
-  [ -n "\${XUI:-}" ] && kill "$XUI" 2>/dev/null || true
+  [ -n "${CAD:-}" ] && kill "$CAD" 2>/dev/null || true
+  [ -n "${XUI:-}" ] && kill "$XUI" 2>/dev/null || true
 }
 trap cleanup TERM INT
 
@@ -126,9 +126,9 @@ for attempt in $(seq 1 60); do
 done
 [ "$ready" = "1" ] || { echo "ERROR: x-ui did not become ready on 127.0.0.1:2053" >&2; exit 1; }
 
-for key in "\${PRESERVED_KEYS[@]}"; do
-  if [ "\${SAVED_SETTING_PRESENT[$key]:-0}" = "1" ]; then
-    set_kv "$key" "\${SAVED_SETTING_VALUE[$key]}"
+for key in "${PRESERVED_KEYS[@]}"; do
+  if [ "${SAVED_SETTING_PRESENT[$key]:-0}" = "1" ]; then
+    set_kv "$key" "${SAVED_SETTING_VALUE[$key]}"
   fi
 done
 
@@ -137,7 +137,7 @@ route_path() {
   value="$(q "SELECT value FROM settings WHERE key='$key' LIMIT 1;")"
   [ -n "$value" ] || value="$fallback"
   case "$value" in /*) ;; *) value="/$value" ;; esac
-  value="\${value%/}"
+  value="${value%/}"
   if ! printf '%s' "$value" | grep -Eq '^(/[A-Za-z0-9._~-]+)+$'; then
     echo "ERROR: unsafe subscription path in database setting $key; refusing to start" >&2
     exit 1
