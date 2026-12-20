@@ -46,7 +46,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          docker run -d --name pomp-smoke -p 8080:8080 \
+          docker volume create pomp-smoke-data >/dev/null
+          docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
             -e PORT=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
             -e XUI_USERNAME=ci-admin -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
             pomp-net-mohammad:ci
@@ -68,8 +69,34 @@ jobs:
           code=$(curl -L --max-time 10 -sS -o /tmp/login.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
           [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Panel login route failed: HTTP $code"; exit 1; }
           grep -q 'POMP NET MOHAMMAD' /tmp/login.html || { echo "Branded login template not served"; exit 1; }
+          user_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
+          inbounds_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
+          clients_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM client_traffics;")
           ws=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pompnet-ws';")
           xhttp=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ "$ws" = "/pomp-ws" ] || { echo "Unexpected WS path: $ws"; exit 1; }
           [ "$xhttp" = "/pomp-xhttp" ] || { echo "Unexpected XHTTP path: $xhttp"; exit 1; }
-          echo "PASS: image builds, panel health responds, branded login route is served, and branded inbounds are seeded."
+          docker stop pomp-smoke >/dev/null
+          docker rm pomp-smoke >/dev/null
+          docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
+            -e PORT=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
+            -e XUI_USERNAME=should-not-overwrite -e XUI_PASSWORD='Another-CI-Only-Secret-93841' \
+            pomp-net-mohammad:ci >/dev/null
+          ready=0
+          for i in $(seq 1 60); do
+            code=$(curl --max-time 3 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
+            if [ "$code" = "200" ]; then ready=1; break; fi
+            sleep 2
+          done
+          [ "$ready" = "1" ] || { echo "Second-start health endpoint failed"; exit 1; }
+          user_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
+          inbounds_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
+          clients_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM client_traffics;")
+          [ "$user_before" = "$user_after" ] || { echo "Admin username changed during restart"; exit 1; }
+          [ "$inbounds_before" = "$inbounds_after" ] || { echo "Inbound count changed during restart"; exit 1; }
+          [ "$clients_before" = "$clients_after" ] || { echo "Client count changed during restart"; exit 1; }
+          backups=$(docker exec pomp-smoke sh -c 'ls /etc/x-ui/backups/x-ui-*.db 2>/dev/null | wc -l')
+          [ "$backups" -ge 1 ] || { echo "No verified pre-migration DB backup created"; exit 1; }
+          integrity=$(docker exec pomp-smoke sh -c 'sqlite3 /etc/x-ui/backups/x-ui-*.db "PRAGMA integrity_check;" | tail -n 1')
+          [ "$integrity" = "ok" ] || { echo "Backup integrity check failed"; exit 1; }
+          echo "PASS: Docker build, Caddy validation, login route, POMP transports, DB restart preservation, and verified backup."
