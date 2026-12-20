@@ -116,6 +116,13 @@ jobs:
           [ "$ready" = "1" ] || { echo "Panel did not become ready; path=$panel_path backend_HTTP=${backend_code:-unknown} Caddy_HTTP=$code"; exit 1; }
           [ "$panel_path" = "/pomp-panel/" ] || { echo "Railway health-check path mismatch: actual=$panel_path expected=/pomp-panel/"; exit 1; }
           [ -n "$sub_path" ] || { echo "Subscription URL was not emitted at first boot"; exit 1; }
+
+          # Existing databases must be snapshotted and verified before startup migrations.
+          backup_file=$(docker exec pomp-smoke sh -lc 'ls -1t /etc/x-ui/backups/x-ui-*.db | head -n 1')
+          [ -n "$backup_file" ] || { echo "Pre-migration database backup was not created"; exit 1; }
+          backup_integrity=$(docker exec pomp-smoke sqlite3 "$backup_file" "PRAGMA integrity_check;")
+          [ "$backup_integrity" = "ok" ] || { echo "Database backup integrity check failed: $backup_integrity"; exit 1; }
+
           # Match Jinx behavior: both subscription directory roots (with and without trailing slash) return 404.
           sub_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subPath';")
           json_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
