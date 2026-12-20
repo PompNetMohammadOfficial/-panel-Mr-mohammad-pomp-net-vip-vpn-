@@ -198,8 +198,8 @@ flowchart TD
 <table align="center" border="1" cellpadding="10" cellspacing="0" bordercolor="#7542C8" width="100%">
 <thead><tr><th bgcolor="#24143B" align="center"><strong>تنظیم</strong></th><th bgcolor="#24143B" align="center"><strong>مقدار</strong></th></tr></thead>
 <tbody>
-<tr><td bgcolor="#110D1C" align="right">WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
-<tr><td bgcolor="#191126" align="right">XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">WebSocket</td><td bgcolor="#110D1C" align="center">`/pomp-ws`</td></tr>
+<tr><td bgcolor="#191126" align="right">XHTTP</td><td bgcolor="#191126" align="center">`/pomp-xhttp`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">مسیر پنل</td><td bgcolor="#110D1C" align="center">`/pomp-panel/`</td></tr>
 <tr><td bgcolor="#191126" align="right">مسیر اشتراک</td><td bgcolor="#191126" align="center">`/sub/`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">اشتراک JSON</td><td bgcolor="#110D1C" align="center">`/sub-json/` در مسیر پراکسی تعریف‌شده</td></tr>
@@ -335,8 +335,8 @@ docker stop pomp-net-mohammad
 <tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز مدیر فقط برای دیتابیس تازه؛ حداقل ۱۶ کاراکتر</td><td bgcolor="#191126" align="center">در صورت خالی بودن، رمز تصادفی ۴۸ کاراکتری ساخته و یک‌بار در لاگ چاپ می‌شود</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_PANEL_PATH`</td><td bgcolor="#110D1C" align="center">مسیر اختصاصی پنل</td><td bgcolor="#110D1C" align="center">`pomp-panel`</td></tr>
 <tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`sub`</td></tr>
-<tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
-<tr><td bgcolor="#191126" align="right">`XHTTP_PATH`</td><td bgcolor="#191126" align="center">مسیر XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/pomp-ws`</td></tr>
+<tr><td bgcolor="#191126" align="right">`XHTTP_PATH`</td><td bgcolor="#191126" align="center">مسیر XHTTP</td><td bgcolor="#191126" align="center">`/pomp-xhttp`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`JINX_DOMAIN`</td><td bgcolor="#110D1C" align="center">دامنهٔ DNS اختصاصی برای رابط مدیریت POMP؛ بدون این دامنه سرویس مدیریت فعال نمی‌شود</td><td bgcolor="#110D1C" align="center">تنظیم‌نشده</td></tr>
 <tr><td bgcolor="#191126" align="right">`POMP_JINX_ADMIN_USERNAME`</td><td bgcolor="#191126" align="center">نام کاربری مدیر رابط مدیریت؛ در صورت خالی بودن از نام مدیر هسته استفاده می‌شود</td><td bgcolor="#191126" align="center">نام مدیر هسته</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`POMP_JINX_ADMIN_PASSWORD`</td><td bgcolor="#110D1C" align="center">رمز مستقل مدیر رابط مدیریت؛ باید جدا از رمز هسته و به‌صورت Secret تنظیم شود</td><td bgcolor="#110D1C" align="center">الزامی برای فعال‌سازی</td></tr>
