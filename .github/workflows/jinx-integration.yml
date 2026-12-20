@@ -7,6 +7,16 @@ on:
       - "Dockerfile"
       - "entrypoint.sh"
       - "Caddyfile"
+      - "login.html"
+      - "index.html"
+      - "subpage.html"
+      - "landing.html"
+      - "landing.min.html"
+      - "announcements.html"
+      - "pompTelegram.html"
+      - "*.svg"
+      - "NOTICE"
+      - "LICENSE"
       - ".github/workflows/jinx-integration.yml"
   push:
     branches: [main]
@@ -24,6 +34,17 @@ jobs:
         uses: actions/checkout@v4
       - name: Validate startup shell
         run: bash -n entrypoint.sh
+      - name: Verify branded UI assets and required legal notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s LICENSE
+          test -s NOTICE
+          for file in login.html index.html subpage.html landing.html landing.min.html announcements.html pompTelegram.html; do
+            test -s "$file"
+          done
+          grep -Fq 'POMP NET MOHAMMAD' login.html
+          grep -Fq 'POMP NET MOHAMMAD' index.html
       - name: Build complete production image
         run: docker build --pull -t pomp-net-mohammad:jinx-ci .
       - name: Start panel and embedded control plane
