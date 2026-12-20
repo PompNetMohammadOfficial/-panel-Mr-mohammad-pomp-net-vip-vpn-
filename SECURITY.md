@@ -3,7 +3,7 @@
 ## Changes in this hardening branch
 
 - New installations are refused unless `XUI_PASSWORD` is set to a value of at least 16 characters. The check runs before database migration, so a failed first boot does not create a database and silently bypass the guard.
-- Existing non-empty databases are not reset by the entrypoint. `XUI_USERNAME` and `XUI_PASSWORD` are applied only when initializing a brand-new database; they do not overwrite credentials in an existing database. To keep the source project's administrator login, the source database file must be carried over to the persistent volume at `/etc/x-ui/x-ui.db` before the first start of this service. A fresh empty volume cannot contain the source project's password.
+- Existing non-empty databases are not reset by the entrypoint. `XUI_USERNAME` and `XUI_PASSWORD` are applied only when initializing a brand-new database; they do not overwrite credentials in an existing database. Existing database subscription settings are left untouched, and POMP seed inbounds are created only for a brand-new database. The panel listener/base path is still set to the POMP Caddy route, so the prior web base path changes. Existing subscription paths may not match the POMP Caddy routes and require a live migration test. To keep the source project's administrator login, the source database file must be carried over to the persistent volume at `/etc/x-ui/x-ui.db` before the first start of this service. A fresh empty volume cannot contain the source project's password.
 - Caddy adds browser security headers: `X-Frame-Options`, `X-Content-Type-Options`, `Permissions-Policy`, and `Strict-Transport-Security`.
 
 ## Important limits
@@ -18,6 +18,6 @@ Do not expose the Xray inbound ports as administrative interfaces. Use host fire
 2. Keep the original persistent volume/database mounted at `/etc/x-ui`. Do not remove, recreate, or replace it with an empty volume during migration or upgrade.
 3. Confirm only the public Caddy port is reachable from the internet; restrict direct access to ports 2053 and 2096.
 4. Enable edge WAF/bot protection and rate-limit repeated login attempts on the public hostname.
-5. After deployment, verify login, user/inbound management, subscription URLs, and QR output before promoting this branch.
+5. After deployment, verify login, user/inbound management, subscription URLs, and QR output before promoting this branch. Existing-database migration must also verify that original inbound count and subscription settings remain unchanged.
 
 No password, token, subscription ID, or private key belongs in Git.
