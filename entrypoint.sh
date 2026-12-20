@@ -30,7 +30,7 @@ if [ -z "$P" ] && [ ! -f "$DB" ]; then P=admin; GENPW=1; fi
 # Non-guessable paths (persisted in the volume; override with env vars)
 PANEL_PATH=$(secret panelpath "${XUI_PANEL_PATH:-pompnet}" 16)
 SUB_PATH=$(secret subpath "${XUI_SUB_PATH:-sub}" 12)
-export PANEL_PATH SUB_PATH WS_PATH="${WS_PATH:-/pompnet}" XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
+export PANEL_PATH SUB_PATH WS_PATH="${WS_PATH:-/pomp-ws}" XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
 
 /app/x-ui migrate >/dev/null 2>&1 || true   # creates schema + default user
 
