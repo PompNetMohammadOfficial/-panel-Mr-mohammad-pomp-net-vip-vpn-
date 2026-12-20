@@ -20,11 +20,16 @@ set_kv() {
     q "UPDATE settings SET value='$2' WHERE key='$1';"
   fi
 }
+set_default_kv() {
+  if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$1';")" = "0" ]; then
+    q "INSERT INTO settings(key,value) VALUES('$1','$2');"
+  fi
+}
 
 PANEL_PATH="pomp-panel"
-SUB_DEFAULT="pomp-sub"
-WS_PATH="${WS_PATH:-/pomp-ws}"
-XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
+SUB_DEFAULT="sub"
+WS_PATH="${WS_PATH:-/jinx}"
+XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
 export PANEL_PATH WS_PATH XHTTP_PATH
 
 DB_EXISTED=0
@@ -59,7 +64,18 @@ if [ "$DB_EXISTED" = "0" ]; then
   /app/x-ui setting -username "$U" -password "$P" >/dev/null
 fi
 
-if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp');")" = "0" ]; then
+# Fill missing Jinx-compatible subscription defaults without overwriting
+# values already stored in the user's persistent database.
+set_default_kv subEnable true
+set_default_kv subListen 127.0.0.1
+set_default_kv subPort 2096
+set_default_kv subPath "/$SUB_DEFAULT/"
+set_default_kv subJsonPath "/$SUB_DEFAULT-json/"
+set_default_kv subClashPath "/$SUB_DEFAULT-clash/"
+set_default_kv subJsonEnable true
+set_default_kv subClashEnable true
+
+if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp');")" = "0" ]; then
   UUID=$(cat /proc/sys/kernel/random/uuid)
   SUBID=$(rnd 32)
   NOW=$(($(date +%s) * 1000))
@@ -115,11 +131,14 @@ if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z
   exit 1
 fi
 
-# Keep the public proxy destination in sync for only the inbounds managed by
-# this image, including legacy Jinx-tagged inbounds on an existing mounted DB.
-# All user-created inbounds and their transport settings remain untouched.
+# Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
+# Only project-managed tags are migrated; custom inbounds remain untouched.
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
+
+# Keep the public proxy destination in sync for only managed inbounds.
 if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\\$.externalProxy[0]') IS NOT NULL;"
 fi
 
 
