@@ -115,29 +115,15 @@ if ! printf '%s' "$SUB_PORT" | grep -Eq '^[0-9]{1,5}$' || [ "$SUB_PORT" -lt 1 ] 
 fi
 export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH SUB_PORT
 
-# Match the upstream Jinx deployment behavior: subscription links must use
-# the current Railway public host after a database migration. Keep the
-# original subscription paths, port, tokens and administrator credentials.
-if ! printf '%s' "$DOMAIN" | grep -Eq '^[A-Za-z0-9.-]+
-if [ "$DB_EXISTED" = "1" ]; then
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
-  echo "==> Existing database detected: original administrator username/password were left unchanged."
-else
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
-fi
-
-/app/x-ui &
-XUI=$!
-caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
-CAD=$!
-trap 'kill $XUI $CAD 2>/dev/null || true' TERM INT
-wait -n "$XUI" "$CAD" || true
-kill "$XUI" "$CAD" 2>/dev/null || true
-exit 1
-; then
+# Validate the public host before writing it into subscription URLs.
+# Railway's generated public domain is a DNS hostname; localhost is used only in CI.
+if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$'; then
   echo "ERROR: invalid Railway public domain; refusing to write subscription URLs" >&2
   exit 1
 fi
+
+# Preserve source subscription paths, port and tokens while updating only the
+# public host and absolute URLs for this deployment.
 set_kv subDomain "$DOMAIN"
 set_kv subURI "https://$DOMAIN$SUB_PATH/"
 set_kv subJsonURI "https://$DOMAIN$SUB_JSON_PATH/"
