@@ -17,6 +17,7 @@ on:
       - "landing.min.html"
       - "about.txt"
       - "README.md"
+      - "JINX-INTEGRATION.md"
       - "NOTICE"
       - "UPSTREAM-SOURCE.md"
       - "MIGRATION-ORIGINAL-LOGIN.md"
@@ -49,6 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n entrypoint.sh
+          test "$(grep -c '^PANEL_PATH="pomp-panel"$' entrypoint.sh)" -eq 1
           grep -Fq '@ws path {$WS_PATH:/jinx} {$WS_PATH:/jinx}/* /pomp-ws /pomp-ws/*' Caddyfile
           grep -Fq '@xhttp path {$XHTTP_PATH:/jinx-x} {$XHTTP_PATH:/jinx-x}/* /pomp-xhttp /pomp-xhttp/*' Caddyfile
           jq -e '
@@ -221,3 +223,46 @@ jobs:
             [ -s "/tmp/$route.txt" ] || { echo "Legacy subscription route returned an empty body: /$route/$sub_id"; exit 1; }
           done
           echo "PASS: fresh install panel HTTP $code; subscription HTTP $sub_code; announcements HTTP $announcement_code; migrated-DB restart preserved all three source paths and inbound count, and all three legacy routes returned HTTP 200 with the migrated host header."
+
+          # Verify a fresh install never falls back to the insecure admin/admin credential.
+          docker run -d --name pomp-random-smoke -p 8081:8080 \
+            -e PORT=8080 \
+            -e RAILWAY_PUBLIC_DOMAIN=random.ci.example \
+            pomp-net-mohammad:ci
+          random_password=""
+          for i in $(seq 1 30); do
+            random_logs=$(docker logs pomp-random-smoke 2>&1 || true)
+            random_password=$(printf '%s\n' "$random_logs" | sed -n 's/^==> Initial admin credentials (shown once): admin \/ //p' | tail -n 1)
+            [ -n "$random_password" ] && break
+            if ! docker inspect -f '{{.State.Running}}' pomp-random-smoke 2>/dev/null | grep -q true; then
+              echo "Fresh install exited before generating secure admin credentials"
+              exit 1
+            fi
+            sleep 2
+          done
+          printf '%s\n' "$random_password" | grep -Eq '^[a-f0-9]{48}$' || { echo "Fresh install did not generate a 48-character random password"; exit 1; }
+          random_login=$(curl --max-time 5 -sS -H "Host: random.ci.example" -d "username=admin&password=$random_password" "http://127.0.0.1:8081/pomp-panel/login")
+          echo "$random_login" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true' || { echo "Generated first-install credentials do not authenticate"; exit 1; }
+          docker restart pomp-random-smoke >/dev/null
+          random_login_ok=0
+          for i in $(seq 1 30); do
+            random_login=$(curl --max-time 3 -sS -H "Host: random.ci.example" -d "username=admin&password=$random_password" "http://127.0.0.1:8081/pomp-panel/login" || true)
+            if echo "$random_login" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true'; then random_login_ok=1; break; fi
+            sleep 2
+          done
+          [ "$random_login_ok" = "1" ] || { echo "Generated admin credentials did not survive container restart"; exit 1; }
+          credential_log_count=$(docker logs pomp-random-smoke 2>&1 | grep -c 'Initial admin credentials (shown once)' || true)
+          [ "$credential_log_count" = "1" ] || { echo "Initial credentials were printed more than once: $credential_log_count"; exit 1; }
+          echo "PASS: first-install random admin password authenticates, survives restart, and is logged exactly once."
+
+          # A caller-supplied weak password must fail closed on a new database.
+          docker run -d --name pomp-weak-smoke \
+            -e PORT=8082 \
+            -e RAILWAY_PUBLIC_DOMAIN=weak.ci.example \
+            -e XUI_PASSWORD=short \
+            pomp-net-mohammad:ci
+          weak_exit=$(docker wait pomp-weak-smoke)
+          [ "$weak_exit" != "0" ] || { echo "Weak first-install password was incorrectly accepted"; exit 1; }
+          docker logs pomp-weak-smoke 2>&1 | grep -Fq 'XUI_PASSWORD must be at least 16 characters' || { echo "Weak-password rejection message missing"; exit 1; }
+          docker rm -f pomp-weak-smoke >/dev/null 2>&1 || true
+          docker rm -f pomp-random-smoke >/dev/null 2>&1 || true
