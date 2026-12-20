@@ -78,6 +78,8 @@ jobs:
             sleep 2
           done
           [ "$ready" = "1" ] || { echo "Jinx health failed"; docker logs pomp-jinx-ci; exit 1; }
+          docker exec pomp-jinx-ci sh -c 'test "$(cat /etc/x-ui/pomp-jinx-data/technamooz_secret.key)" = "legacy-ci-secret-key"' || { echo "Legacy Jinx secret was not imported"; exit 1; }
+          docker exec pomp-jinx-ci test -s /etc/x-ui/pomp-jinx-data/technamooz_state.json || { echo "Legacy Jinx state file was not imported"; exit 1; }
           python3 - <<'PY'
           import base64
           import http.cookiejar
@@ -106,8 +108,6 @@ jobs:
 
           status, _, raw = call("/health")
           health = json.loads(raw)
-          # Check the imported secret was copied into the persistent destination.
-          
           assert status == 200 and health.get("app") == "POMP NET MOHAMMAD", health
 
           _, _, raw = call("/login")
