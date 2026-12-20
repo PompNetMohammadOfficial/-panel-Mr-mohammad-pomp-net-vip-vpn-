@@ -49,9 +49,11 @@
       }
     }
 
-    @subroot path /pomp-sub /pomp-sub/ /pomp-sub-json/ /pomp-sub-clash/
+    # These prefixes are read from the mounted x-ui database at startup.
+    # This keeps existing source subscription URLs working after migration.
+    @subroot path {$SUB_PATH} {$SUB_JSON_PATH} {$SUB_CLASH_PATH}
     respond @subroot 404
-    @sub path /pomp-sub/* /pomp-sub-json/* /pomp-sub-clash/*
+    @sub path {$SUB_PATH}/* {$SUB_JSON_PATH}/* {$SUB_CLASH_PATH}/*
     reverse_proxy @sub 127.0.0.1:2096 {
       header_down Cache-Control "no-store, private"
     }
