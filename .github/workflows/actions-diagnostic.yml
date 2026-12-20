@@ -1,0 +1,20 @@
+name: Actions runner diagnostic
+
+on:
+  push:
+    branches: ['fix/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm GitHub-hosted runner starts
+        run: |
+          set -euo pipefail
+          echo "RUNNER_STARTED"
+          bash --version
+          git --version
