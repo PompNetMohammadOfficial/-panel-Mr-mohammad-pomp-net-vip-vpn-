@@ -51,8 +51,8 @@ jobs:
           set -euo pipefail
           bash -n entrypoint.sh
           grep -Fq 'PANEL_PATH="${XUI_PANEL_PATH:-pomp-panel}"' entrypoint.sh
-          grep -Fq '@ws path {$WS_PATH:/jinx} {$WS_PATH:/jinx}/* /pomp-ws /pomp-ws/*' Caddyfile
-          grep -Fq '@xhttp path {$XHTTP_PATH:/jinx-x} {$XHTTP_PATH:/jinx-x}/* /pomp-xhttp /pomp-xhttp/*' Caddyfile
+          grep -Fq '@ws path {$WS_PATH:/pomp-ws} {$WS_PATH:/pomp-ws}/* /jinx /jinx/*' Caddyfile
+          grep -Fq '@xhttp path {$XHTTP_PATH:/pomp-xhttp} {$XHTTP_PATH:/pomp-xhttp}/* /jinx-x /jinx-x/*' Caddyfile
           jq -e '
             .build.builder == "DOCKERFILE" and
             .build.dockerfilePath == "Dockerfile" and
@@ -146,11 +146,11 @@ jobs:
           [ "$sub_code" = "200" ] || { echo "Subscription endpoint failed: HTTP $sub_code path=$sub_path"; exit 1; }
           [ -s /tmp/pomp-sub.txt ] || { echo "Subscription endpoint returned an empty body"; exit 1; }
 
-          # Verify the Jinx-compatible connection defaults are actual DB values and routes.
+          # Verify the POMP NET branded connection defaults are actual DB values and routes.
           ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pomp-ws';")
           xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pomp-xhttp';")
-          [ "$ws_path" = "/jinx" ] || { echo "WebSocket transport path mismatch: $ws_path"; exit 1; }
-          [ "$xhttp_path" = "/jinx-x" ] || { echo "XHTTP transport path mismatch: $xhttp_path"; exit 1; }
+          [ "$ws_path" = "/pomp-ws" ] || { echo "WebSocket transport path mismatch: $ws_path"; exit 1; }
+          [ "$xhttp_path" = "/pomp-xhttp" ] || { echo "XHTTP transport path mismatch: $xhttp_path"; exit 1; }
           sub_json_enabled=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonEnable';")
           sub_clash_enabled=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashEnable';")
           [ "$sub_json_enabled" = "true" ] || { echo "JSON subscription is not enabled"; exit 1; }
