@@ -113,7 +113,7 @@ MANAGED="$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pompnet-ws','
 if [ "$MANAGED" = "0" ]; then
   UUID="$(cat /proc/sys/kernel/random/uuid)"
   SUBID="$(rnd 32)"
-  NOW="$($(date +%s) * 1000)"
+  NOW="$(($(date +%s) * 1000))"
   CL() {
     printf '{"id":"%s","flow":"","email":"%s","limitIp":0,"totalGB":0,"expiryTime":0,"enable":true,"tgId":0,"subId":"%s","comment":"POMP NET MOHAMMAD","reset":0,"created_at":%s,"updated_at":%s}' "$UUID" "$1" "$SUBID" "$NOW" "$NOW"
   }
