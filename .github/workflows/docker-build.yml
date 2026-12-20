@@ -75,8 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           bash -n entrypoint.sh
-          grep -Fq '@ws path /pomp-ws /pomp-ws/* /jinx /jinx/*' Caddyfile
-          grep -Fq '@xhttp path /pomp-xhttp /pomp-xhttp/* /jinx-x /jinx-x/*' Caddyfile
+          grep -Fq '@ws path {$WS_PATH:/jinx} {$WS_PATH:/jinx}/* /pomp-ws /pomp-ws/*' Caddyfile
+          grep -Fq '@xhttp path {$XHTTP_PATH:/jinx-x} {$XHTTP_PATH:/jinx-x}/* /pomp-xhttp /pomp-xhttp/*' Caddyfile
           jq -e '
             .build.builder == "DOCKERFILE" and
             .build.dockerfilePath == "Dockerfile" and
