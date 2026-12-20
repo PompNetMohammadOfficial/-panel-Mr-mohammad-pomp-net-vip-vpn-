@@ -105,7 +105,7 @@
 <tr><td bgcolor="#110D1C" align="right">پورت داخلی پنل</td><td bgcolor="#110D1C" align="center">`2053`</td></tr>
 <tr><td bgcolor="#191126" align="right">پورت داخلی اشتراک</td><td bgcolor="#191126" align="center">`2096`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">انتقال‌های تعریف‌شدهٔ اولیه</td><td bgcolor="#110D1C" align="center">VLESS / WebSocket و VLESS / XHTTP</td></tr>
-</tbody>
+<tr><td bgcolor="#191126" align="right">Official Channel</td><td bgcolor="#191126" align="center">[@pompnet](https://t.me/pompnet)</td></tr>\n<tr><td bgcolor="#110D1C" align="right">Community Group</td><td bgcolor="#110D1C" align="center">[@pompnett](https://t.me/pompnett)</td></tr>\n</tbody>
 </table>
 
 ## ✨ قابلیت‌ها
@@ -452,7 +452,7 @@ docker stop pomp-net-mohammad
 <table align="center" border="1" cellpadding="10" cellspacing="0" bordercolor="#7542C8" width="100%">
 <thead><tr><th bgcolor="#24143B" align="center"><strong>شبکه</strong></th><th bgcolor="#24143B" align="center"><strong>شناسه</strong></th></tr></thead>
 <tbody>
-<tr><td bgcolor="#110D1C" align="right">Telegram</td><td bgcolor="#110D1C" align="center">[![Telegram](https://img.shields.io/badge/Telegram-مستقیم_و_رسمی-229ED9?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/NovaTunneli)</td></tr>
+<tr><td bgcolor="#110D1C" align="right">Support</td><td bgcolor="#110D1C" align="center">[@NovaTunneli](https://t.me/NovaTunneli)</td></tr>
 <tr><td bgcolor="#191126" align="right">Instagram</td><td bgcolor="#191126" align="center">[![Instagram](https://img.shields.io/badge/Instagram-صفحه_رسمی-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/mohammad_panel_pomp_net)</td></tr>
 <tr><td bgcolor="#110D1C" align="right">YouTube</td><td bgcolor="#110D1C" align="center">[![YouTube](https://img.shields.io/badge/YouTube-ویدئوها_و_آموزش‌ها-FF0033?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@pompnetmohammad_m)</td></tr>
 </tbody>
