@@ -192,21 +192,6 @@ jobs:
           print("PASS: embedded Jinx login, live 3x-ui API, create/list/delete, native subscription, group subscription, core stats, reset and local QR.")
           PY
 
-          # The dedicated control host must route to the embedded Jinx FastAPI process.
-          jinx_health=$(curl --max-time 8 -H "Host: control.ci.example" -sS -o /tmp/jinx-health.json -w '%{http_code}' http://127.0.0.1:8080/health || true)
-          [ "$jinx_health" = "200" ] || { echo "Jinx health route failed: HTTP $jinx_health"; cat /tmp/jinx-health.json || true; exit 1; }
-          jinx_login=$(curl --max-time 8 -H "Host: control.ci.example" -sS -o /tmp/jinx-login.html -w '%{http_code}' http://127.0.0.1:8080/login || true)
-          [ "$jinx_login" = "200" ] || { echo "Jinx login page failed: HTTP $jinx_login"; exit 1; }
-          grep -q 'POMP NET' /tmp/jinx-login.html || { echo "Jinx login page branding missing"; exit 1; }
-
-          # Exercise real 3x-ui HTTP authentication and create/read/delete on this disposable CI database.
-          core_inbound_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id FROM inbounds WHERE tag='inbound-pomp-ws' LIMIT 1;")
-          docker exec \
-            -e XUI_BASE_URL=http://127.0.0.1:2053/pomp-panel/ \
-            -e XUI_USERNAME=ci-admin \
-            -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
-            -e XUI_INBOUND_ID="$core_inbound_id" \
-            -w /opt/jinx pomp-smoke /opt/jinx-venv/bin/python -c 
           # Match Jinx behavior: both subscription directory roots (with and without trailing slash) return 404.
           sub_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subPath';")
           json_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
