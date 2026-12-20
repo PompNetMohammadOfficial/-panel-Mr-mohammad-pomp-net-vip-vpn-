@@ -101,7 +101,7 @@ jobs:
           set -euo pipefail
           docker run -d --name pomp-smoke -p 8080:8080 \
             -e PORT=8080 \
-            -e RAILWAY_PUBLIC_DOMAIN=localhost \
+            -e RAILWAY_PUBLIC_DOMAIN=ci.example \
             -e XUI_USERNAME=ci-admin \
             -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
             pomp-net-mohammad:ci
@@ -112,8 +112,8 @@ jobs:
           sub_path=""
           for i in $(seq 1 30); do
             logs=$(docker logs pomp-smoke 2>&1 || true)
-            panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://localhost\(/[^ ]*\).*#\1#p' | tail -n 1)
-            sub_path=$(printf '%s\n' "$logs" | sed -n 's#.*Sub: https://localhost\(/[^ ]*\).*#\1#p' | tail -n 1)
+            panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
+            sub_path=$(printf '%s\n' "$logs" | sed -n 's#.*Sub: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
             if [ -n "$panel_path" ]; then
               backend_code=$(docker exec pomp-smoke curl --max-time 3 -sS -o /tmp/pomp-backend.html -w '%{http_code}' "http://127.0.0.1:2053$panel_path" || true)
               code=$(curl --max-time 3 -sS -o /tmp/pomp-panel.html -w '%{http_code}' "http://127.0.0.1:8080$panel_path" || true)
@@ -156,6 +156,9 @@ UPDATE settings SET value='old-source.example' WHERE key='subDomain';
 UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI';
 UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI';
 UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';
+UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pomp-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pomp-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END,
+  stream_settings=json_set(stream_settings,'$.externalProxy[0].dest','old-source.example')
+  WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'$.externalProxy[0]') IS NOT NULL;
 INSERT INTO settings(key,value) SELECT 'subJsonEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subJsonEnable');
 INSERT INTO settings(key,value) SELECT 'subClashEnable','true' WHERE NOT EXISTS (SELECT 1 FROM settings WHERE key='subClashEnable');
 COMMIT;"
@@ -166,7 +169,9 @@ COMMIT;"
           [ "$inbound_count_before" = "$inbound_count_after" ] || { echo "Existing database inbound count changed: before=$inbound_count_before after=$inbound_count_after"; exit 1; }
           [ "$source_paths" = "/source-sub-sentinel/|/source-json-sentinel/|/source-clash-sentinel/" ] || { echo "Existing database subscription paths were overwritten: $source_paths"; exit 1; }
           subscription_urls=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT (SELECT value FROM settings WHERE key='subDomain') || '|' || (SELECT value FROM settings WHERE key='subURI') || '|' || (SELECT value FROM settings WHERE key='subJsonURI') || '|' || (SELECT value FROM settings WHERE key='subClashURI');")
-          [ "$subscription_urls" = "localhost|https://localhost/source-sub-sentinel/|https://localhost/source-json-sentinel/|https://localhost/source-clash-sentinel/" ] || { echo "Subscription host URLs were not migrated to the current Railway domain: $subscription_urls"; exit 1; }
+          [ "$subscription_urls" = "ci.example|https://ci.example/source-sub-sentinel/|https://ci.example/source-json-sentinel/|https://ci.example/source-clash-sentinel/" ] || { echo "Subscription host URLs were not migrated to the current Railway domain: $subscription_urls"; exit 1; }
+          source_proxy_hosts=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT group_concat(dest,'|') FROM (SELECT json_extract(stream_settings,'$.externalProxy[0].dest') AS dest FROM inbounds WHERE tag IN ('inbound-jinx-ws','inbound-jinx-xhttp') ORDER BY tag);")
+          [ "$source_proxy_hosts" = "ci.example|ci.example" ] || { echo "Legacy Jinx inbound externalProxy hosts were not migrated: $source_proxy_hosts"; exit 1; }
           for route in source-sub-sentinel source-json-sentinel source-clash-sentinel; do
             route_code=$(curl --max-time 5 -H "Host: localhost" -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
             [ "$route_code" = "200" ] || { echo "Legacy subscription route failed: /$route/$sub_id HTTP $route_code"; exit 1; }

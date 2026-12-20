@@ -83,11 +83,6 @@ if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN
   echo "==> POMP NET MOHAMMAD inbounds ready. Sub: https://$DOMAIN/$SUB_DEFAULT/$SUBID"
 fi
 
-# Only update externalProxy for the POMP inbounds created on first install.
-if [ "$DB_EXISTED" = "0" ] && [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
-fi
-
 # Read subscription routing from the database after first-install defaults are seeded.
 # Reject unsafe path values before passing them into Caddy environment placeholders.
 route_path() {
@@ -119,6 +114,14 @@ if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z
   echo "ERROR: invalid Railway public domain; refusing to write subscription URLs" >&2
   exit 1
 fi
+
+# Keep the public proxy destination in sync for only the inbounds managed by
+# this image, including legacy Jinx-tagged inbounds on an existing mounted DB.
+# All user-created inbounds and their transport settings remain untouched.
+if [ "$DOMAIN" != "localhost" ]; then
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
+fi
+
 
 # Preserve source subscription paths, port and tokens while updating only the
 # public host and absolute URLs for this deployment.
