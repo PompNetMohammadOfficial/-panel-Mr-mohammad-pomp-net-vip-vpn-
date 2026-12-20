@@ -15,7 +15,7 @@ rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-"$1"; }
 q() { sqlite3 "$DB" "$1"; }
 set_kv() {
   local key="$1" value="$2" hex
-  hex="$(printf '%s' "$value" | od -An -tx1 | tr -d ' \\n')"
+  hex="$(printf '%s' "$value" | od -An -tx1 | tr -d ' \n')"
   if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$key';")" = "0" ]; then
     q "INSERT INTO settings(key,value) VALUES('$key',CAST(X'$hex' AS TEXT));"
   else
