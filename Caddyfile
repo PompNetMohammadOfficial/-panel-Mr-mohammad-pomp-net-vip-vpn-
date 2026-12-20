@@ -1,93 +1,52 @@
 {
-  admin off
-  auto_https off
-  servers {
-    protocols h1 h2c
-  }
+	admin off
+	auto_https off
+	servers {
+		protocols h1 h2c
+	}
 }
-
 :{$PORT:8080} {
-  header {
-    X-Robots-Tag "noindex, nofollow, noarchive"
-    Referrer-Policy no-referrer
-    X-Content-Type-Options nosniff
-    X-Frame-Options DENY
-    Permissions-Policy "camera=(), microphone=(), geolocation=()"
-    Strict-Transport-Security "max-age=31536000"
-    -Server
-  }
+	header {
+		X-Robots-Tag "noindex, nofollow, noarchive"
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		-Server
+	}
 
-  # Keep route order explicit: specific VPN, subscription and panel routes
-  # must be evaluated before the catch-all 404.
-  route {
-    # The complete Jinx control plane runs on its own host name so its
-    # /login, /api/*, /p/* and subscription routes never collide with 3x-ui.
-    @jinx_host host {$JINX_DOMAIN:pomp-control.invalid}
-    handle @jinx_host {
-      # Native 3x-ui subscription tokens remain served by the original core.
-      @jinx_sub path {$SUB_PATH}/* {$SUB_JSON_PATH}/* {$SUB_CLASH_PATH}/*
-      handle @jinx_sub {
-        # 3x-ui validates the Host against its configured main panel domain.
-        # The public Jinx hostname is only an alias; preserve the core's host check.
-        reverse_proxy 127.0.0.1:{$SUB_PORT} {
-          header_up Host {$RAILWAY_PUBLIC_DOMAIN}
-        }
-      }
-      handle {
-        reverse_proxy 127.0.0.1:8000
-      }
-    }
+	@ws path {$WS_PATH:/pomp-ws} {$WS_PATH:/pomp-ws}/*
+	reverse_proxy @ws 127.0.0.1:10001 {
+		flush_interval -1
+		stream_close_delay 5m
+		transport http {
+			keepalive 2m
+			keepalive_idle_conns 64
+		}
+	}
 
-    @announcements path /pomp-announcements /pomp-announcements/*
-    handle @announcements {
-      root * /app/announcements
-      rewrite * /index.html
-      file_server
-    }
+	@xhttp path {$XHTTP_PATH:/pomp-xhttp} {$XHTTP_PATH:/pomp-xhttp}/*
+	reverse_proxy @xhttp h2c://127.0.0.1:10002 {
+		flush_interval -1
+		stream_close_delay 5m
+		transport http {
+			versions h2c
+			keepalive 2m
+			keepalive_idle_conns 64
+			read_timeout 0
+		}
+	}
 
-    # POMP NET MOHAMMAD WS/XHTTP endpoints; legacy paths remain available as compatibility aliases.
-    # The connection paths are protocol-compatible; all visible UI branding
-    # and generated remarks remain POMP NET MOHAMMAD.
-    @ws path {$WS_PATH:/pomp-ws} {$WS_PATH:/pomp-ws}/* /jinx /jinx/*
-    reverse_proxy @ws 127.0.0.1:10001 {
-      flush_interval -1
-      stream_close_delay 5m
-      transport http {
-        keepalive 2m
-        keepalive_idle_conns 64
-      }
-    }
+	# Subscription: only /<SUB_PATH>/<id> style URLs; bare dir listing -> 404
+	@subroot path /{$SUB_PATH} /{$SUB_PATH}/ /{$SUB_PATH}-json/ /{$SUB_PATH}-clash/
+	respond @subroot 404
+	@sub path /{$SUB_PATH}/* /{$SUB_PATH}-json/* /{$SUB_PATH}-clash/*
+	reverse_proxy @sub 127.0.0.1:2096 {
+		header_down Cache-Control "no-store, private"
+	}
 
-    @xhttp path {$XHTTP_PATH:/pomp-xhttp} {$XHTTP_PATH:/pomp-xhttp}/* /jinx-x /jinx-x/*
-    reverse_proxy @xhttp h2c://127.0.0.1:10002 {
-      flush_interval -1
-      stream_close_delay 5m
-      transport http {
-        versions h2c
-        keepalive 2m
-        keepalive_idle_conns 64
-        read_timeout 0
-      }
-    }
+	@panel path /{$PANEL_PATH} /{$PANEL_PATH}/*
+	reverse_proxy @panel 127.0.0.1:2053
 
-    # These prefixes are read from the mounted x-ui database at startup.
-    # This keeps existing source subscription URLs working after migration.
-    # Match both the bare prefix and its trailing-slash form, as the Jinx source does.
-    # Directory roots must never reach the subscription backend without a client token.
-    @subroot path {$SUB_PATH} {$SUB_PATH}/ {$SUB_JSON_PATH} {$SUB_JSON_PATH}/ {$SUB_CLASH_PATH} {$SUB_CLASH_PATH}/
-    respond @subroot 404
-    @sub path {$SUB_PATH}/* {$SUB_JSON_PATH}/* {$SUB_CLASH_PATH}/*
-    reverse_proxy @sub 127.0.0.1:{$SUB_PORT} {
-      header_down Cache-Control "no-store, private"
-    }
-
-    @panel path /{$PANEL_PATH} /{$PANEL_PATH}/ /{$PANEL_PATH}/*
-    reverse_proxy @panel 127.0.0.1:2053
-
-    respond /healthz 200
-    respond /robots.txt "User-agent: *\nDisallow: /" 200
-    # Opening the Railway domain root redirects to the branded panel.
-    redir / /{$PANEL_PATH}/ 302
-    respond 404
-  }
+	respond /robots.txt "User-agent: *
+Disallow: /" 200
+	respond 404
 }

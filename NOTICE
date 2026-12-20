@@ -1,21 +1,3 @@
-# POMP NET MOHAMMAD — Project notice
-
-**POMP NET MOHAMMAD** is the product identity for this distribution's deployment wrapper, configuration, branded web assets, and project-specific integration.
-
-The panel application itself is built from the open-source **3x-ui** project. This repository is therefore a modified distribution/integration, not a claim that the upstream panel core was written from scratch by POMP NET MOHAMMAD.
-
-- Upstream project: https://github.com/MHSanaei/3x-ui
-- Upstream version used by the Docker build: `v2.9.4`
-- Upstream license: GNU General Public License, version 3 (GPL-3.0); see [LICENSE](LICENSE).
-- POMP NET MOHAMMAD-specific work includes the Docker/Railway deployment wrapper, Caddy routing, first-boot configuration, branded HTML templates and SVG assets, subscription presentation, and related documentation.
-
-The POMP NET MOHAMMAD name identifies this distribution's own branding and integration. It does not replace upstream copyright, license, or attribution notices. The upstream source and its notices remain applicable to the upstream components.
-
-No upstream author's endorsement or affiliation is implied.
-
-
----
-
 3x-ui Super Jinx
 Copyright (C) 2026 Super Jinx — https://t.me/Super_Jinx
 

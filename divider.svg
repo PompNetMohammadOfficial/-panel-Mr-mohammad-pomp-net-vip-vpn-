@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="24" viewBox="0 0 1200 24">
   <defs>
     <linearGradient id="g" x1="0" x2="1">
-      <stop offset="0" stop-color="#8B35FF" stop-opacity="0"/>
-      <stop offset="0.5" stop-color="#6f2cff"/>
+      <stop offset="0" stop-color="#00f0ff" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ff00e0"/>
       <stop offset="1" stop-color="#7c3aed" stop-opacity="0"/>
     </linearGradient>
   </defs>
@@ -11,5 +11,5 @@
     @keyframes mv{from{transform:translateX(-500px)}to{transform:translateX(500px)}}
   </style>
   <rect x="0" y="11" width="1200" height="2" fill="#7c3aed" opacity="0.35"/>
-  <g class="m"><rect x="400" y="10" width="400" height="4" rx="2" fill="url(#g)"/><circle cx="600" cy="12" r="5" fill="#8B35FF"/></g>
+  <g class="m"><rect x="400" y="10" width="400" height="4" rx="2" fill="url(#g)"/><circle cx="600" cy="12" r="5" fill="#00f0ff"/></g>
 </svg>

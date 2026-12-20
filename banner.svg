@@ -1,31 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
-<title id="title">POMP NET MOHAMMAD animated banner</title>
-<desc id="desc">Animated POMP violet shield and lightning emblem, orbiting halo and signature title.</desc>
-<defs>
- <linearGradient id="space" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#030309"/><stop offset=".55" stop-color="#18082D"/><stop offset="1" stop-color="#050D18"/></linearGradient>
- <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8B7FF"/><stop offset=".5" stop-color="#A64BFF"/><stop offset="1" stop-color="#6422E8"/></linearGradient>
- <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<style>
- .orbit{transform-origin:190px 205px;animation:spin 16s linear infinite}
- .pulse{animation:pulse 2.5s ease-in-out infinite}
- .heart{transform-box:view-box;transform-origin:190px 205px;animation:heartbeat 2.1s ease-in-out infinite}
- .title{font:900 68px Arial,sans-serif;letter-spacing:2px;fill:url(#violet);filter:url(#glow)}
- .sub{font:700 23px Arial,sans-serif;letter-spacing:4px;fill:#E9D9FF}
- @keyframes spin{to{transform:rotate(360deg)}}
- @keyframes pulse{0%,100%{opacity:.78}50%{opacity:1}}
- @keyframes heartbeat{0%,100%{transform:scale(1)}12%{transform:scale(1.035)}24%{transform:scale(1)}36%{transform:scale(1.022)}52%{transform:scale(1)}}
-</style>
-<rect width="1200" height="420" rx="26" fill="url(#space)"/>
-<g class="orbit" fill="none" stroke="#8D35FF" stroke-linecap="round" filter="url(#glow)"><circle cx="190" cy="205" r="168" stroke-width="5" stroke-dasharray="38 18 12 20"/><circle cx="190" cy="205" r="146" stroke-width="2" stroke-dasharray="3 12"/></g>
-<g class="heart">
- <circle cx="190" cy="205" r="118" fill="#0B0615" stroke="url(#violet)" stroke-width="5" filter="url(#glow)"/>
- <path d="M190 82 L296 143 L296 267 L190 328 L84 267 L84 143 Z" fill="#10071F" stroke="url(#violet)" stroke-width="8" filter="url(#glow)"/>
- <path class="pulse" d="M207 116 L144 221 L183 221 L166 304 L240 188 L198 188 Z" fill="url(#violet)" filter="url(#glow)"/>
-</g>
-<text x="760" y="185" text-anchor="middle" class="title">POMP NET MOHAMMAD</text>
-<text x="760" y="239" text-anchor="middle" class="sub">YOUR NETWORK · YOUR SIGNATURE</text>
-<text x="760" y="282" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" letter-spacing="3" fill="#BDA9DA">PANEL MANAGEMENT · SUBSCRIPTIONS · VLESS</text>
-<path d="M390 325 H1115" stroke="#8D35FF" stroke-width="2" opacity=".8"/>
-<text x="760" y="371" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="#D9B7FF">✦ OFFICIAL TELEGRAM  @pompnet ✦</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05010f"/>
+      <stop offset="0.5" stop-color="#120328"/>
+      <stop offset="1" stop-color="#02121f"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00f0ff">
+        <animate attributeName="stop-color" values="#00f0ff;#ff00e0;#7c3aed;#00f0ff" dur="6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="0.5" stop-color="#ff00e0">
+        <animate attributeName="stop-color" values="#ff00e0;#7c3aed;#00f0ff;#ff00e0" dur="6s" repeatCount="indefinite"/>
+      </stop>
+      <stop offset="1" stop-color="#7c3aed">
+        <animate attributeName="stop-color" values="#7c3aed;#00f0ff;#ff00e0;#7c3aed" dur="6s" repeatCount="indefinite"/>
+      </stop>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-50%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#7c3aed" stroke-opacity="0.18" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <style>
+    .line{stroke-width:2;fill:none;stroke-dasharray:120 1100;animation:run 4s linear infinite}
+    .l2{animation-duration:5.5s;animation-delay:-2s}
+    .l3{animation-duration:3.5s;animation-delay:-1s}
+    @keyframes run{from{stroke-dashoffset:1220}to{stroke-dashoffset:0}}
+    .title{animation:pulse 2.5s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.82}}
+    .sub{animation:fade 3s ease-in-out infinite alternate}
+    @keyframes fade{from{opacity:.55}to{opacity:1}}
+    .dot{animation:blink 1.6s ease-in-out infinite}
+    .d2{animation-delay:.5s}.d3{animation-delay:1s}
+    @keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
+    .scan{animation:scan 4s linear infinite}
+    @keyframes scan{from{transform:translateY(-20px)}to{transform:translateY(340px)}}
+  </style>
+  <rect width="1200" height="320" fill="url(#bg)"/>
+  <rect width="1200" height="320" fill="url(#grid)"/>
+  <rect class="scan" x="0" y="0" width="1200" height="3" fill="#00f0ff" opacity="0.25"/>
+  <path class="line" d="M-10 60 H1210" stroke="#00f0ff"/>
+  <path class="line l2" d="M-10 262 H1210" stroke="#ff00e0"/>
+  <path class="line l3" d="M-10 290 H1210" stroke="#7c3aed"/>
+  <circle class="dot" cx="80" cy="110" r="4" fill="#00f0ff"/>
+  <circle class="dot d2" cx="1120" cy="90" r="5" fill="#ff00e0"/>
+  <circle class="dot d3" cx="1060" cy="230" r="3" fill="#00f0ff"/>
+  <circle class="dot d2" cx="150" cy="230" r="3" fill="#ff00e0"/>
+  <text class="title" x="600" y="170" text-anchor="middle" font-family="Orbitron, 'Segoe UI', Arial Black, Arial, sans-serif" font-size="104" font-weight="900" letter-spacing="10" fill="url(#neon)" filter="url(#glow)">SUPER JINX</text>
+  <text class="sub" x="600" y="222" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="26" fill="#e9e3ff" letter-spacing="3">3x-ui v2.9.4 · Railway + Caddy · VLESS WS / XHTTP</text>
+  <text x="600" y="252" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="18" fill="#00f0ff" opacity="0.85">t.me/Super_Jinx</text>
 </svg>
