@@ -70,10 +70,11 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Validate Railway deployment configuration
+      - name: Validate shell syntax and Railway deployment configuration
         shell: bash
         run: |
           set -euo pipefail
+          bash -n entrypoint.sh
           jq -e '
             .build.builder == "DOCKERFILE" and
             .build.dockerfilePath == "Dockerfile" and
