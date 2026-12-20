@@ -200,8 +200,8 @@ flowchart TD
 <tbody>
 <tr><td bgcolor="#110D1C" align="right">WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
 <tr><td bgcolor="#191126" align="right">XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
-<tr><td bgcolor="#110D1C" align="right">مسیر پنل</td><td bgcolor="#110D1C" align="center">`/<مسیر-تصادفی-ذخیره‌شده>/`</td></tr>
-<tr><td bgcolor="#191126" align="right">مسیر اشتراک</td><td bgcolor="#191126" align="center">`/<مسیر-اشتراک-ذخیره‌شده>/`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">مسیر پنل</td><td bgcolor="#110D1C" align="center">`/pomp-panel/`</td></tr>
+<tr><td bgcolor="#191126" align="right">مسیر اشتراک</td><td bgcolor="#191126" align="center">`/sub/`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">اشتراک JSON</td><td bgcolor="#110D1C" align="center">`/sub-json/` در مسیر پراکسی تعریف‌شده</td></tr>
 <tr><td bgcolor="#191126" align="right">اشتراک Clash</td><td bgcolor="#191126" align="center">`/sub-clash/` در مسیر پراکسی تعریف‌شده</td></tr>
 </tbody>
@@ -274,8 +274,8 @@ flowchart TD
 
 اگر متغیرهای مسیر را تغییر نداده باشید:
 
-- پنل: `https://<دامنه-شما>/<مسیر پنل ذخیره‌شده>/`
-- اشتراک: مسیر پایهٔ `/<مسیر-اشتراک-ذخیره‌شده>/` به‌همراه شناسهٔ اشتراک تولیدشده
+- پنل: `https://<دامنه-شما>/pomp-panel/`
+- اشتراک: مسیر پایهٔ `/sub/` به‌همراه شناسهٔ اشتراک تولیدشده
 
 آدرس کامل اشتراک به شناسهٔ واقعی تولیدشده وابسته است؛ آن را حدس نزنید و از لاگ یا پنل دریافت کنید.
 
@@ -333,8 +333,8 @@ docker stop pomp-net-mohammad
 <tr><td bgcolor="#191126" align="right">`RAILWAY_PUBLIC_DOMAIN`</td><td bgcolor="#191126" align="center">دامنهٔ عمومی سرویس</td><td bgcolor="#191126" align="center">`localhost`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_USERNAME`</td><td bgcolor="#110D1C" align="center">نام مدیر فقط برای دیتابیس تازه</td><td bgcolor="#110D1C" align="center">`admin` فقط در نصب تازه</td></tr>
 <tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز مدیر فقط برای دیتابیس تازه؛ حداقل ۱۶ کاراکتر</td><td bgcolor="#191126" align="center">در صورت خالی بودن، رمز تصادفی ۴۸ کاراکتری ساخته و یک‌بار در لاگ چاپ می‌شود</td></tr>
-<tr><td bgcolor="#110D1C" align="right">`XUI_PANEL_PATH`</td><td bgcolor="#110D1C" align="center">مسیر اختصاصی پنل</td><td bgcolor="#110D1C" align="center">`تصادفی و پایدار در Volume`</td></tr>
-<tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`تصادفی در نصب تازه؛ حفظ مسیر موجود در دیتابیس`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`XUI_PANEL_PATH`</td><td bgcolor="#110D1C" align="center">مسیر اختصاصی پنل</td><td bgcolor="#110D1C" align="center">`pomp-panel`</td></tr>
+<tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`sub`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
 <tr><td bgcolor="#191126" align="right">`XHTTP_PATH`</td><td bgcolor="#191126" align="center">مسیر XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`JINX_DOMAIN`</td><td bgcolor="#110D1C" align="center">دامنهٔ DNS اختصاصی برای رابط مدیریت POMP؛ بدون این دامنه سرویس مدیریت فعال نمی‌شود</td><td bgcolor="#110D1C" align="center">تنظیم‌نشده</td></tr>
