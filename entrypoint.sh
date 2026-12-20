@@ -55,15 +55,10 @@ set_default_kv() {
   fi
 }
 
-# Match Jinx's persisted, non-guessable panel/subscription paths.
-# Explicit environment values are validated and persisted in the mounted volume.
-path_secret() {
-  local key="$1" supplied="$2" length="$3" file="/etc/x-ui/pompnet-$1" value
-  if [ -n "$supplied" ]; then
-    if ! printf '%s' "$supplied" | grep -Eq '^[A-Za-z0-9_-]{1,64}
-
+# Keep existing database routes stable; generate private routes only on a fresh install.
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
+valid_slug() { printf '%s' "$1" | grep -Eq '^[A-Za-z0-9_-]{1,64}
 
 # A schema migration must never be the first operation against the only copy
 # of a user's persistent database. SQLite's backup API includes committed WAL
@@ -366,25 +361,38 @@ else
 fi
 kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true
 exit 1
-; then
-      echo "ERROR: invalid $key; use 1-64 letters, numbers, underscore or hyphen" >&2
-      exit 1
-    fi
-    value="$supplied"
-    printf '%s' "$value" > "$file"
-    chmod 600 "$file"
-  elif [ -s "$file" ]; then
-    value="$(tr -cd 'A-Za-z0-9_-' < "$file")"
-    [ -n "$value" ] || { echo "ERROR: persisted $key is invalid" >&2; exit 1; }
-  else
-    value="$(rnd "$length")"
-    printf '%s' "$value" > "$file"
-    chmod 600 "$file"
-  fi
+; }
+strip_slug() {
+  local value="$1"
+  value="${value#/}"
+  value="${value%/}"
   printf '%s' "$value"
 }
-PANEL_PATH="$(path_secret panelpath "${XUI_PANEL_PATH:-}" 16)"
-SUB_DEFAULT="$(path_secret subpath "${XUI_SUB_PATH:-}" 12)"
+if [ -n "${XUI_PANEL_PATH:-}" ]; then
+  PANEL_PATH="$(strip_slug "$XUI_PANEL_PATH")"
+elif [ "$DB_EXISTED" = "1" ]; then
+  PANEL_PATH="$(strip_slug "$(q "SELECT value FROM settings WHERE key='webBasePath' LIMIT 1;")")"
+  [ -n "$PANEL_PATH" ] || PANEL_PATH="$(cat /etc/x-ui/pompnet-panelpath 2>/dev/null || true)"
+else
+  PANEL_PATH="$(cat /etc/x-ui/pompnet-panelpath 2>/dev/null || true)"
+fi
+[ -n "$PANEL_PATH" ] || PANEL_PATH="$(rnd 24)"
+if ! valid_slug "$PANEL_PATH"; then echo "ERROR: invalid panel path" >&2; exit 1; fi
+printf '%s' "$PANEL_PATH" > /etc/x-ui/pompnet-panelpath
+chmod 600 /etc/x-ui/pompnet-panelpath
+
+if [ -n "${XUI_SUB_PATH:-}" ] && [ "$DB_EXISTED" = "0" ]; then
+  SUB_DEFAULT="$(strip_slug "$XUI_SUB_PATH")"
+elif [ "$DB_EXISTED" = "1" ]; then
+  SUB_DEFAULT="$(strip_slug "$(q "SELECT value FROM settings WHERE key='subPath' LIMIT 1;")")"
+  [ -n "$SUB_DEFAULT" ] || SUB_DEFAULT="$(cat /etc/x-ui/pompnet-subpath 2>/dev/null || true)"
+else
+  SUB_DEFAULT="$(cat /etc/x-ui/pompnet-subpath 2>/dev/null || true)"
+fi
+[ -n "$SUB_DEFAULT" ] || SUB_DEFAULT="$(rnd 20)"
+if ! valid_slug "$SUB_DEFAULT"; then echo "ERROR: invalid subscription path" >&2; exit 1; fi
+printf '%s' "$SUB_DEFAULT" > /etc/x-ui/pompnet-subpath
+chmod 600 /etc/x-ui/pompnet-subpath
 WS_PATH="${WS_PATH:-/jinx}"
 XHTTP_PATH="${XHTTP_PATH:-/jinx-x}"
 export PANEL_PATH WS_PATH XHTTP_PATH
