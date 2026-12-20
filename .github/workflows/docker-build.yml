@@ -75,6 +75,8 @@ jobs:
         run: |
           set -euo pipefail
           bash -n entrypoint.sh
+          grep -Fq '@ws path /pomp-ws /pomp-ws/* /jinx /jinx/*' Caddyfile
+          grep -Fq '@xhttp path /pomp-xhttp /pomp-xhttp/* /jinx-x /jinx-x/*' Caddyfile
           jq -e '
             .build.builder == "DOCKERFILE" and
             .build.dockerfilePath == "Dockerfile" and
@@ -82,7 +84,7 @@ jobs:
             .deploy.healthcheckTimeout == 300 and
             .deploy.numReplicas == 1
           ' railway.json >/dev/null
-          echo "PASS: Railway builds the repository Dockerfile and waits for /pomp-panel/."
+          echo "PASS: shell syntax, Railway health-check configuration and migrated source inbound route aliases validated."
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Build image locally (no push)
