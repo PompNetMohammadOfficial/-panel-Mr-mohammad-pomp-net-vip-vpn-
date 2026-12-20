@@ -510,7 +510,7 @@
       </a-form-item>
       <a-form-item style="float: right;">
         <a-button type="primary" icon="download"
-          @click="FileManager.downloadTextFile(logModal.logs?.join('\n'), 'x-ui.log')"></a-button>
+          @click="FileManager.downloadTextFile(logModal.logs?.join('\n'), 'POMP-NET-MOHAMMAD.log')"></a-button>
       </a-form-item>
     </a-form>
     <div class="ant-input log-container" v-html="logModal.formattedLogs"></div>
@@ -1078,9 +1078,9 @@
 
         if (message) {
           if (message.startsWith("XRAY:")) {
-            message = "<b>XRAY: </b>" + escapeHtml(message.substring(5));
+            message = "<b>POMP NET MOHAMMAD · NETWORK: </b>" + escapeHtml(message.substring(5));
           } else {
-            message = "<b>X-UI: </b>" + escapeHtml(message);
+            message = "<b>POMP NET MOHAMMAD · CORE: </b>" + escapeHtml(message);
           }
         }
 
