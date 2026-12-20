@@ -39,7 +39,9 @@ jobs:
           grep -Fq 'سلام، خوش آمدید به خانوادهٔ POMP NET MOHAMMAD' login.html
           grep -Fq 'pomp-heart-core' login.html
       - name: Build image
-        run: docker build --pull -t pomp-net-mohammad:ci .
+        run: |
+          docker build --pull -t pomp-net-mohammad:ci .
+          docker run --rm --entrypoint caddy pomp-net-mohammad:ci validate --config /etc/caddy/Caddyfile --adapter caddyfile
       - name: Start and smoke-test panel
         shell: bash
         run: |
@@ -63,7 +65,7 @@ jobs:
           logs=$(docker logs pomp-smoke 2>&1)
           panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
           [ -n "$panel_path" ] || { echo "Panel path missing from startup log"; exit 1; }
-          code=$(curl --max-time 10 -sS -o /tmp/login.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
+          code=$(curl -L --max-time 10 -sS -o /tmp/login.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
           [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Panel login route failed: HTTP $code"; exit 1; }
           grep -q 'POMP NET MOHAMMAD' /tmp/login.html || { echo "Branded login template not served"; exit 1; }
           ws=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pompnet-ws';")
