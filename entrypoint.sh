@@ -146,6 +146,15 @@ if [ "$DB_EXISTED" = "1" ]; then
   echo "==> Existing database detected: original administrator username/password were left unchanged."
 fi
 
+# Make the effective first-install credentials available to the embedded control-plane
+# API as well. In particular, P may have been generated above while the incoming
+# XUI_PASSWORD environment variable was empty. Existing DB credentials are never
+# changed here; for an existing DB, the operator must supply its real credentials.
+if [ "$DB_EXISTED" = "0" ]; then
+  export XUI_USERNAME="$U"
+  export XUI_PASSWORD="$P"
+fi
+
 # Fill missing Jinx-compatible subscription defaults without overwriting
 # values already stored in the user's persistent database.
 set_default_kv subEnable true
