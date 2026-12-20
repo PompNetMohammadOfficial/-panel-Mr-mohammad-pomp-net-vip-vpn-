@@ -133,12 +133,12 @@ fi
 
 # Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
 # Only project-managed tags are migrated; custom inbounds remain untouched.
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
 
 # Keep the public proxy destination in sync for only managed inbounds.
 if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\\$.externalProxy[0]') IS NOT NULL;"
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
 fi
 
 
