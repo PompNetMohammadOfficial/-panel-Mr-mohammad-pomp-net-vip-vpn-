@@ -197,12 +197,12 @@ flowchart TD
 <table align="center" border="1" cellpadding="10" cellspacing="0" bordercolor="#7542C8" width="100%">
 <thead><tr><th bgcolor="#24143B" align="center"><strong>تنظیم</strong></th><th bgcolor="#24143B" align="center"><strong>مقدار</strong></th></tr></thead>
 <tbody>
-<tr><td bgcolor="#110D1C" align="right">WebSocket</td><td bgcolor="#110D1C" align="center">`/pomp-ws`</td></tr>
-<tr><td bgcolor="#191126" align="right">XHTTP</td><td bgcolor="#191126" align="center">`/pomp-xhttp`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
+<tr><td bgcolor="#191126" align="right">XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">مسیر پنل</td><td bgcolor="#110D1C" align="center">`/pomp-panel/`</td></tr>
-<tr><td bgcolor="#191126" align="right">مسیر اشتراک</td><td bgcolor="#191126" align="center">`/pomp-sub/`</td></tr>
-<tr><td bgcolor="#110D1C" align="right">اشتراک JSON</td><td bgcolor="#110D1C" align="center">`/pomp-sub-json/` در مسیر پراکسی تعریف‌شده</td></tr>
-<tr><td bgcolor="#191126" align="right">اشتراک Clash</td><td bgcolor="#191126" align="center">`/pomp-sub-clash/` در مسیر پراکسی تعریف‌شده</td></tr>
+<tr><td bgcolor="#191126" align="right">مسیر اشتراک</td><td bgcolor="#191126" align="center">`/sub/`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">اشتراک JSON</td><td bgcolor="#110D1C" align="center">`/sub-json/` در مسیر پراکسی تعریف‌شده</td></tr>
+<tr><td bgcolor="#191126" align="right">اشتراک Clash</td><td bgcolor="#191126" align="center">`/sub-clash/` در مسیر پراکسی تعریف‌شده</td></tr>
 </tbody>
 </table>
 
@@ -271,7 +271,7 @@ flowchart TD
 اگر متغیرهای مسیر را تغییر نداده باشید:
 
 - پنل: `https://<دامنه-شما>/pomp-panel/`
-- اشتراک: مسیر پایهٔ `/pomp-sub/` به‌همراه شناسهٔ اشتراک تولیدشده
+- اشتراک: مسیر پایهٔ `/sub/` به‌همراه شناسهٔ اشتراک تولیدشده
 
 آدرس کامل اشتراک به شناسهٔ واقعی تولیدشده وابسته است؛ آن را حدس نزنید و از لاگ یا پنل دریافت کنید.
 
@@ -330,9 +330,9 @@ docker stop pomp-net-mohammad
 <tr><td bgcolor="#110D1C" align="right">`XUI_USERNAME`</td><td bgcolor="#110D1C" align="center">نام مدیر فقط برای دیتابیس تازه</td><td bgcolor="#110D1C" align="center">`admin` فقط در نصب تازه</td></tr>
 <tr><td bgcolor="#191126" align="right">`XUI_PASSWORD`</td><td bgcolor="#191126" align="center">رمز مدیر فقط برای دیتابیس تازه</td><td bgcolor="#191126" align="center">در نصب تازه الزامی؛ دیتابیس موجود دست‌نخورده</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_PANEL_PATH`</td><td bgcolor="#110D1C" align="center">مسیر اختصاصی پنل</td><td bgcolor="#110D1C" align="center">`pomp-panel`</td></tr>
-<tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`pomp-sub`</td></tr>
-<tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/pomp-ws`</td></tr>
-<tr><td bgcolor="#191126" align="right">`XHTTP_PATH`</td><td bgcolor="#191126" align="center">مسیر XHTTP</td><td bgcolor="#191126" align="center">`/pomp-xhttp`</td></tr>
+<tr><td bgcolor="#191126" align="right">`XUI_SUB_PATH`</td><td bgcolor="#191126" align="center">مسیر اختصاصی اشتراک</td><td bgcolor="#191126" align="center">`sub`</td></tr>
+<tr><td bgcolor="#110D1C" align="right">`WS_PATH`</td><td bgcolor="#110D1C" align="center">مسیر WebSocket</td><td bgcolor="#110D1C" align="center">`/jinx`</td></tr>
+<tr><td bgcolor="#191126" align="right">`XHTTP_PATH`</td><td bgcolor="#191126" align="center">مسیر XHTTP</td><td bgcolor="#191126" align="center">`/jinx-x`</td></tr>
 <tr><td bgcolor="#110D1C" align="right">`XUI_TAG`</td><td bgcolor="#110D1C" align="center">نسخهٔ هسته در زمان Build</td><td bgcolor="#110D1C" align="center">`v2.9.4`</td></tr>
 </tbody>
 </table>
