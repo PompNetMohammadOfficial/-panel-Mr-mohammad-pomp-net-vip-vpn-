@@ -143,16 +143,18 @@ jobs:
           # subscription path and inbound count must not be overwritten/seeded.
           inbound_count_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           sub_id=$(basename "$sub_path")
-          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "UPDATE settings SET value='/source-sub-sentinel/' WHERE key='subPath'; UPDATE settings SET value='/source-json-sentinel/' WHERE key='subJsonPath'; UPDATE settings SET value='/source-clash-sentinel/' WHERE key='subClashPath'; UPDATE settings SET value='2097' WHERE key='subPort';"
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "UPDATE settings SET value='/source-sub-sentinel/' WHERE key='subPath'; UPDATE settings SET value='/source-json-sentinel/' WHERE key='subJsonPath'; UPDATE settings SET value='/source-clash-sentinel/' WHERE key='subClashPath'; UPDATE settings SET value='2097' WHERE key='subPort'; UPDATE settings SET value='old-source.example' WHERE key='subDomain'; UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI'; UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI'; UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';"
           docker restart pomp-smoke >/dev/null
           sleep 5
           inbound_count_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           source_paths=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT (SELECT value FROM settings WHERE key='subPath') || '|' || (SELECT value FROM settings WHERE key='subJsonPath') || '|' || (SELECT value FROM settings WHERE key='subClashPath');")
           [ "$inbound_count_before" = "$inbound_count_after" ] || { echo "Existing database inbound count changed: before=$inbound_count_before after=$inbound_count_after"; exit 1; }
           [ "$source_paths" = "/source-sub-sentinel/|/source-json-sentinel/|/source-clash-sentinel/" ] || { echo "Existing database subscription paths were overwritten: $source_paths"; exit 1; }
+subscription_urls=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT (SELECT value FROM settings WHERE key='subDomain') || '|' || (SELECT value FROM settings WHERE key='subURI') || '|' || (SELECT value FROM settings WHERE key='subJsonURI') || '|' || (SELECT value FROM settings WHERE key='subClashURI');")
+[ "$subscription_urls" = "localhost|https://localhost/source-sub-sentinel/|https://localhost/source-json-sentinel/|https://localhost/source-clash-sentinel/" ] || { echo "Subscription host URLs were not migrated to the current Railway domain: $subscription_urls"; exit 1; }
           for route in source-sub-sentinel source-json-sentinel source-clash-sentinel; do
-            route_code=$(curl --max-time 5 -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
+            route_code=$(curl --max-time 5 -H "Host: localhost" -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
             [ "$route_code" = "200" ] || { echo "Legacy subscription route failed: /$route/$sub_id HTTP $route_code"; exit 1; }
             [ -s "/tmp/$route.txt" ] || { echo "Legacy subscription route returned an empty body: /$route/$sub_id"; exit 1; }
           done
-          echo "PASS: fresh install panel HTTP $code; subscription HTTP $sub_code; announcements HTTP $announcement_code; migrated-DB restart preserved all three source paths and inbound count, and all three legacy routes returned HTTP 200."
+          echo "PASS: fresh install panel HTTP $code; subscription HTTP $sub_code; announcements HTTP $announcement_code; migrated-DB restart preserved all three source paths and inbound count, and all three legacy routes returned HTTP 200 with the migrated host header."
