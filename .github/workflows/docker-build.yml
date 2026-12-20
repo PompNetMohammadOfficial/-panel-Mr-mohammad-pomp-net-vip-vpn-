@@ -108,6 +108,18 @@ jobs:
           [ "$ready" = "1" ] || { echo "Panel did not become ready; path=$panel_path backend_HTTP=${backend_code:-unknown} Caddy_HTTP=$code"; exit 1; }
           [ "$panel_path" = "/pomp-panel/" ] || { echo "Railway health-check path mismatch: actual=$panel_path expected=/pomp-panel/"; exit 1; }
           [ -n "$sub_path" ] || { echo "Subscription URL was not emitted at first boot"; exit 1; }
+          # Match Jinx behavior: both subscription directory roots (with and without trailing slash) return 404.
+          sub_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subPath';")
+          json_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
+          clash_root=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashPath';")
+          for root in "$sub_root" "$json_root" "$clash_root"; do
+            root="${root%/}"
+            for path in "$root" "$root/"; do
+              root_code=$(curl --max-time 5 -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path" || true)
+              [ "$root_code" = "404" ] || { echo "Subscription directory root must return 404: $path returned HTTP $root_code"; exit 1; }
+            done
+          done
+
           sub_code=$(curl --max-time 5 -H "Host: localhost" -sS -o /tmp/pomp-sub.txt -w '%{http_code}' "http://127.0.0.1:8080$sub_path" || true)
           [ "$sub_code" = "200" ] || { echo "Subscription endpoint failed: HTTP $sub_code path=$sub_path"; exit 1; }
           [ -s /tmp/pomp-sub.txt ] || { echo "Subscription endpoint returned an empty body"; exit 1; }
