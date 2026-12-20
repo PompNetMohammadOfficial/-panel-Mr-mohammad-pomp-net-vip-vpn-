@@ -87,7 +87,7 @@ fi
 # this image, including legacy Jinx-tagged inbounds on an existing mounted DB.
 # All user-created inbounds and their transport settings remain untouched.
 if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\\$.externalProxy[0]') IS NOT NULL;"
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
 fi
 
 # Read subscription routing from the database after first-install defaults are seeded.
