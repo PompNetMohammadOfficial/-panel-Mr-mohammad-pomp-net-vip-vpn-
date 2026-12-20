@@ -62,13 +62,6 @@ fi
 # Existing administrator credentials are not modified by this command.
 /app/x-ui setting -port 2053 -listenIP 127.0.0.1 -webBasePath "/$PANEL_PATH/" >/dev/null
 
-if [ "$DB_EXISTED" = "1" ]; then
-  for key in "${PRESERVED_KEYS[@]}"; do
-    if [ "${SAVED_SETTING_PRESENT[$key]:-0}" = "1" ]; then
-      set_kv "$key" "${SAVED_SETTING_VALUE[$key]}"
-    fi
-  done
-fi
 
 if [ "$DB_EXISTED" = "0" ]; then
   set_kv subEnable true
@@ -115,6 +108,39 @@ if [ "$DB_EXISTED" = "0" ] && [ "$DOMAIN" != "localhost" ]; then
   q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
 fi
 
+
+if [ "$DB_EXISTED" = "1" ]; then
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
+  echo "==> Existing database detected: original administrator username/password were left unchanged."
+else
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
+fi
+
+# Start x-ui first. Its own startup may normalize subscription defaults,
+# so restore existing database values only after the daemon has completed startup.
+ /app/x-ui &
+XUI=$!
+ready=0
+for attempt in $(seq 1 60); do
+  if (exec 3<>/dev/tcp/127.0.0.1/2053) 2>/dev/null; then
+    exec 3>&-
+    exec 3<&-
+    ready=1
+    break
+  fi
+  kill -0 "$XUI" 2>/dev/null || { echo "ERROR: x-ui exited before becoming ready" >&2; exit 1; }
+  sleep 1
+done
+[ "$ready" = "1" ] || { echo "ERROR: x-ui did not become ready on 127.0.0.1:2053" >&2; exit 1; }
+
+if [ "$DB_EXISTED" = "1" ]; then
+  for key in "${PRESERVED_KEYS[@]}"; do
+    if [ "${SAVED_SETTING_PRESENT[$key]:-0}" = "1" ]; then
+      set_kv "$key" "${SAVED_SETTING_VALUE[$key]}"
+    fi
+  done
+fi
+
 # Read subscription routing from the database after first-install defaults are seeded.
 # Reject unsafe path values before passing them into Caddy environment placeholders.
 route_path() {
@@ -123,7 +149,12 @@ route_path() {
   [ -n "$value" ] || value="$fallback"
   case "$value" in /*) ;; *) value="/$value" ;; esac
   value="${value%/}"
-  if ! printf '%s' "$value" | grep -Eq '^(/[A-Za-z0-9._~-]+)+$'; then
+  if ! printf '%s' "$value" | grep -Eq '^(/[A-Za-z0-9._~-]+)+
+trap 'kill $XUI $CAD 2>/dev/null || true' TERM INT
+wait -n "$XUI" "$CAD" || true
+kill "$XUI" "$CAD" 2>/dev/null || true
+exit 1
+; then
     echo "ERROR: unsafe subscription path in database setting $key; refusing to start" >&2
     exit 1
   fi
@@ -134,7 +165,12 @@ SUB_JSON_PATH="$(route_path subJsonPath "/$SUB_DEFAULT-json")"
 SUB_CLASH_PATH="$(route_path subClashPath "/$SUB_DEFAULT-clash")"
 SUB_PORT="$(q "SELECT value FROM settings WHERE key='subPort' LIMIT 1;")"
 [ -n "$SUB_PORT" ] || SUB_PORT=2096
-if ! printf '%s' "$SUB_PORT" | grep -Eq '^[0-9]{1,5}$' || [ "$SUB_PORT" -lt 1 ] || [ "$SUB_PORT" -gt 65535 ]; then
+if ! printf '%s' "$SUB_PORT" | grep -Eq '^[0-9]{1,5}
+trap 'kill $XUI $CAD 2>/dev/null || true' TERM INT
+wait -n "$XUI" "$CAD" || true
+kill "$XUI" "$CAD" 2>/dev/null || true
+exit 1
+ || [ "$SUB_PORT" -lt 1 ] || [ "$SUB_PORT" -gt 65535 ]; then
   echo "ERROR: invalid subscription port in database; refusing to start" >&2
   exit 1
 fi
@@ -143,7 +179,12 @@ export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH SUB_PORT
 # Match the upstream Jinx deployment behavior: subscription links must use
 # the current Railway public host after a database migration. Keep the
 # original subscription paths, port, tokens and administrator credentials.
-if ! printf '%s' "$DOMAIN" | grep -Eq '^[A-Za-z0-9.-]+$'; then
+if ! printf '%s' "$DOMAIN" | grep -Eq '^[A-Za-z0-9.-]+
+trap 'kill $XUI $CAD 2>/dev/null || true' TERM INT
+wait -n "$XUI" "$CAD" || true
+kill "$XUI" "$CAD" 2>/dev/null || true
+exit 1
+; then
   echo "ERROR: invalid Railway public domain; refusing to write subscription URLs" >&2
   exit 1
 fi
@@ -152,15 +193,6 @@ set_kv subURI "https://$DOMAIN$SUB_PATH/"
 set_kv subJsonURI "https://$DOMAIN$SUB_JSON_PATH/"
 set_kv subClashURI "https://$DOMAIN$SUB_CLASH_PATH/"
 
-if [ "$DB_EXISTED" = "1" ]; then
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
-  echo "==> Existing database detected: original administrator username/password were left unchanged."
-else
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
-fi
-
-/app/x-ui &
-XUI=$!
 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
 CAD=$!
 trap 'kill $XUI $CAD 2>/dev/null || true' TERM INT
