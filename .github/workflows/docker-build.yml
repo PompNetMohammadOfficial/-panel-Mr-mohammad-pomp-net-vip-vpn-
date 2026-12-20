@@ -232,7 +232,7 @@ jobs:
           random_password=""
           for i in $(seq 1 30); do
             random_logs=$(docker logs pomp-random-smoke 2>&1 || true)
-            random_password=$(printf '%s\\n' "$random_logs" | sed -n 's/^==> Initial admin credentials (shown once): admin \/ //p' | tail -n 1)
+            random_password=$(printf '%s\n' "$random_logs" | sed -n 's/^==> Initial admin credentials (shown once): admin \/ //p' | tail -n 1)
             [ -n "$random_password" ] && break
             if ! docker inspect -f '{{.State.Running}}' pomp-random-smoke 2>/dev/null | grep -q true; then
               echo "Fresh install exited before generating secure admin credentials"
@@ -240,7 +240,7 @@ jobs:
             fi
             sleep 2
           done
-          printf '%s\\n' "$random_password" | grep -Eq '^[a-f0-9]{48}$' || { echo "Fresh install did not generate a 48-character random password"; exit 1; }
+          printf '%s\n' "$random_password" | grep -Eq '^[a-f0-9]{48}$' || { echo "Fresh install did not generate a 48-character random password"; exit 1; }
           random_login=$(curl --max-time 5 -sS -H "Host: random.ci.example" -d "username=admin&password=$random_password" "http://127.0.0.1:8081/pomp-panel/login")
           echo "$random_login" | grep -Eq '"success"[[:space:]]*:[[:space:]]*true' || { echo "Generated first-install credentials do not authenticate"; exit 1; }
           docker restart pomp-random-smoke >/dev/null
