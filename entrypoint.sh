@@ -109,7 +109,9 @@ set_default_kv subJsonEnable true
 set_default_kv subClashEnable true
 
 MANAGED_INBOUND_COUNT="$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp');")"
-if [ "$MANAGED_INBOUND_COUNT" = "0" ] && [ "$DB_EXISTED" = "0" ]; then
+# Match Jinx: seed the two managed transports whenever they are absent,
+# including an existing database. Existing custom inbounds are left untouched.
+if [ "$MANAGED_INBOUND_COUNT" = "0" ]; then
   UUID=$(cat /proc/sys/kernel/random/uuid)
   SUBID=$(rnd 32)
   NOW=$(($(date +%s) * 1000))
@@ -131,8 +133,6 @@ if [ "$MANAGED_INBOUND_COUNT" = "0" ] && [ "$DB_EXISTED" = "0" ]; then
   ins 10001 '💎 POMP NET MOHAMMAD | VLESS WS' inbound-pomp-ws "$WS" '💎 POMP NET MOHAMMAD | VLESS WS'
   ins 10002 '🚀 POMP NET MOHAMMAD | VLESS XHTTP' inbound-pomp-xhttp "$XH" '🚀 POMP NET MOHAMMAD | VLESS XHTTP'
   echo "==> POMP NET MOHAMMAD inbounds ready. Sub: https://$DOMAIN/$SUB_DEFAULT/$SUBID"
-elif [ "$MANAGED_INBOUND_COUNT" = "0" ] && [ "$DB_EXISTED" = "1" ]; then
-  echo "WARNING: existing database has no managed POMP/Jinx inbounds; leaving all existing custom inbounds and ports untouched. Add a managed inbound from the panel if required." >&2
 fi
 
 # Read subscription routing from the database after first-install defaults are seeded.
