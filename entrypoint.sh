@@ -239,6 +239,54 @@ if [ "$JINX_DOMAIN" != "pomp-control.invalid" ] && [ "${POMP_JINX_ENABLED:-1}" =
       if [ -n "$XUI_INBOUND_ID" ] && [ -n "$ADMIN_USERNAME" ] && [ -n "$POMP_JINX_ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
         mkdir -p "$DATA_DIR"
         chmod 700 "$DATA_DIR"
+        # Import an optional legacy Jinx data volume without overwriting either
+        # an existing destination or the original source files.
+        LEGACY_DATA_DIR="${POMP_JINX_LEGACY_DATA_DIR:-/data}"
+        python3 - "$LEGACY_DATA_DIR" "$DATA_DIR" <<'PY'
+import json
+import os
+import pathlib
+import sys
+
+source = pathlib.Path(sys.argv[1])
+target = pathlib.Path(sys.argv[2])
+state_source = source / "technamooz_state.json"
+state_target = target / "technamooz_state.json"
+if state_source.is_file() and not state_target.exists():
+    raw = state_source.read_bytes()
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, dict):
+        raise SystemExit("Legacy Jinx state root is not an object; refusing import")
+    for key in ("links", "subs", "telegram"):
+        value = data.get(key, {})
+        if not isinstance(value, dict):
+            raise SystemExit(f"Legacy Jinx state {key} is invalid; refusing import")
+        if key in ("links", "subs") and any(not isinstance(item, dict) for item in value.values()):
+            raise SystemExit(f"Legacy Jinx state {key} contains invalid entries; refusing import")
+    tmp = state_target.with_suffix(".import.tmp")
+    with tmp.open("wb") as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, state_target)
+    print(f"==> Imported legacy Jinx metadata: {len(data.get('links', {}))} links, {len(data.get('subs', {}))} groups; source retained.")
+
+secret_source = source / "technamooz_secret.key"
+secret_target = target / "technamooz_secret.key"
+if secret_source.is_file() and not secret_target.exists():
+    secret = secret_source.read_text(encoding="utf-8").strip()
+    if not secret:
+        raise SystemExit("Legacy Jinx secret is empty; refusing import")
+    tmp = secret_target.with_suffix(".import.tmp")
+    with tmp.open("w", encoding="utf-8") as stream:
+        stream.write(secret + "\\n")
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, secret_target)
+    print("==> Imported legacy Jinx secret; source retained.")
+PY
         POMP_JINX_ENABLED=1
         echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
       else
