@@ -58,7 +58,15 @@ jobs:
             .deploy.healthcheckTimeout == 300 and
             .deploy.numReplicas == 1
           ' railway.json >/dev/null
-          echo "PASS: shell syntax, Railway health-check configuration and migrated source inbound route aliases validated."
+          # User-facing templates must use the POMP identity; protocol paths such as /jinx remain compatibility routes only.
+          if grep -Ein 'Super Jinx|Super_Jinx|Jinx' login.html subpage.html pompTelegram.html index.html announcements.html; then
+            echo "FAIL: upstream Jinx branding leaked into a user-facing template"
+            exit 1
+          fi
+          grep -q 'POMP NET MOHAMMAD' login.html
+          grep -q 'POMP NET MOHAMMAD' index.html
+          grep -q 'POMP NET MOHAMMAD' announcements.html
+          echo "PASS: shell syntax, Railway health-check configuration, POMP-only visible branding and migrated source inbound route aliases validated."
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
       - name: Build image locally (no push)

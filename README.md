@@ -16,7 +16,7 @@
 <p>
   <img src="https://img.shields.io/badge/POMP_NET-MOHAMMAD-9B5CFF?style=for-the-badge&labelColor=10091C" alt="POMP NET MOHAMMAD">
   <img src="https://img.shields.io/badge/NEON-GLASS_EDITION-8B35FF?style=for-the-badge&labelColor=10091C" alt="Neon glass edition">
-  <img src="https://img.shields.io/badge/CORE-3X--UI-7656FF?style=for-the-badge&labelColor=10091C" alt="3x-ui core">
+  <img src="https://img.shields.io/badge/IDENTITY-POMP_NET_MOHAMMAD-7656FF?style=for-the-badge&labelColor=10091C" alt="POMP NET MOHAMMAD product identity">
   <img src="https://img.shields.io/badge/LICENSE-GPL--3.0-20BFA9?style=for-the-badge&labelColor=10091C" alt="GPL 3.0">
 </p>
 
