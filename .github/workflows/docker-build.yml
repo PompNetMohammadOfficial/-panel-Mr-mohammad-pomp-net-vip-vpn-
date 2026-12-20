@@ -192,7 +192,7 @@ jobs:
            [ "$migrated_xhttp_path" = "/jinx-x" ] || { echo "Legacy Jinx XHTTP path migration failed: $migrated_xhttp_path"; exit 1; }
           [ "$source_proxy_hosts" = "ci.example|ci.example" ] || { echo "Legacy Jinx inbound externalProxy hosts were not migrated: $source_proxy_hosts"; exit 1; }
           for route in source-sub-sentinel source-json-sentinel source-clash-sentinel; do
-            route_code=$(curl --max-time 5 -H "Host: localhost" -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
+            route_code=$(curl --max-time 5 -H "Host: ci.example" -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
             [ "$route_code" = "200" ] || { echo "Legacy subscription route failed: /$route/$sub_id HTTP $route_code"; exit 1; }
             [ -s "/tmp/$route.txt" ] || { echo "Legacy subscription route returned an empty body: /$route/$sub_id"; exit 1; }
           done
