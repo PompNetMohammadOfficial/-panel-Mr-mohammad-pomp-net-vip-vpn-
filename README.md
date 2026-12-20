@@ -7,9 +7,9 @@
 <img src="banner.svg" width="100%" alt="POMP NET MOHAMMAD — animated neon banner">
 
 
-<a href="https://t.me/NovaTunneli"><img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=26&duration=2400&pause=650&color=B879FF&center=true&vCenter=true&width=1000&height=62&lines=%E2%9A%A1+POMP+NET+MOHAMMAD;YOUR+NETWORK+%C2%B7+YOUR+SIGNATURE;PANEL+%26+SUBSCRIPTION+MANAGEMENT;BUILT+WITH+THE+POMP+IDENTITY" alt="POMP NET MOHAMMAD animated English headline"></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Orbitron&weight=900&size=26&duration=2400&pause=650&color=B879FF&center=true&vCenter=true&width=1000&height=62&lines=%E2%9A%A1+POMP+NET+MOHAMMAD;YOUR+NETWORK+%C2%B7+YOUR+SIGNATURE;PANEL+%26+SUBSCRIPTION+MANAGEMENT;BUILT+WITH+THE+POMP+IDENTITY" alt="POMP NET MOHAMMAD animated English headline"></a>
 
-<a href="https://t.me/NovaTunneli"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=23&duration=2600&pause=700&color=E2C8FF&center=true&vCenter=true&width=1000&height=58&lines=%D9%BE%D9%85%D9%BE+%D9%86%D8%AA+%D9%85%D8%AD%D9%85%D8%AF;_%D8%A7%D9%85%D8%B6%D8%A7%DB%8C+%D8%AE%D8%A7%D8%B5+%D8%B4%D8%A8%DA%A9%D9%87+%D8%B4%D9%85%D8%A7;_%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA+%D9%BE%D9%86%D9%84+%D9%88+%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%DA%A9;_%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C+%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C+%D8%A8%D8%A7+%D9%87%D9%88%DB%8C%D8%AA+POMP" alt="امضای فارسی متحرک POMP NET MOHAMMAD"></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=23&duration=2600&pause=700&color=E2C8FF&center=true&vCenter=true&width=1000&height=58&lines=%D9%BE%D9%85%D9%BE+%D9%86%D8%AA+%D9%85%D8%AD%D9%85%D8%AF;_%D8%A7%D9%85%D8%B6%D8%A7%DB%8C+%D8%AE%D8%A7%D8%B5+%D8%B4%D8%A8%DA%A9%D9%87+%D8%B4%D9%85%D8%A7;_%D9%85%D8%AF%DB%8C%D8%B1%DB%8C%D8%AA+%D9%BE%D9%86%D9%84+%D9%88+%D8%A7%D8%B4%D8%AA%D8%B1%D8%A7%DA%A9;_%D8%B7%D8%B1%D8%A7%D8%AD%DB%8C+%D8%A7%D8%AE%D8%AA%D8%B5%D8%A7%D8%B5%DB%8C+%D8%A8%D8%A7+%D9%87%D9%88%DB%8C%D8%AA+POMP" alt="امضای فارسی متحرک POMP NET MOHAMMAD"></a>
 
 <p><strong>کدنویسی، توسعه و سفارشی‌سازی توسط تیم POMP NET MOHAMMAD</strong></p>
 
@@ -42,7 +42,7 @@
 این مخزن نسخهٔ سفارشی‌شدهٔ پنل مدیریت **3x-ui** را با لایهٔ استقرار Docker، پراکسی معکوس Caddy، مسیرهای اتصال و اجزای اختصاصی POMP کنار هم قرار می‌دهد. هدف، حفظ هسته و امکانات مدیریتی پنل و ارائهٔ آن با هویت مستقل **POMP NET MOHAMMAD** است؛ نه ساخت یک تصویر نمایشی یا پنل ساختگی.
 
 <p align="center">
-<a href="https://t.me/NovaTunneli"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=22&duration=2600&pause=700&color=FFB84D&center=true&vCenter=true&width=850&height=52&lines=%E2%9C%A6+%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C+%D9%88+%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D8%A7%D8%AA+%D8%B1%D8%B3%D9%85%DB%8C+POMP;_%D8%A8%D8%B1%D8%A7%DB%8C+%D8%AF%D8%B1%DB%8C%D8%A7%D9%81%D8%AA+%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D9%88+%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7+%D8%A8%D9%87+%DA%A9%D8%A7%D9%86%D8%A7%D9%84+%D9%85%D8%A7+%D8%A8%D9%BE%DB%8C%D9%88%D9%86%D8%AF%DB%8C%D8%AF+%F0%9F%9A%80" alt="POMP animated support call to action"></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=800&size=22&duration=2600&pause=700&color=8B35FF&center=true&vCenter=true&width=850&height=52&lines=%E2%9C%A6+%D9%BE%D8%B4%D8%AA%DB%8C%D8%A8%D8%A7%D9%86%DB%8C+%D9%88+%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%D8%A7%D8%AA+%D8%B1%D8%B3%D9%85%DB%8C+POMP;_%D8%A8%D8%B1%D8%A7%DB%8C+%D8%AF%D8%B1%DB%8C%D8%A7%D9%81%D8%AA+%D8%A7%D8%AE%D8%A8%D8%A7%D8%B1+%D9%88+%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7+%D8%A8%D9%87+%DA%A9%D8%A7%D9%86%D8%A7%D9%84+%D9%85%D8%A7+%D8%A8%D9%BE%DB%8C%D9%88%D9%86%D8%AF%DB%8C%D8%AF+%F0%9F%9A%80" alt="POMP animated support call to action"></a>
 </p>
 
 <p align="center">
