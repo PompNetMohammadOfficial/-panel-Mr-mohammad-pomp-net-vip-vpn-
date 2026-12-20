@@ -25,6 +25,15 @@
   .pomp-owner-copy small{font-family:Vazirmatn,Tahoma,sans-serif;font-size:11px;color:#c5b3df}.pomp-owner-mark{margin-right:auto;font:900 30px/1 system-ui;color:rgba(185,144,255,.22);direction:ltr}
   @keyframes pomp-owner-shine{0%,65%{transform:translateX(-100%)}100%{transform:translateX(100%)}}@keyframes pomp-owner-pulse{0%,100%{transform:scale(1);box-shadow:0 0 14px rgba(139,53,255,.35)}50%{transform:scale(1.07);box-shadow:0 0 25px rgba(139,53,255,.75)}}
   @media(max-width:480px){.pomp-owner-signature{gap:10px;padding:12px}.pomp-owner-orbit{flex-basis:36px;height:36px}}@media(prefers-reduced-motion:reduce){.pomp-owner-signature:after,.pomp-owner-orbit{animation:none}}
+
+  .pomp-dashboard-pulse{display:flex;align-items:center;gap:14px;min-height:64px;margin:0 0 18px;padding:10px 15px;border:1px solid rgba(55,187,254,.35);border-radius:16px;background:linear-gradient(105deg,rgba(5,9,18,.97),rgba(22,9,43,.96));box-shadow:0 0 20px rgba(55,187,254,.08),inset 0 1px rgba(255,255,255,.05);overflow:hidden}
+  .pomp-pulse-label{display:flex;flex-direction:column;gap:2px;min-width:145px;color:#fff}.pomp-pulse-label b{font:900 11px/1.5 system-ui,sans-serif;letter-spacing:.7px}.pomp-pulse-label small{font:700 8px/1.5 system-ui,sans-serif;letter-spacing:1.2px;color:#b990ff;direction:ltr}
+  .pomp-pulse-dot{width:7px;height:7px;border-radius:50%;background:#37bbfe;box-shadow:0 0 10px #37bbfe;animation:pomp-live-dot 1.2s ease-in-out infinite}
+  .pomp-pulse-wave{flex:1;min-width:80px;height:44px;overflow:visible}.pomp-pulse-wave path{fill:none;stroke-linecap:round;stroke-linejoin:round}.pomp-pulse-glow{stroke:#8b35ff;stroke-width:9;opacity:.32;filter:blur(4px)}.pomp-pulse-line{stroke:#37bbfe;stroke-width:2.5;stroke-dasharray:520;stroke-dashoffset:520;filter:drop-shadow(0 0 4px #37bbfe);animation:pomp-ecg-draw 2.4s linear infinite}
+  .pomp-pulse-vip{white-space:nowrap;color:#c9a6ff;font:900 9px/1 system-ui,sans-serif;letter-spacing:1px;text-shadow:0 0 10px rgba(139,53,255,.5)}
+  @keyframes pomp-ecg-draw{to{stroke-dashoffset:-520}}@keyframes pomp-live-dot{50%{opacity:.35;transform:scale(.75)}}
+  @media(max-width:480px){.pomp-dashboard-pulse{gap:8px;padding:9px}.pomp-pulse-label{min-width:112px}.pomp-pulse-label b{font-size:9px}.pomp-pulse-vip{font-size:8px}}
+  @media(prefers-reduced-motion:reduce){.pomp-pulse-line,.pomp-pulse-dot{animation:none}.pomp-pulse-line{stroke-dasharray:none;stroke-dashoffset:0}}
 </style>
 {{template "component/pompTelegramStyle" .}}
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' index-page'">
@@ -37,6 +46,14 @@
           <span class="pomp-owner-orbit" aria-hidden="true">✦</span>
           <div class="pomp-owner-copy"><span class="pomp-owner-kicker">OFFICIAL PANEL · POMP NET MOHAMMAD</span><strong>کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD</strong><small>طراحی اختصاصی · توسعه و پشتیبانی رسمی</small></div>
           <span class="pomp-owner-mark" aria-hidden="true">P</span>
+        </section>
+        <section class="pomp-dashboard-pulse" aria-label="POMP NET MOHAMMAD live heartbeat">
+          <div class="pomp-pulse-label"><span class="pomp-pulse-dot"></span><b>POMP NET MOHAMMAD</b><small>VIP NETWORK · LIVE PULSE</small></div>
+          <svg class="pomp-pulse-wave" viewBox="0 0 640 64" role="img" aria-label="نبض نئونی پمپ نت">
+            <path class="pomp-pulse-glow" d="M0 34 H150 L178 34 L198 20 L218 48 L244 7 L270 57 L296 34 H640"/>
+            <path class="pomp-pulse-line" d="M0 34 H150 L178 34 L198 20 L218 48 L244 7 L270 57 L296 34 H640"/>
+          </svg>
+          <span class="pomp-pulse-vip">💎 PREMIUM</span>
         </section>
         <transition name="list" appear>
           <a-alert type="error" v-if="showAlert && loadingStates.fetched" class="mb-10"
@@ -176,7 +193,7 @@
                     </a-space>
                     <a-space direction="horizontal" @click="openConfig" class="jc-center">
                       <a-icon type="control"></a-icon>
-                      <span v-if="!isMobile">{{ i18n "pages.index.config" }}</span>
+                      <span v-if="!isMobile">💎 کانفیگ‌ها</span>
                     </a-space>
                     <a-space direction="horizontal" @click="openBackup" class="jc-center">
                       <a-icon type="cloud-server"></a-icon>
