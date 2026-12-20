@@ -20,10 +20,6 @@ if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z
   echo "ERROR: invalid Railway public domain; refusing to initialize panel routes" >&2
   exit 1
 fi
-if ! printf '%s' "$JINX_DOMAIN" | grep -Eq "^[A-Za-z0-9.-]+$"; then
-  echo "ERROR: invalid JINX_DOMAIN; use a dedicated DNS host name" >&2
-  exit 1
-fi
 validate_transport_path() {
   local name="$1" value="$2"
   case "$value" in /*) ;; *) value="/$value" ;; esac
@@ -36,6 +32,12 @@ validate_transport_path() {
 }
 WS_PATH="$(validate_transport_path WS_PATH "$WS_PATH")"
 XHTTP_PATH="$(validate_transport_path XHTTP_PATH "$XHTTP_PATH")"
+case "$JINX_DOMAIN" in
+  ""|*[!A-Za-z0-9.-]*)
+    echo "ERROR: invalid JINX_DOMAIN; use a dedicated DNS host name" >&2
+    exit 1
+    ;;
+esac
 if [ "$WS_PATH" = "$XHTTP_PATH" ]; then
   echo "ERROR: WS_PATH and XHTTP_PATH must be different" >&2
   exit 1
@@ -201,15 +203,17 @@ if ! printf '%s' "$SUB_PORT" | grep -Eq '^[0-9]{1,5}$' || [ "$SUB_PORT" -lt 1 ] 
 fi
 export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH SUB_PORT
 
-# Configure the isolated Jinx control plane only after reading the existing core settings.
-# Its JSON state lives under the existing persistent /etc/x-ui volume; the core SQLite DB is not migrated.
+# Start the Jinx management UI only on an explicitly configured dedicated host.
+# The 3x-ui SQLite database remains the single source of truth for VPN clients.
 JINX_PID=""
-if [ "${POMP_JINX_ENABLED:-1}" = "1" ] && [ "$JINX_DOMAIN" != "pomp-control.invalid" ]; then
+if [ "$JINX_DOMAIN" != "pomp-control.invalid" ] && [ "${POMP_JINX_ENABLED:-1}" = "1" ]; then
   export XUI_BASE_URL="${XUI_BASE_URL:-http://127.0.0.1:2053/$PANEL_PATH/}"
   export XUI_USERNAME="${XUI_USERNAME:-$U}"
   export XUI_PASSWORD="${XUI_PASSWORD:-$P}"
   CORE_INBOUND_ID="${XUI_INBOUND_ID:-$(q "SELECT id FROM inbounds WHERE tag='inbound-pomp-ws' LIMIT 1;")}"
-  if [ -z "$CORE_INBOUND_ID" ]; then CORE_INBOUND_ID="$(q "SELECT id FROM inbounds WHERE tag='inbound-pomp-xhttp' LIMIT 1;")"; fi
+  if [ -z "$CORE_INBOUND_ID" ]; then
+    CORE_INBOUND_ID="$(q "SELECT id FROM inbounds WHERE tag='inbound-pomp-xhttp' LIMIT 1;")"
+  fi
   export XUI_INBOUND_ID="$CORE_INBOUND_ID"
   export XUI_SUB_URL_TEMPLATE="${XUI_SUB_URL_TEMPLATE:-https://$JINX_DOMAIN$SUB_PATH/{sub_id}}"
   export XUI_SUB_FETCH_TEMPLATE="${XUI_SUB_FETCH_TEMPLATE:-http://127.0.0.1:$SUB_PORT$SUB_PATH/{sub_id}}"
@@ -217,28 +221,40 @@ if [ "${POMP_JINX_ENABLED:-1}" = "1" ] && [ "$JINX_DOMAIN" != "pomp-control.inva
   export ADMIN_PASSWORD="${POMP_JINX_ADMIN_PASSWORD:-$XUI_PASSWORD}"
   export DATA_DIR="${POMP_JINX_DATA_DIR:-/etc/x-ui/pomp-jinx-data}"
   export POMP_CORE_PORT=443
-  export POMP_CORE_PROTOCOL="vless-ws"
   case "$XUI_INBOUND_ID" in
     ""|*[!0-9]*)
       POMP_JINX_ENABLED=0
-      echo "WARNING: Jinx control plane disabled: XUI_INBOUND_ID is not numeric."
+      echo "WARNING: Jinx control plane disabled: no numeric managed inbound was found."
       ;;
     *)
-      if [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
-        mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
+      CORE_PROTOCOL="$(q "SELECT protocol FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
+      CORE_NETWORK="$(q "SELECT json_extract(stream_settings,'$.network') FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
+      if [ "$CORE_PROTOCOL" = "vless" ] && [ "$CORE_NETWORK" = "ws" ]; then
+        export POMP_CORE_PROTOCOL="vless-ws"
+      elif [ "$CORE_PROTOCOL" = "vless" ] && [ "$CORE_NETWORK" = "xhttp" ]; then
+        export POMP_CORE_PROTOCOL="xhttp-stream-up"
+      elif [ "$CORE_PROTOCOL" = "trojan" ] && [ "$CORE_NETWORK" = "ws" ]; then
+        export POMP_CORE_PROTOCOL="trojan-ws"
+      else
+        echo "WARNING: Jinx control plane disabled: selected inbound protocol/transport is not supported."
+        XUI_INBOUND_ID=""
+        export XUI_INBOUND_ID
+      fi
+      if [ -n "$XUI_INBOUND_ID" ] && [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
+        mkdir -p "$DATA_DIR"
+        chmod 700 "$DATA_DIR"
         POMP_JINX_ENABLED=1
         echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
       else
         POMP_JINX_ENABLED=0
-        echo "WARNING: Jinx control plane disabled: configure core credentials and POMP_JINX_ADMIN_PASSWORD securely."
+        echo "WARNING: Jinx control plane disabled: configure the core credentials and POMP_JINX_ADMIN_PASSWORD securely."
       fi
       ;;
   esac
 else
   POMP_JINX_ENABLED=0
-  echo "==> Jinx control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
+  echo "==> Embedded control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
 fi
-
 
 # Public host was validated before any database writes above.
 
@@ -277,207 +293,7 @@ if [ "${POMP_JINX_ENABLED:-0}" = "1" ]; then
 fi
 caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
 CAD=$!
-trap 'kill $XUI $CAD ${JINX_PID:-} 2>/dev/null || true' TERM INT
-if [ -n "$JINX_PID" ]; then
-  wait -n "$XUI" "$CAD" "$JINX_PID" || true
-else
-  wait -n "$XUI" "$CAD" || true
-fi
-kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true
-exit 1
-; then
-    export POMP_CORE_PORT="$(q "SELECT port FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-    CORE_PROTOCOL="$(q "SELECT protocol FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-    CORE_NETWORK="$(q "SELECT json_extract(stream_settings,'$.network') FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-    if [ "$CORE_PROTOCOL" = "trojan" ] && [ "$CORE_NETWORK" = "ws" ]; then export POMP_CORE_PROTOCOL="trojan-ws"; fi
-    if [ "$CORE_NETWORK" = "xhttp" ]; then export POMP_CORE_PROTOCOL="xhttp-stream-up"; fi
-  else
-    XUI_INBOUND_ID=""
-    export XUI_INBOUND_ID
-  fi
-  if [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ] && [ -n "$XUI_INBOUND_ID" ]; then
-    mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
-    POMP_JINX_ENABLED=1
-    echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
-  else
-    POMP_JINX_ENABLED=0
-    echo "WARNING: Jinx control plane disabled: configure XUI credentials and POMP_JINX_ADMIN_PASSWORD securely."
-  fi
-else
-  POMP_JINX_ENABLED=0
-  echo "==> Jinx control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
-fi
-
-
-# Public host was validated before any database writes above.
-
-# Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
-# Only project-managed tags are migrated; custom inbounds remain untouched.
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
-
-# Keep the public proxy destination in sync for only managed inbounds.
-if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
-fi
-
-
-# Preserve source subscription paths, port and tokens while updating only the
-# public host and absolute URLs for this deployment.
-set_kv subDomain "$DOMAIN"
-set_kv subURI "https://$DOMAIN$SUB_PATH/"
-set_kv subJsonURI "https://$DOMAIN$SUB_JSON_PATH/"
-set_kv subClashURI "https://$DOMAIN$SUB_CLASH_PATH/"
-
-if [ "$DB_EXISTED" = "1" ]; then
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
-  echo "==> Existing database detected: original administrator username/password were left unchanged."
-else
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
-fi
-
-/app/x-ui &
-XUI=$!
-if [ "${POMP_JINX_ENABLED:-0}" = "1" ]; then
-  cd /opt/jinx
-  /opt/jinx-venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 &
-  JINX_PID=$!
-  cd /app
-fi
-caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
-CAD=$!
-trap 'kill $XUI $CAD ${JINX_PID:-} 2>/dev/null || true' TERM INT
-if [ -n "$JINX_PID" ]; then
-  wait -n "$XUI" "$CAD" "$JINX_PID" || true
-else
-  wait -n "$XUI" "$CAD" || true
-fi
-kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true
-exit 1
-; then
-    echo "WARNING: Jinx control plane disabled: XUI_INBOUND_ID is not a numeric inbound id."
-    POMP_JINX_ENABLED=0
-  elif [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
-    mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
-    POMP_JINX_ENABLED=1
-    echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
-  else
-    POMP_JINX_ENABLED=0
-    echo "WARNING: Jinx control plane disabled: configure XUI credentials and POMP_JINX_ADMIN_PASSWORD securely."
-  fi
-else
-  POMP_JINX_ENABLED=0
-  echo "==> Jinx control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
-fi
-
-
-# Public host was validated before any database writes above.
-
-# Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
-# Only project-managed tags are migrated; custom inbounds remain untouched.
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
-
-# Keep the public proxy destination in sync for only managed inbounds.
-if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
-fi
-
-
-# Preserve source subscription paths, port and tokens while updating only the
-# public host and absolute URLs for this deployment.
-set_kv subDomain "$DOMAIN"
-set_kv subURI "https://$DOMAIN$SUB_PATH/"
-set_kv subJsonURI "https://$DOMAIN$SUB_JSON_PATH/"
-set_kv subClashURI "https://$DOMAIN$SUB_CLASH_PATH/"
-
-if [ "$DB_EXISTED" = "1" ]; then
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
-  echo "==> Existing database detected: original administrator username/password were left unchanged."
-else
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
-fi
-
-/app/x-ui &
-XUI=$!
-if [ "${POMP_JINX_ENABLED:-0}" = "1" ]; then
-  cd /opt/jinx
-  /opt/jinx-venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 &
-  JINX_PID=$!
-  cd /app
-fi
-caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
-CAD=$!
-trap 'kill $XUI $CAD ${JINX_PID:-} 2>/dev/null || true' TERM INT
-if [ -n "$JINX_PID" ]; then
-  wait -n "$XUI" "$CAD" "$JINX_PID" || true
-else
-  wait -n "$XUI" "$CAD" || true
-fi
-kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true
-exit 1
-; then
-    export POMP_CORE_PORT="$(q "SELECT port FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-    CORE_PROTOCOL="$(q "SELECT protocol FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-    CORE_NETWORK="$(q "SELECT json_extract(stream_settings,'$.network') FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-    if [ "$CORE_PROTOCOL" = "trojan" ] && [ "$CORE_NETWORK" = "ws" ]; then export POMP_CORE_PROTOCOL="trojan-ws"; fi
-    if [ "$CORE_NETWORK" = "xhttp" ]; then export POMP_CORE_PROTOCOL="xhttp-stream-up"; fi
-  else
-    XUI_INBOUND_ID=""
-    export XUI_INBOUND_ID
-  fi
-  if [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ] && [ -n "$XUI_INBOUND_ID" ]; then
-    mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
-    POMP_JINX_ENABLED=1
-    echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
-  else
-    POMP_JINX_ENABLED=0
-    echo "WARNING: Jinx control plane disabled: configure XUI credentials and POMP_JINX_ADMIN_PASSWORD securely."
-  fi
-else
-  POMP_JINX_ENABLED=0
-  echo "==> Jinx control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
-fi
-
-
-# Public host was validated before any database writes above.
-
-# Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
-# Only project-managed tags are migrated; custom inbounds remain untouched.
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
-q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
-
-# Keep the public proxy destination in sync for only managed inbounds.
-if [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
-fi
-
-
-# Preserve source subscription paths, port and tokens while updating only the
-# public host and absolute URLs for this deployment.
-set_kv subDomain "$DOMAIN"
-set_kv subURI "https://$DOMAIN$SUB_PATH/"
-set_kv subJsonURI "https://$DOMAIN$SUB_JSON_PATH/"
-set_kv subClashURI "https://$DOMAIN$SUB_CLASH_PATH/"
-
-if [ "$DB_EXISTED" = "1" ]; then
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
-  echo "==> Existing database detected: original administrator username/password were left unchanged."
-else
-  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
-fi
-
-/app/x-ui &
-XUI=$!
-if [ "${POMP_JINX_ENABLED:-0}" = "1" ]; then
-  cd /opt/jinx
-  /opt/jinx-venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 &
-  JINX_PID=$!
-  cd /app
-fi
-caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
-CAD=$!
-trap 'kill $XUI $CAD ${JINX_PID:-} 2>/dev/null || true' TERM INT
+trap 'kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true' TERM INT
 if [ -n "$JINX_PID" ]; then
   wait -n "$XUI" "$CAD" "$JINX_PID" || true
 else
