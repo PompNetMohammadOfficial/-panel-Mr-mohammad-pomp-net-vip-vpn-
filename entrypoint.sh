@@ -16,23 +16,54 @@ secret() { local f=/etc/x-ui/pompnet-$1 v="${2:-}"
   if [ -n "$v" ]; then printf '%s' "$v" > "$f"; elif [ ! -s "$f" ]; then rnd "$3" > "$f"; fi
   tr -cd 'A-Za-z0-9_-' < "$f"; }
 q() { sqlite3 "$DB" "$1"; }
-set_kv() { # key value (value must not contain single quotes)
+set_kv() { # insert defaults only; never overwrite existing user settings
   if [ "$(q "SELECT COUNT(*) FROM settings WHERE key='$1';")" = "0" ]; then
     q "INSERT INTO settings(key,value) VALUES('$1','$2');"
-  else
-    q "UPDATE settings SET value='$2' WHERE key='$1';"
   fi
 }
+backup_existing_database() {
+  local backup_dir=/etc/x-ui/backups backup_file integrity stamp
+  mkdir -p "$backup_dir"
+  chmod 700 "$backup_dir"
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
+  backup_file="$backup_dir/x-ui-$stamp.db"
+  sqlite3 "$DB" ".timeout 10000" ".backup '$backup_file'" || {
+    echo "ERROR: database backup failed; refusing migration" >&2; exit 1;
+  }
+  chmod 600 "$backup_file"
+  integrity="$(sqlite3 "$backup_file" "PRAGMA integrity_check;" 2>/dev/null || true)"
+  [ "$integrity" = "ok" ] || {
+    echo "ERROR: database backup integrity check failed; refusing migration" >&2
+    rm -f "$backup_file"; exit 1;
+  }
+  echo "==> Verified pre-migration SQLite backup: $backup_file"
+  local -a backups=()
+  mapfile -t backups < <(ls -1t "$backup_dir"/x-ui-*.db 2>/dev/null || true)
+  local i
+  for ((i=10; i<${#backups[@]}; i++)); do rm -f -- "${backups[$i]}"; done
+}
 
+DB_EXISTED=0
+if [ -s "$DB" ]; then
+  DB_EXISTED=1
+  backup_existing_database
+fi
 GENPW=0
-if [ -z "$P" ] && [ ! -f "$DB" ]; then P=admin; GENPW=1; fi
+if [ "$DB_EXISTED" = "0" ] && [ -z "$P" ]; then
+  P="$(rnd 48)"
+  GENPW=1
+elif [ "$DB_EXISTED" = "0" ] && [ "${#P}" -lt 16 ]; then
+  echo "ERROR: XUI_PASSWORD must be at least 16 characters for a new database" >&2
+  exit 1
+fi
 
 # Non-guessable paths (persisted in the volume; override with env vars)
 PANEL_PATH=$(secret panelpath "${XUI_PANEL_PATH:-pompnet}" 16)
 SUB_PATH=$(secret subpath "${XUI_SUB_PATH:-sub}" 12)
 export PANEL_PATH SUB_PATH WS_PATH="${WS_PATH:-/pomp-ws}" XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"
 
-/app/x-ui migrate >/dev/null 2>&1 || true   # creates schema + default user
+/app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: x-ui database migration failed" >&2; exit 1; }
+[ -s "$DB" ] || { echo "ERROR: x-ui database was not created" >&2; exit 1; }
 
 # Always: panel/sub listen locally behind caddy; sub URL follows Railway domain
 /app/x-ui setting -port 2053 -listenIP 127.0.0.1 -webBasePath "/$PANEL_PATH/" >/dev/null
@@ -47,14 +78,16 @@ set_kv subJsonURI "https://$DOMAIN/$SUB_PATH-json/"
 set_kv subClashURI "https://$DOMAIN/$SUB_PATH-clash/"
 set_kv subDomain "$DOMAIN"
 
-if [ -n "$P" ]; then   # first boot (random pw) or XUI_PASSWORD set
+if [ "$DB_EXISTED" = "0" ]; then
   /app/x-ui setting -username "$U" -password "$P" >/dev/null
-  [ "$GENPW" = "1" ] && echo "==> Panel login: $U / $P  (shown once; set XUI_PASSWORD to override)"
-elif [ -n "${XUI_USERNAME:-}" ]; then
-  /app/x-ui setting -username "$U" >/dev/null
+  if [ "$GENPW" = "1" ]; then
+    echo "==> Initial admin credentials (shown once): $U / $P"
+  fi
+else
+  echo "==> Existing database detected; administrator credentials were left unchanged."
 fi
 
-if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pompnet-ws','inbound-pompnet-xhttp');")" = "0" ]; then
+if [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pompnet-ws','inbound-pompnet-xhttp','inbound-jinx-ws','inbound-jinx-xhttp','inbound-pomp-ws','inbound-pomp-xhttp');")" = "0" ]; then
   UUID=$(cat /proc/sys/kernel/random/uuid)
   SUBID=$(rnd 32)            # 128-bit, not brute-forceable
   NOW=$(($(date +%s) * 1000))
@@ -82,7 +115,7 @@ if [ "$DOMAIN" != "localhost" ]; then
 fi
 rm -f /etc/x-ui/pompnet-subid   # old versions stored the sub id in plain text
 
-echo "==> Panel: https://$DOMAIN/$PANEL_PATH/  (login: admin / admin)"
+echo "==> Panel: https://$DOMAIN/$PANEL_PATH/"
 
 /app/x-ui &
 XUI=$!
