@@ -181,7 +181,7 @@ jobs:
           docker restart pomp-smoke >/dev/null
           sleep 5
           # A restart with an existing DB must create a consistent pre-migration snapshot.
-          backup_file=$(docker exec pomp-smoke sh -lc 'ls -1t /etc/x-ui/backups/x-ui-*.db | head -n 1')
+          backup_file=$(docker exec pomp-smoke sh -c 'ls -1t /etc/x-ui/backups/x-ui-*.db | head -n 1')
           [ -n "$backup_file" ] || { echo "Pre-migration database backup was not created"; exit 1; }
           backup_integrity=$(docker exec pomp-smoke sqlite3 "$backup_file" "PRAGMA integrity_check;")
           [ "$backup_integrity" = "ok" ] || { echo "Database backup integrity check failed: $backup_integrity"; exit 1; }
