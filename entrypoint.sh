@@ -32,7 +32,10 @@ validate_transport_path() {
 }
 WS_PATH="$(validate_transport_path WS_PATH "$WS_PATH")"
 XHTTP_PATH="$(validate_transport_path XHTTP_PATH "$XHTTP_PATH")"
-if ! printf '%s' "$JINX_DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?
+if ! printf '%s' "$JINX_DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?[.])*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$'; then
+  echo "ERROR: invalid JINX_DOMAIN; use a valid dedicated DNS host name" >&2
+  exit 1
+fi
 if [ "$WS_PATH" = "$XHTTP_PATH" ]; then
   echo "ERROR: WS_PATH and XHTTP_PATH must be different" >&2
   exit 1
