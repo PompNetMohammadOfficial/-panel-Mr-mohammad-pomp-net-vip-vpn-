@@ -4,6 +4,7 @@ ARG TARGETARCH
 RUN apk add --no-cache build-base gcc git curl unzip bash
 WORKDIR /app
 RUN git clone --depth 1 --branch ${XUI_TAG} https://github.com/MHSanaei/3x-ui.git .
+COPY login.html web/html/login.html
 COPY subpage.html web/html/settings/panel/subscription/subpage.html
 COPY sjTelegram.html web/html/component/sjTelegram.html
 COPY index.html web/html/index.html
