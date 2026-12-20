@@ -219,7 +219,7 @@ if [ "$JINX_DOMAIN" != "pomp-control.invalid" ] && [ "${POMP_JINX_ENABLED:-1}" =
   export XUI_SUB_FETCH_TEMPLATE="${XUI_SUB_FETCH_TEMPLATE:-http://127.0.0.1:$SUB_PORT$SUB_PATH/{sub_id}}"
   export XUI_SUB_FETCH_HOST="${XUI_SUB_FETCH_HOST:-$DOMAIN}"
   export ADMIN_USERNAME="${POMP_JINX_ADMIN_USERNAME:-$XUI_USERNAME}"
-  export ADMIN_PASSWORD="${POMP_JINX_ADMIN_PASSWORD:-$XUI_PASSWORD}"
+  export ADMIN_PASSWORD="${POMP_JINX_ADMIN_PASSWORD:-}"
   export DATA_DIR="${POMP_JINX_DATA_DIR:-/etc/x-ui/pomp-jinx-data}"
   export POMP_CORE_PORT=443
   case "$XUI_INBOUND_ID" in
@@ -241,7 +241,7 @@ if [ "$JINX_DOMAIN" != "pomp-control.invalid" ] && [ "${POMP_JINX_ENABLED:-1}" =
         XUI_INBOUND_ID=""
         export XUI_INBOUND_ID
       fi
-      if [ -n "$XUI_INBOUND_ID" ] && [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
+      if [ -n "$XUI_INBOUND_ID" ] && [ -n "$ADMIN_USERNAME" ] && [ -n "$POMP_JINX_ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ]; then
         mkdir -p "$DATA_DIR"
         chmod 700 "$DATA_DIR"
         POMP_JINX_ENABLED=1
