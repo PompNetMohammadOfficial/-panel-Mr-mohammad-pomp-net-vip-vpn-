@@ -137,6 +137,25 @@ jobs:
           sub_code=$(curl --max-time 5 -H "Host: localhost" -sS -o /tmp/pomp-sub.txt -w '%{http_code}' "http://127.0.0.1:8080$sub_path" || true)
           [ "$sub_code" = "200" ] || { echo "Subscription endpoint failed: HTTP $sub_code path=$sub_path"; exit 1; }
           [ -s /tmp/pomp-sub.txt ] || { echo "Subscription endpoint returned an empty body"; exit 1; }
+
+          # Verify the Jinx-compatible connection defaults are actual DB values and routes.
+          ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pomp-ws';")
+          xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pomp-xhttp';")
+          [ "$ws_path" = "/jinx" ] || { echo "WebSocket transport path mismatch: $ws_path"; exit 1; }
+          [ "$xhttp_path" = "/jinx-x" ] || { echo "XHTTP transport path mismatch: $xhttp_path"; exit 1; }
+          sub_json_enabled=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonEnable';")
+          sub_clash_enabled=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashEnable';")
+          [ "$sub_json_enabled" = "true" ] || { echo "JSON subscription is not enabled"; exit 1; }
+          [ "$sub_clash_enabled" = "true" ] || { echo "Clash subscription is not enabled"; exit 1; }
+
+          sub_id=$(basename "$sub_path")
+          sub_json_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subJsonPath';")
+          sub_clash_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT value FROM settings WHERE key='subClashPath';")
+          sub_json_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.json -w '%{http_code}' "http://127.0.0.1:8080${sub_json_path%/}/$sub_id" || true)
+          sub_clash_code=$(curl --max-time 5 -sS -o /tmp/pomp-sub.clash -w '%{http_code}' "http://127.0.0.1:8080${sub_clash_path%/}/$sub_id" || true)
+          [ "$sub_json_code" = "200" ] && [ -s /tmp/pomp-sub.json ] || { echo "JSON subscription failed: HTTP $sub_json_code"; exit 1; }
+          [ "$sub_clash_code" = "200" ] && [ -s /tmp/pomp-sub.clash ] || { echo "Clash subscription failed: HTTP $sub_clash_code"; exit 1; }
+
           announcement_code=$(curl --max-time 5 -sS -o /tmp/pomp-announcements.html -w '%{http_code}' "http://127.0.0.1:8080/pomp-announcements/" || true)
           [ "$announcement_code" = "200" ] || { echo "Announcements page failed: HTTP $announcement_code"; exit 1; }
           grep -q "POMP NET MOHAMMAD" /tmp/pomp-announcements.html || { echo "Announcements page branding/content missing"; exit 1; }
