@@ -83,9 +83,11 @@ if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN
   echo "==> POMP NET MOHAMMAD inbounds ready. Sub: https://$DOMAIN/$SUB_DEFAULT/$SUBID"
 fi
 
-# Only update externalProxy for the POMP inbounds created on first install.
-if [ "$DB_EXISTED" = "0" ] && [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
+# Keep the public proxy destination in sync for only the inbounds managed by
+# this image, including legacy Jinx-tagged inbounds on an existing mounted DB.
+# All user-created inbounds and their transport settings remain untouched.
+if [ "$DOMAIN" != "localhost" ]; then
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\\$.externalProxy[0]') IS NOT NULL;"
 fi
 
 # Read subscription routing from the database after first-install defaults are seeded.
