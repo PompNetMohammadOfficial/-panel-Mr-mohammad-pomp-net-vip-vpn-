@@ -52,6 +52,7 @@ jobs:
           done
           [ "$ready" = "1" ] || { echo "Jinx health failed"; docker logs pomp-jinx-ci; exit 1; }
           python3 - <<'PY'
+          import base64
           import http.cookiejar
           import json
           import urllib.parse
@@ -100,12 +101,16 @@ jobs:
           _, _, raw = call("/api/core/clients")
           assert isinstance(json.loads(raw).get("clients"), list)
 
+          _, _, raw = call("/api/subs", {"name": "POMP NET CI group", "desc": "ephemeral"})
+          group = json.loads(raw)
+
           _, _, raw = call("/api/links", {
               "label": "POMP NET CI temporary",
               "limit_value": 1,
               "limit_unit": "GB",
               "expires_days": 1,
               "ip_limit": 1,
+              "sub_id": group["sub_id"],
           })
           created = json.loads(raw)
           uid = created["uuid"]
@@ -115,18 +120,26 @@ jobs:
           _, _, raw = call("/api/links")
           assert any(item.get("uuid") == uid for item in json.loads(raw)["links"])
 
-          # Public native subscription is served by 3x-ui, not by local mock state.
+          # Decode the native core subscription and assert the actual VLESS URI/UUID.
           sub_path = urllib.parse.urlsplit(subscription_url).path
           _, _, raw = call(sub_path)
-          assert raw.strip(), "Native 3x-ui subscription response was empty"
+          decoded = base64.b64decode(raw.strip() + b"=" * (-len(raw.strip()) % 4)).decode()
+          assert "vless://" in decoded and uid in decoded, decoded
 
-          _, _, raw = call("/api/subs", {"name": "POMP NET CI group", "desc": "ephemeral"})
-          group = json.loads(raw)
-          call(f"/api/subs/{group['sub_id']}/links", {"link_id": uid, "action": "add"})
+          # The group was assigned at client creation; verify public metadata and real group output.
           _, _, raw = call(f"/api/public/sub/{group['uuid_key']}")
-          assert json.loads(raw).get("locked") is False
+          public_group = json.loads(raw)
+          assert public_group.get("locked") is False
+          assert any(item.get("sub_url") == subscription_url for item in public_group.get("links", [])), public_group
           _, _, raw = call(f"/sub-group/{group['uuid_key']}")
-          assert raw.strip(), "Core-backed group subscription was empty"
+          group_decoded = base64.b64decode(raw.strip() + b"=" * (-len(raw.strip()) % 4)).decode()
+          assert "vless://" in group_decoded and uid in group_decoded, group_decoded
+
+          _, _, raw = call(f"/api/links/{uid}", {"active": False, "limit_value": 2, "limit_unit": "GB"}, "PATCH")
+          edited = json.loads(raw)["link"]
+          assert edited["active"] is False and edited["limit_bytes"] == 2 * 1024**3, edited
+          _, _, raw = call(f"/api/links/{uid}/renew", {"days": 7}, "POST")
+          assert json.loads(raw).get("ok") is True
 
           for endpoint in ("/api/system", "/stats", "/api/connections"):
               _, _, raw = call(endpoint)
@@ -140,5 +153,5 @@ jobs:
           _, _, raw = call("/api/core/clients")
           assert all(item.get("id") != uid for item in json.loads(raw)["clients"])
 
-          print("PASS: POMP NET login; authenticated 3x-ui API; real create/list/reset/delete; native subscription; group subscription; core stats/connections; local QR.")
+          print("PASS: POMP NET login; authenticated 3x-ui API; create/list/edit/renew/reset/delete; decoded VLESS subscription; assigned group subscription; core stats/connections; local QR.")
           PY
