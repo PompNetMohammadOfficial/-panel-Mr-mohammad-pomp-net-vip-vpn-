@@ -81,7 +81,7 @@
       header_down Cache-Control "no-store, private"
     }
 
-    @panel path /pomp-panel /pomp-panel/ /pomp-panel/*
+    @panel path /{$PANEL_PATH} /{$PANEL_PATH}/ /{$PANEL_PATH}/*
     reverse_proxy @panel 127.0.0.1:2053
 
     respond /robots.txt "User-agent: *\nDisallow: /" 200
