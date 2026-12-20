@@ -36,9 +36,9 @@
 	}
 
 	# Subscription: only /<SUB_PATH>/<id> style URLs; bare dir listing -> 404
-	@subroot path /{$SUB_PATH} /{$SUB_PATH}/ /{$SUB_PATH}-json/ /{$SUB_PATH}-clash/
+	@subroot path /{$SUB_PATH} /{$SUB_PATH}/ /{$SUB_JSON_PATH}/ /{$SUB_CLASH_PATH}/
 	respond @subroot 404
-	@sub path /{$SUB_PATH}/* /{$SUB_PATH}-json/* /{$SUB_PATH}-clash/*
+	@sub path /{$SUB_PATH}/* /{$SUB_JSON_PATH}/* /{$SUB_CLASH_PATH}/*
 	reverse_proxy @sub 127.0.0.1:2096 {
 		header_down Cache-Control "no-store, private"
 	}
