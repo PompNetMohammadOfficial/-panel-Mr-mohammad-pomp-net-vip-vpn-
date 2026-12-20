@@ -58,6 +58,41 @@ export PANEL_PATH WS_PATH XHTTP_PATH
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
 
+# A schema migration must never be the first operation against the only copy
+# of a user's persistent database. SQLite's backup API includes committed WAL
+# pages and produces a consistent snapshot while the database is online.
+backup_existing_database() {
+  local backup_dir="/etc/x-ui/backups"
+  local backup_file integrity stamp
+  mkdir -p "$backup_dir"
+  chmod 700 "$backup_dir"
+  stamp="$(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
+  backup_file="$backup_dir/x-ui-$stamp.db"
+  if ! sqlite3 "$DB" ".timeout 10000" ".backup '$backup_file'"; then
+    echo "ERROR: could not create a pre-migration database backup; refusing to continue" >&2
+    exit 1
+  fi
+  chmod 600 "$backup_file"
+  integrity="$(sqlite3 "$backup_file" "PRAGMA integrity_check;" 2>/dev/null || true)"
+  if [ "$integrity" != "ok" ]; then
+    echo "ERROR: pre-migration database backup failed integrity_check; refusing to continue" >&2
+    rm -f "$backup_file"
+    exit 1
+  fi
+  echo "==> Verified pre-migration database backup: $backup_file"
+  # Retain the ten newest verified snapshots; never touch the live database.
+  local -a backups=()
+  mapfile -t backups < <(ls -1t "$backup_dir"/x-ui-*.db 2>/dev/null || true)
+  local i
+  for ((i=10; i<${#backups[@]}; i++)); do
+    rm -f -- "${backups[$i]}"
+  done
+}
+
+if [ "$DB_EXISTED" = "1" ]; then
+  backup_existing_database
+fi
+
 # Match Jinx defaults only on a brand-new database.
 # Existing databases keep their current administrator credentials unchanged.
 if [ "$DB_EXISTED" = "0" ] && [ -z "$P" ]; then
