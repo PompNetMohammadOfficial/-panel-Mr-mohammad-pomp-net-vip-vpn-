@@ -8,6 +8,9 @@ on:
       - "entrypoint.sh"
       - "Caddyfile"
       - ".github/workflows/jinx-integration.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
