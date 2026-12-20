@@ -68,14 +68,14 @@ if [ "$DB_EXISTED" = "0" ] && [ "$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN
   CL() {
     printf '{"id":"%s","flow":"","email":"%s","limitIp":0,"totalGB":0,"expiryTime":0,"enable":true,"tgId":0,"subId":"%s","comment":"POMP NET MOHAMMAD","reset":0,"created_at":%s,"updated_at":%s}' "$UUID" "$1" "$SUBID" "$NOW" "$NOW"
   }
-  EXT="[{\\"forceTls\\":\\"tls\\",\\"dest\\":\\"$DOMAIN\\",\\"port\\":443,\\"remark\\":\\"\\"}]"
+  EXT="[{\"forceTls\":\"tls\",\"dest\":\"$DOMAIN\",\"port\":443,\"remark\":\"\"}]"
   SNIFF='{"enabled":true,"destOverride":["http","tls","quic"],"metadataOnly":false,"routeOnly":true}'
   SOCK='"sockopt":{"tcpFastOpen":true,"tcpNoDelay":true,"tcpKeepAliveIdle":30,"tcpKeepAliveInterval":15}'
-  WS="{\\"network\\":\\"ws\\",\\"security\\":\\"none\\",\\"externalProxy\\":$EXT,\\"wsSettings\\":{\\"acceptProxyProtocol\\":false,\\"path\\":\\"$WS_PATH\\",\\"host\\":\\"\\",\\"headers\\":{},\\"heartbeatPeriod\\":30},$SOCK}"
-  XH="{\\"network\\":\\"xhttp\\",\\"security\\":\\"none\\",\\"externalProxy\\":$EXT,\\"xhttpSettings\\":{\\"path\\":\\"$XHTTP_PATH\\",\\"host\\":\\"\\",\\"headers\\":{},\\"mode\\":\\"auto\\",\\"noSSEHeader\\":false,\\"xPaddingBytes\\":\\"100-1000\\",\\"scMaxEachPostBytes\\":\\"1000000\\",\\"scMaxBufferedPosts\\":30},$SOCK}"
+  WS="{\"network\":\"ws\",\"security\":\"none\",\"externalProxy\":$EXT,\"wsSettings\":{\"acceptProxyProtocol\":false,\"path\":\"$WS_PATH\",\"host\":\"\",\"headers\":{},\"heartbeatPeriod\":30},$SOCK}"
+  XH="{\"network\":\"xhttp\",\"security\":\"none\",\"externalProxy\":$EXT,\"xhttpSettings\":{\"path\":\"$XHTTP_PATH\",\"host\":\"\",\"headers\":{},\"mode\":\"auto\",\"noSSEHeader\":false,\"xPaddingBytes\":\"100-1000\",\"scMaxEachPostBytes\":\"1000000\",\"scMaxBufferedPosts\":30},$SOCK}"
   ins() {
     q "INSERT INTO inbounds(user_id,up,down,total,all_time,remark,enable,expiry_time,traffic_reset,last_traffic_reset_time,listen,port,protocol,settings,stream_settings,tag,sniffing)
-       VALUES(1,0,0,0,0,'$2',1,0,'never',0,'127.0.0.1',$1,'vless','{\\"clients\\":[$(CL "$5")],\\"decryption\\":\\"none\\",\\"fallbacks\\":[]}','$4','$3','$SNIFF');"
+       VALUES(1,0,0,0,0,'$2',1,0,'never',0,'127.0.0.1',$1,'vless','{\"clients\":[$(CL "$5")],\"decryption\":\"none\",\"fallbacks\":[]}','$4','$3','$SNIFF');"
     local IID
     IID=$(q "SELECT id FROM inbounds WHERE tag='$3';")
     q "INSERT INTO client_traffics(inbound_id,enable,email,up,down,all_time,expiry_time,total,reset,last_online) VALUES($IID,1,'$5',0,0,0,0,0,0,0);"
@@ -87,7 +87,7 @@ fi
 
 # Only update externalProxy for the POMP inbounds created on first install.
 if [ "$DB_EXISTED" = "0" ] && [ "$DOMAIN" != "localhost" ]; then
-  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\\$.externalProxy[0]') IS NOT NULL;"
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
 fi
 
 # Read subscription routing from the database after first-install defaults are seeded.
