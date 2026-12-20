@@ -1,0 +1,141 @@
+name: POMP NET embedded Jinx integration
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "entrypoint.sh"
+      - "Caddyfile"
+      - ".github/workflows/jinx-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  embedded-jinx:
+    name: Build and test Jinx against a real ephemeral 3x-ui core
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Validate startup shell
+        run: bash -n entrypoint.sh
+      - name: Build complete production image
+        run: docker build --pull -t pomp-net-mohammad:jinx-ci .
+      - name: Start panel and embedded control plane
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name pomp-jinx-ci -p 8080:8080 \
+            -e PORT=8080 \
+            -e RAILWAY_PUBLIC_DOMAIN=ci.example \
+            -e XUI_USERNAME=ci-admin \
+            -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
+            -e JINX_DOMAIN=control.ci.example \
+            -e POMP_JINX_ADMIN_PASSWORD='CI-Jinx-Only-NotARealSecret-93841' \
+            pomp-net-mohammad:jinx-ci
+          cleanup() { docker logs pomp-jinx-ci || true; docker rm -f pomp-jinx-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          ready=0
+          for i in $(seq 1 60); do
+            code=$(curl --max-time 3 -sS -H 'Host: control.ci.example' -o /tmp/jinx-health.json -w '%{http_code}' http://127.0.0.1:8080/health || true)
+            if [ "$code" = "200" ]; then ready=1; break; fi
+            if ! docker inspect -f '{{.State.Running}}' pomp-jinx-ci 2>/dev/null | grep -q true; then
+              echo "Container exited before Jinx became ready"
+              exit 1
+            fi
+            sleep 2
+          done
+          [ "$ready" = "1" ] || { echo "Jinx health failed"; docker logs pomp-jinx-ci; exit 1; }
+          python3 - <<'PY'
+          import http.cookiejar
+          import json
+          import urllib.parse
+          import urllib.request
+
+          base = "http://127.0.0.1:8080"
+          host = {"Host": "control.ci.example"}
+          opener = urllib.request.build_opener(
+              urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+          )
+
+          def call(path, payload=None, method=None):
+              headers = dict(host)
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode()
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(
+                  base + path, data=data, headers=headers,
+                  method=method or ("POST" if data is not None else "GET"),
+              )
+              with opener.open(req, timeout=30) as response:
+                  return response.status, response.headers, response.read()
+
+          status, _, raw = call("/health")
+          health = json.loads(raw)
+          assert status == 200 and health.get("app") == "POMP NET MOHAMMAD", health
+
+          _, _, raw = call("/login")
+          assert b"POMP NET" in raw, "Branded Jinx login page did not render"
+
+          _, _, raw = call("/api/captcha")
+          captcha = json.loads(raw)
+          _, _, raw = call("/api/login", {
+              "username": "ci-admin",
+              "password": "CI-Jinx-Only-NotARealSecret-93841",
+              "captcha_id": captcha["captcha_id"],
+              "captcha_code": captcha["captcha_code"],
+          })
+          assert json.loads(raw).get("ok") is True
+
+          _, _, raw = call("/api/core/status")
+          core = json.loads(raw)
+          assert core.get("connected") is True and core.get("inbound_count", 0) >= 1, core
+
+          _, _, raw = call("/api/core/clients")
+          assert isinstance(json.loads(raw).get("clients"), list)
+
+          _, _, raw = call("/api/links", {
+              "label": "POMP NET CI temporary",
+              "limit_value": 1,
+              "limit_unit": "GB",
+              "expires_days": 1,
+              "ip_limit": 1,
+          })
+          created = json.loads(raw)
+          uid = created["uuid"]
+          subscription_url = created["subscription_url"]
+          assert subscription_url and created["link"]["subscription_url"] == subscription_url
+
+          _, _, raw = call("/api/links")
+          assert any(item.get("uuid") == uid for item in json.loads(raw)["links"])
+
+          # Public native subscription is served by 3x-ui, not by local mock state.
+          sub_path = urllib.parse.urlsplit(subscription_url).path
+          _, _, raw = call(sub_path)
+          assert raw.strip(), "Native 3x-ui subscription response was empty"
+
+          _, _, raw = call("/api/subs", {"name": "POMP NET CI group", "desc": "ephemeral"})
+          group = json.loads(raw)
+          call(f"/api/subs/{group['sub_id']}/links", {"link_id": uid, "action": "add"})
+          _, _, raw = call(f"/api/public/sub/{group['uuid_key']}")
+          assert json.loads(raw).get("locked") is False
+          _, _, raw = call(f"/sub-group/{group['uuid_key']}")
+          assert raw.strip(), "Core-backed group subscription was empty"
+
+          for endpoint in ("/api/system", "/stats", "/api/connections"):
+              _, _, raw = call(endpoint)
+              assert json.loads(raw).get("source") == "core", (endpoint, raw[:300])
+
+          _, headers, raw = call("/api/qr?data=" + urllib.parse.quote(subscription_url, safe=""))
+          assert headers.get_content_type() == "image/png" and raw.startswith(bytes([137, 80, 78, 71])), headers
+
+          call(f"/api/links/{uid}/reset", method="POST")
+          call(f"/api/links/{uid}", method="DELETE")
+          _, _, raw = call("/api/core/clients")
+          assert all(item.get("id") != uid for item in json.loads(raw)["clients"])
+
+          print("PASS: POMP NET login; authenticated 3x-ui API; real create/list/reset/delete; native subscription; group subscription; core stats/connections; local QR.")
+          PY
