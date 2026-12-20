@@ -1,22 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
-  <defs>
-    <linearGradient id="n" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#00f0ff"><animate attributeName="stop-color" values="#00f0ff;#ff00e0;#00f0ff" dur="4s" repeatCount="indefinite"/></stop>
-      <stop offset="1" stop-color="#ff00e0"><animate attributeName="stop-color" values="#ff00e0;#7c3aed;#ff00e0" dur="4s" repeatCount="indefinite"/></stop>
-    </linearGradient>
-    <filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-  </defs>
-  <style>
-    .r1{transform-origin:110px 110px;animation:spin 10s linear infinite}
-    .r2{transform-origin:110px 110px;animation:spin 6s linear infinite reverse}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    .core{transform-origin:110px 110px;animation:beat 2s ease-in-out infinite}
-    @keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-  </style>
-  <circle class="r1" cx="110" cy="110" r="96" fill="none" stroke="url(#n)" stroke-width="4" stroke-dasharray="40 20" filter="url(#gl)"/>
-  <circle class="r2" cx="110" cy="110" r="80" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 10"/>
-  <g class="core" filter="url(#gl)">
-    <polygon points="110,40 170,75 170,145 110,180 50,145 50,75" fill="#0b0220" stroke="url(#n)" stroke-width="4"/>
-    <path d="M122 62 L88 116 H108 L96 158 L134 100 H113 Z" fill="url(#n)"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">POMP NET MOHAMMAD — Animated Original Shield</title>
+<desc id="desc">The original-inspired hexagonal lightning shield, recolored in POMP violet and blue neon with rotating orbital rings and a pulsing glow.</desc>
+<defs>
+ <radialGradient id="field" cx="50%" cy="45%" r="65%"><stop stop-color="#1B0A32"/><stop offset=".7" stop-color="#090611"/><stop offset="1" stop-color="#030309"/></radialGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8B7FF"/><stop offset=".45" stop-color="#A64BFF"/><stop offset="1" stop-color="#6422E8"/></linearGradient>
+ <filter id="glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<style>
+ .ringA{transform-origin:256px 256px;animation:spin 18s linear infinite}
+ .ringB{transform-origin:256px 256px;animation:spin 12s linear infinite reverse}
+ .shield{transform-origin:256px 256px;animation:shieldPulse 3s ease-in-out infinite}
+ .bolt{transform-origin:256px 256px;animation:boltPulse 2.4s ease-in-out infinite}
+ .spark{animation:twinkle 1.8s ease-in-out infinite alternate}
+ .s2{animation-delay:.7s}.s3{animation-delay:1.2s}
+ @keyframes spin{to{transform:rotate(360deg)}}
+ @keyframes shieldPulse{0%,100%{filter:drop-shadow(0 0 5px #762BFF)}50%{filter:drop-shadow(0 0 19px #B85BFF)}}
+ @keyframes boltPulse{0%,100%{opacity:.82}50%{opacity:1}}
+ @keyframes twinkle{from{opacity:.2}to{opacity:1}}
+</style>
+<circle cx="256" cy="256" r="248" fill="url(#field)"/>
+<g class="ringA" fill="none" stroke="#8D35FF" stroke-linecap="round" filter="url(#glow)">
+ <circle cx="256" cy="256" r="220" stroke-width="8" stroke-dasharray="48 25 31 27 16 24"/>
+ <circle cx="256" cy="256" r="198" stroke-width="3" stroke-dasharray="3 17" opacity=".8"/>
+</g>
+<g class="ringB" fill="none" stroke="#B96AFF">
+ <circle cx="256" cy="256" r="178" stroke-width="2" stroke-dasharray="4 14" opacity=".8"/>
+</g>
+<g class="shield">
+ <path d="M256 76 L410 165 L410 347 L256 436 L102 347 L102 165 Z" fill="#10071F" stroke="#6722E8" stroke-width="15" opacity=".8" filter="url(#glow)"/>
+ <path d="M256 76 L410 165 L410 347 L256 436 L102 347 L102 165 Z" fill="#0B0615" stroke="url(#violet)" stroke-width="10" stroke-linejoin="round"/>
+</g>
+<path class="bolt" d="M282 116 L188 270 L246 270 L221 397 L330 226 L268 226 Z" fill="url(#violet)" stroke="#DDBBFF" stroke-width="2" stroke-linejoin="round" filter="url(#glow)"/>
+<g fill="#E9C9FF" filter="url(#glow)"><circle class="spark" cx="95" cy="242" r="5"/><circle class="spark s2" cx="421" cy="286" r="5"/><circle class="spark s3" cx="300" cy="36" r="4"/></g>
+
+<!-- Subtle P monogram integrated into the original emblem; original shield and bolt preserved. -->
+<g class="p-mark" filter="url(#glow)">
+ <circle cx="354" cy="331" r="29" fill="#10071F" stroke="#B98AFF" stroke-width="2.8" opacity=".98"/>
+ <text x="354" y="344" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#B98AFF" stroke="#6422E8" stroke-width=".65">P</text>
+</g>
 </svg>
