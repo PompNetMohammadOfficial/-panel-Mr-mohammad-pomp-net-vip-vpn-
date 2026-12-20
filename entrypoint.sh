@@ -11,6 +11,27 @@ DOMAIN="${RAILWAY_PUBLIC_DOMAIN:-localhost}"
 U="${XUI_USERNAME:-admin}"
 P="${XUI_PASSWORD:-}"
 
+# Validate externally supplied values before they reach SQLite, JSON or Caddy.
+if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$'; then
+  echo "ERROR: invalid Railway public domain; refusing to initialize panel routes" >&2
+  exit 1
+fi
+validate_transport_path() {
+  local name="$1" value="$2"
+  case "$value" in /*) ;; *) value="/$value" ;; esac
+  value="${value%/}"
+  if ! printf '%s' "$value" | grep -Eq '^(/[A-Za-z0-9._~-]+)+$'; then
+    echo "ERROR: invalid $name; use a simple absolute URL path such as /pomp-ws" >&2
+    exit 1
+  fi
+  printf '%s' "$value"
+}
+WS_PATH="$(validate_transport_path WS_PATH "$WS_PATH")"
+XHTTP_PATH="$(validate_transport_path XHTTP_PATH "$XHTTP_PATH")"
+if [ "$WS_PATH" = "$XHTTP_PATH" ]; then
+  echo "ERROR: WS_PATH and XHTTP_PATH must be different" >&2
+  exit 1
+fi
 rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-"$1"; }
 q() { sqlite3 "$DB" "$1"; }
 set_kv() {
@@ -127,12 +148,7 @@ if ! printf '%s' "$SUB_PORT" | grep -Eq '^[0-9]{1,5}$' || [ "$SUB_PORT" -lt 1 ] 
 fi
 export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH SUB_PORT
 
-# Validate the public host before writing it into subscription URLs.
-# Railway's generated public domain is a DNS hostname; localhost is used only in CI.
-if [ "$DOMAIN" != "localhost" ] && ! printf '%s' "$DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$'; then
-  echo "ERROR: invalid Railway public domain; refusing to write subscription URLs" >&2
-  exit 1
-fi
+# Public host was validated before any database writes above.
 
 # Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
 # Only project-managed tags are migrated; custom inbounds remain untouched.
