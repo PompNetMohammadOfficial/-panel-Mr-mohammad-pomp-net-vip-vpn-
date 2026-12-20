@@ -130,7 +130,7 @@ jobs:
               assert json.loads(raw).get("source") == "core", (endpoint, raw[:300])
 
           _, headers, raw = call("/api/qr?data=" + urllib.parse.quote(subscription_url, safe=""))
-          assert headers.get_content_type() == "image/png" and raw.startswith(b"\\x89PNG"), headers
+          assert headers.get_content_type() == "image/png" and raw.startswith(bytes([137, 80, 78, 71])), headers
 
           call(f"/api/links/{uid}/reset", method="POST")
           call(f"/api/links/{uid}", method="DELETE")
