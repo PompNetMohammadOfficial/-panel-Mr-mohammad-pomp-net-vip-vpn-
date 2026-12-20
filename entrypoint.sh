@@ -87,6 +87,16 @@ if [ "$DB_EXISTED" = "0" ]; then
   /app/x-ui setting -username "$U" -password "$P" >/dev/null
 fi
 
+# Match the real Jinx entrypoint: explicitly supplied Railway credentials may
+# update an existing database; without an explicit override, preserve its login.
+if [ "$DB_EXISTED" = "1" ]; then
+  if [ -n "${XUI_PASSWORD:-}" ]; then
+    /app/x-ui setting -username "$U" -password "$P" >/dev/null
+  elif [ -n "${XUI_USERNAME:-}" ]; then
+    /app/x-ui setting -username "$U" >/dev/null
+  fi
+fi
+
 # Fill missing Jinx-compatible subscription defaults without overwriting
 # values already stored in the user's persistent database.
 set_default_kv subEnable true
