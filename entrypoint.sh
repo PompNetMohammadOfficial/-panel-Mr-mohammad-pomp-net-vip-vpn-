@@ -216,12 +216,78 @@ if [ "${POMP_JINX_ENABLED:-1}" = "1" ] && [ "$JINX_DOMAIN" != "pomp-control.inva
   export ADMIN_USERNAME="${POMP_JINX_ADMIN_USERNAME:-$XUI_USERNAME}"
   export ADMIN_PASSWORD="${POMP_JINX_ADMIN_PASSWORD:-$XUI_PASSWORD}"
   export DATA_DIR="${POMP_JINX_DATA_DIR:-/etc/x-ui/pomp-jinx-data}"
-  export POMP_CORE_PORT="$(q "SELECT port FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
+  export POMP_CORE_PORT=443
   export POMP_CORE_PROTOCOL="vless-ws"
-  CORE_PROTOCOL="$(q "SELECT protocol FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-  CORE_NETWORK="$(q "SELECT json_extract(stream_settings,'$.network') FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
-  if [ "$CORE_PROTOCOL" = "trojan" ] && [ "$CORE_NETWORK" = "ws" ]; then export POMP_CORE_PROTOCOL="trojan-ws"; fi
-  if [ "$CORE_NETWORK" = "xhttp" ]; then export POMP_CORE_PROTOCOL="xhttp-stream-up"; fi
+  if [ -n "$XUI_INBOUND_ID" ] && printf '%s' "$XUI_INBOUND_ID" | grep -Eq '^[0-9]+
+  if [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ] && [ -n "$XUI_INBOUND_ID" ]; then
+    mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
+    POMP_JINX_ENABLED=1
+    echo "==> POMP NET MOHAMMAD control plane enabled on https://$JINX_DOMAIN"
+  else
+    POMP_JINX_ENABLED=0
+    echo "WARNING: Jinx control plane disabled: configure XUI credentials and POMP_JINX_ADMIN_PASSWORD securely."
+  fi
+else
+  POMP_JINX_ENABLED=0
+  echo "==> Jinx control plane disabled; configure JINX_DOMAIN to a dedicated DNS host to enable it."
+fi
+
+
+# Public host was validated before any database writes above.
+
+# Keep managed transports on the Jinx-compatible WS/XHTTP endpoints.
+# Only project-managed tags are migrated; custom inbounds remain untouched.
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.wsSettings.path','$WS_PATH') WHERE tag IN ('inbound-pomp-ws','inbound-jinx-ws') AND json_valid(stream_settings);"
+q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.xhttpSettings.path','$XHTTP_PATH') WHERE tag IN ('inbound-pomp-xhttp','inbound-jinx-xhttp') AND json_valid(stream_settings);"
+
+# Keep the public proxy destination in sync for only managed inbounds.
+if [ "$DOMAIN" != "localhost" ]; then
+  q "UPDATE inbounds SET stream_settings=json_set(stream_settings,'\$.externalProxy[0].dest','$DOMAIN') WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp','inbound-jinx-ws','inbound-jinx-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'\$.externalProxy[0]') IS NOT NULL;"
+fi
+
+
+# Preserve source subscription paths, port and tokens while updating only the
+# public host and absolute URLs for this deployment.
+set_kv subDomain "$DOMAIN"
+set_kv subURI "https://$DOMAIN$SUB_PATH/"
+set_kv subJsonURI "https://$DOMAIN$SUB_JSON_PATH/"
+set_kv subClashURI "https://$DOMAIN$SUB_CLASH_PATH/"
+
+if [ "$DB_EXISTED" = "1" ]; then
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
+  echo "==> Existing database detected: original administrator username/password were left unchanged."
+else
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/ (new-install username: $U)"
+fi
+
+/app/x-ui &
+XUI=$!
+if [ "${POMP_JINX_ENABLED:-0}" = "1" ]; then
+  cd /opt/jinx
+  /opt/jinx-venv/bin/uvicorn main:app --host 127.0.0.1 --port 8000 &
+  JINX_PID=$!
+  cd /app
+fi
+caddy run --config /etc/caddy/Caddyfile --adapter caddyfile &
+CAD=$!
+trap 'kill $XUI $CAD ${JINX_PID:-} 2>/dev/null || true' TERM INT
+if [ -n "$JINX_PID" ]; then
+  wait -n "$XUI" "$CAD" "$JINX_PID" || true
+else
+  wait -n "$XUI" "$CAD" || true
+fi
+kill "$XUI" "$CAD" ${JINX_PID:-} 2>/dev/null || true
+exit 1
+; then
+    export POMP_CORE_PORT="$(q "SELECT port FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
+    CORE_PROTOCOL="$(q "SELECT protocol FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
+    CORE_NETWORK="$(q "SELECT json_extract(stream_settings,'$.network') FROM inbounds WHERE id=$XUI_INBOUND_ID LIMIT 1;")"
+    if [ "$CORE_PROTOCOL" = "trojan" ] && [ "$CORE_NETWORK" = "ws" ]; then export POMP_CORE_PROTOCOL="trojan-ws"; fi
+    if [ "$CORE_NETWORK" = "xhttp" ]; then export POMP_CORE_PROTOCOL="xhttp-stream-up"; fi
+  else
+    XUI_INBOUND_ID=""
+    export XUI_INBOUND_ID
+  fi
   if [ -n "$ADMIN_USERNAME" ] && [ -n "$ADMIN_PASSWORD" ] && [ -n "$XUI_USERNAME" ] && [ -n "$XUI_PASSWORD" ] && [ -n "$XUI_INBOUND_ID" ]; then
     mkdir -p "$DATA_DIR" && chmod 700 "$DATA_DIR"
     POMP_JINX_ENABLED=1
