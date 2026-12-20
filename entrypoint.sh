@@ -32,20 +32,8 @@ export PANEL_PATH WS_PATH XHTTP_PATH
 DB_EXISTED=0
 [ -s "$DB" ] && DB_EXISTED=1
 
-# Never initialize a publicly reachable panel with the upstream admin/admin default.
-if [ "$DB_EXISTED" = "0" ]; then
-  if [ -z "$P" ] || [ "${#P}" -lt 16 ]; then
-    echo "ERROR: first deployment requires XUI_PASSWORD with at least 16 characters; no database was initialized." >&2
-    exit 1
-  fi
-fi
-
-/app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
-[ -s "$DB" ] || { echo "ERROR: database was not created at $DB" >&2; exit 1; }
-
-# The x-ui CLI may rewrite subscription defaults while applying web settings.
-# Snapshot existing subscription settings and restore them immediately afterward.
-# This protects migrated users' original paths, port, format flags and URLs.
+# Snapshot subscription settings BEFORE migration. The migration command may
+# normalize defaults, so capturing them afterward can already be too late.
 declare -A SAVED_SETTING_PRESENT=()
 declare -A SAVED_SETTING_VALUE=()
 PRESERVED_KEYS=(subPath subJsonPath subClashPath subPort subJsonEnable subClashEnable subDomain subURI subJsonURI subClashURI)
@@ -58,6 +46,18 @@ if [ "$DB_EXISTED" = "1" ]; then
   done
 fi
 
+# Never initialize a publicly reachable panel with the upstream admin/admin default.
+if [ "$DB_EXISTED" = "0" ]; then
+  if [ -z "$P" ] || [ "${#P}" -lt 16 ]; then
+    echo "ERROR: first deployment requires XUI_PASSWORD with at least 16 characters; no database was initialized." >&2
+    exit 1
+  fi
+fi
+
+/app/x-ui migrate >/dev/null 2>&1 || { echo "ERROR: database migration failed; refusing to start" >&2; exit 1; }
+[ -s "$DB" ] || { echo "ERROR: database was not created at $DB" >&2; exit 1; }
+
+# Restore the pre-migration subscription settings after applying panel web settings.
 # Keep the panel's private listener and branded web route stable.
 # Existing administrator credentials are not modified by this command.
 /app/x-ui setting -port 2053 -listenIP 127.0.0.1 -webBasePath "/$PANEL_PATH/" >/dev/null
