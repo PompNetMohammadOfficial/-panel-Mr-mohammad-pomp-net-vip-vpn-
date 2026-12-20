@@ -84,9 +84,10 @@
     @panel path /{$PANEL_PATH} /{$PANEL_PATH}/ /{$PANEL_PATH}/*
     reverse_proxy @panel 127.0.0.1:2053
 
+    respond /healthz 200
     respond /robots.txt "User-agent: *\nDisallow: /" 200
     # Opening the Railway domain root redirects to the branded panel.
-    redir / /pomp-panel/ 302
+    redir / /{$PANEL_PATH}/ 302
     respond 404
   }
 }
