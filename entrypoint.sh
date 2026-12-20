@@ -280,7 +280,7 @@ if secret_source.is_file() and not secret_target.exists():
         raise SystemExit("Legacy Jinx secret is empty; refusing import")
     tmp = secret_target.with_suffix(".import.tmp")
     with tmp.open("w", encoding="utf-8") as stream:
-        stream.write(secret + "\\n")
+        stream.write(secret + "\n")
         stream.flush()
         os.fsync(stream.fileno())
     os.chmod(tmp, 0o600)
