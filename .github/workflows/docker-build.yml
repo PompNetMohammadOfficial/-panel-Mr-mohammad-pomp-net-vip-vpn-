@@ -175,6 +175,8 @@ UPDATE settings SET value='old-source.example' WHERE key='subDomain';
 UPDATE settings SET value='https://old-source.example/old-sub/' WHERE key='subURI';
 UPDATE settings SET value='https://old-source.example/old-json/' WHERE key='subJsonURI';
 UPDATE settings SET value='https://old-source.example/old-clash/' WHERE key='subClashURI';
+UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.wsSettings.path','/old-jinx-ws') WHERE tag='inbound-pomp-ws' AND json_valid(stream_settings);
+UPDATE inbounds SET stream_settings=json_set(stream_settings,'$.xhttpSettings.path','/old-jinx-x') WHERE tag='inbound-pomp-xhttp' AND json_valid(stream_settings);
 UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pomp-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pomp-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END,
   stream_settings=json_set(stream_settings,'$.externalProxy[0].dest','old-source.example')
   WHERE tag IN ('inbound-pomp-ws','inbound-pomp-xhttp') AND json_valid(stream_settings) AND json_type(stream_settings,'$.externalProxy[0]') IS NOT NULL;
@@ -190,6 +192,10 @@ COMMIT;"
           subscription_urls=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT (SELECT value FROM settings WHERE key='subDomain') || '|' || (SELECT value FROM settings WHERE key='subURI') || '|' || (SELECT value FROM settings WHERE key='subJsonURI') || '|' || (SELECT value FROM settings WHERE key='subClashURI');")
           [ "$subscription_urls" = "ci.example|https://ci.example/source-sub-sentinel/|https://ci.example/source-json-sentinel/|https://ci.example/source-clash-sentinel/" ] || { echo "Subscription host URLs were not migrated to the current Railway domain: $subscription_urls"; exit 1; }
           source_proxy_hosts=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT group_concat(dest,'|') FROM (SELECT json_extract(stream_settings,'$.externalProxy[0].dest') AS dest FROM inbounds WHERE tag IN ('inbound-jinx-ws','inbound-jinx-xhttp') ORDER BY tag);")
+           migrated_ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-jinx-ws';")
+           migrated_xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-jinx-xhttp';")
+           [ "$migrated_ws_path" = "/jinx" ] || { echo "Legacy Jinx WS path migration failed: $migrated_ws_path"; exit 1; }
+           [ "$migrated_xhttp_path" = "/jinx-x" ] || { echo "Legacy Jinx XHTTP path migration failed: $migrated_xhttp_path"; exit 1; }
           [ "$source_proxy_hosts" = "ci.example|ci.example" ] || { echo "Legacy Jinx inbound externalProxy hosts were not migrated: $source_proxy_hosts"; exit 1; }
           for route in source-sub-sentinel source-json-sentinel source-clash-sentinel; do
             route_code=$(curl --max-time 5 -H "Host: localhost" -sS -o "/tmp/$route.txt" -w '%{http_code}' "http://127.0.0.1:8080/$route/$sub_id" || true)
