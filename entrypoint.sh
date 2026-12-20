@@ -94,7 +94,13 @@ if [ "$DOMAIN" != "localhost" ]; then
 fi
 rm -f /etc/x-ui/pompnet-subid   # old versions stored the sub id in plain text
 
-echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/  (login: $U)"
+if [ "$DB_EXISTED" = "1" ]; then
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/"
+  echo "==> Existing database detected: original administrator username/password were left unchanged."
+  echo "==> Use the administrator credentials already stored in the mounted /etc/x-ui/x-ui.db."
+else
+  echo "==> POMP NET MOHAMMAD Panel: https://$DOMAIN/$PANEL_PATH/  (new-install username: $U)"
+fi
 
 /app/x-ui &
 XUI=$!
