@@ -1,14 +1,18 @@
 FROM golang:1.26-alpine AS builder
-# Build from the pinned Jinx repository snapshot, then overlay the POMP NET UI assets.
+# Jinx is a Railway/Docker deployment wrapper around 3x-ui v2.9.4.
+# Pin the Jinx recipe, reproduce its documented upstream core, then overlay POMP NET assets.
 ARG JINX_SOURCE_COMMIT=619927a6c1c78719ff82cabfa67cb7d78aacec59
+ARG XUI_TAG=v2.9.4
 ARG TARGETARCH
 RUN apk add --no-cache build-base gcc git curl unzip bash
 WORKDIR /app
-RUN git init . \
-    && git remote add origin https://github.com/JinxXv/Jinx_3x-ui.git \
-    && git fetch --depth 1 origin ${JINX_SOURCE_COMMIT} \
-    && git checkout --detach FETCH_HEAD \
-    && test "$(git rev-parse HEAD)" = "${JINX_SOURCE_COMMIT}"
+RUN git init /tmp/jinx \
+    && git -C /tmp/jinx remote add origin https://github.com/JinxXv/Jinx_3x-ui.git \
+    && git -C /tmp/jinx fetch --depth 1 origin ${JINX_SOURCE_COMMIT} \
+    && git -C /tmp/jinx checkout --detach FETCH_HEAD \
+    && test "$(git -C /tmp/jinx rev-parse HEAD)" = "${JINX_SOURCE_COMMIT}" \
+    && grep -Fq 'ARG XUI_TAG=v2.9.4' /tmp/jinx/Dockerfile \
+    && git clone --depth 1 --branch "${XUI_TAG}" https://github.com/MHSanaei/3x-ui.git .
 COPY login.html web/html/login.html
 COPY subpage.html web/html/settings/panel/subscription/subpage.html
 COPY sjTelegram.html web/html/component/sjTelegram.html
