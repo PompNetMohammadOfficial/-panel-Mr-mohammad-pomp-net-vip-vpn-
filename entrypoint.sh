@@ -101,8 +101,9 @@ export SUB_PATH SUB_JSON_PATH SUB_CLASH_PATH
 # Existing administrator credentials are never reset by an upgrade.
 if [ "$DB_EXISTED" = "0" ]; then
   /app/x-ui setting -username "$U" -password "$P" >/dev/null
+  echo "==> Initial admin username (shown once): $U"
   if [ "$GENPW" = "1" ]; then
-    echo "==> Initial admin credentials (shown once): $U / $P"
+    echo "==> Initial admin password (shown once): $P"
   fi
 else
   echo "==> Existing database detected; administrator credentials left unchanged."
