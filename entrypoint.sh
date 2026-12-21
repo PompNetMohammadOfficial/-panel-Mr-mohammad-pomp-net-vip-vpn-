@@ -1,5 +1,5 @@
 #!/bin/bash
-# POMP NET MOHAMMAD entrypoint for the upstream 3x-ui/Jinx distribution.
+# POMP NET MOHAMMAD panel entrypoint.
 set -euo pipefail
 umask 077
 DB=/etc/x-ui/x-ui.db
@@ -108,7 +108,7 @@ else
   echo "==> Existing database detected; administrator credentials left unchanged."
 fi
 
-# Avoid duplicate managed transports when a previous Jinx/POMP tag exists.
+# Avoid duplicate managed transports when a previous managed POMP NET tag exists.
 MANAGED="$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pompnet-ws','inbound-pompnet-xhttp','inbound-jinx-ws','inbound-jinx-xhttp','inbound-pomp-ws','inbound-pomp-xhttp');")"
 if [ "$MANAGED" = "0" ]; then
   UUID="$(cat /proc/sys/kernel/random/uuid)"
@@ -129,10 +129,14 @@ if [ "$MANAGED" = "0" ]; then
     iid="$(q "SELECT id FROM inbounds WHERE tag='$3';")"
     q "INSERT INTO client_traffics(inbound_id,enable,email,up,down,all_time,expiry_time,total,reset,last_online) VALUES($iid,1,'$5',0,0,0,0,0,0,0);"
   }
-  ins 10001 '💎 POMP NET MOHAMMAD | VLESS WS' inbound-pompnet-ws "$WS" 'pompnet-ws'
-  ins 10002 '🚀 POMP NET MOHAMMAD | VLESS XHTTP' inbound-pompnet-xhttp "$XH" 'pompnet-xhttp'
+  ins 10001 '💎 POMP NET MOHAMMAD | VIP · VLESS WS' inbound-pompnet-ws "$WS" 'pompnet-ws'
+  ins 10002 '⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP' inbound-pompnet-xhttp "$XH" 'pompnet-xhttp'
   echo "==> POMP NET managed inbounds created. Subscription: https://$DOMAIN/$SUB_PATH/$SUBID"
 fi
+
+# Refresh display names only for panel-managed inbounds; preserve IDs, clients, UUIDs, ports and transports.
+q "UPDATE inbounds SET remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS' WHERE tag IN ('inbound-pompnet-ws','inbound-jinx-ws','inbound-pomp-ws');"
+q "UPDATE inbounds SET remark='⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP' WHERE tag IN ('inbound-pompnet-xhttp','inbound-jinx-xhttp','inbound-pomp-xhttp');"
 
 # Update public host only; preserve existing UUIDs, client rows, IDs, tags, ports and paths.
 if [ "$DOMAIN" != "localhost" ]; then

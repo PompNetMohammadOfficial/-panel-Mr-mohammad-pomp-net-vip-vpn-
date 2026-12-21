@@ -1,0 +1,72 @@
+name: POMP NET MOHAMMAD — Railway deployment
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "entrypoint.sh"
+      - "Caddyfile"
+      - "railway.json"
+      - "login.html"
+      - "index.html"
+      - "subpage.html"
+      - "sjTelegram.html"
+      - ".github/workflows/railway-deploy.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pompnet-railway-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout POMP NET source
+        uses: actions/checkout@v4
+
+      - name: Validate deployment credentials
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in RAILWAY_TOKEN RAILWAY_PROJECT_ID RAILWAY_ENVIRONMENT_ID RAILWAY_SERVICE_ID; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Missing GitHub Actions secret: $name"
+              exit 1
+            fi
+          done
+          echo "Railway credentials are present (values are not printed)."
+
+      - name: Install Railway CLI
+        run: |
+          set -euo pipefail
+          npm install --global @railway/cli
+          railway --version
+
+      - name: Deploy POMP NET MOHAMMAD panel
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          railway up --ci \
+            --project "$RAILWAY_PROJECT_ID" \
+            --environment "$RAILWAY_ENVIRONMENT_ID" \
+            --service "$RAILWAY_SERVICE_ID" \
+            -m "Deploy POMP NET MOHAMMAD panel"
+
+      - name: Deployment result
+        run: echo "Railway CLI completed successfully. Verify the service health, persistent volume, domain and V2Ray client connectivity before announcing production handoff."
