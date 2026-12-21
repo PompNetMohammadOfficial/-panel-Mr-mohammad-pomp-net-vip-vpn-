@@ -1,7 +1,7 @@
 # POMP NET MOHAMMAD — Deployment and feature status
 
 ## Product identity
-The customer-facing product, login screen, panel pages, subscription presentation, inbound remarks and configuration labels are branded **POMP NET MOHAMMAD**. The Jinx project is used only as the pinned deployment recipe whose Dockerfile builds the 3x-ui core. Its upstream repository identity is not the customer-facing product brand.
+The customer-facing product, login screen, panel pages, subscription presentation, inbound remarks and configuration labels are branded **POMP NET MOHAMMAD**. A pinned upstream deployment recipe is used only during the build; the customer-facing product and runtime identity are POMP NET MOHAMMAD. Its upstream repository identity is not the customer-facing product brand.
 
 ## What this repository currently runs
 - The 3x-ui v2.9.4 core, built using the pinned Jinx Docker deployment recipe.
