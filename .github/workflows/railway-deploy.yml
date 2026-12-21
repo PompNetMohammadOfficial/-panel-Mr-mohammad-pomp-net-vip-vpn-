@@ -53,7 +53,7 @@ jobs:
           npm install --global @railway/cli
           railway --version
 
-      - name: Deploy pinned Jinx core with POMP NET branding
+      - name: Deploy POMP NET MOHAMMAD panel
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
@@ -66,7 +66,7 @@ jobs:
             --project "$RAILWAY_PROJECT_ID" \
             --environment "$RAILWAY_ENVIRONMENT_ID" \
             --service "$RAILWAY_SERVICE_ID" \
-            -m "Deploy pinned Jinx core with POMP NET MOHAMMAD overlay"
+            -m "Deploy POMP NET MOHAMMAD panel"
 
       - name: Deployment result
         run: echo "Railway CLI completed successfully. Verify the service health, persistent volume, domain and V2Ray client connectivity before announcing production handoff."
