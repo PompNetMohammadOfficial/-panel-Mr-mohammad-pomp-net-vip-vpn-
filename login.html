@@ -4,20 +4,20 @@
 {{ template "page/body_start" .}}
 
 <style>
-.pomp-login-heart{direction:rtl;margin:0 auto 22px;padding:17px 14px 14px;max-width:100%;border:1px solid rgba(255,49,88,.48);border-radius:20px;background:linear-gradient(145deg,rgba(8,7,18,.96),rgba(8,8,15,.88));box-shadow:0 0 22px rgba(255,49,88,.20),inset 0 0 22px rgba(255,49,88,.08);backdrop-filter:blur(16px);overflow:hidden;position:relative}
+.pomp-login-heart{direction:rtl;margin:0 auto 22px;padding:17px 14px 14px;max-width:100%;border:1px solid rgba(56,189,248,.48);border-radius:20px;background:linear-gradient(145deg,rgba(8,7,18,.96),rgba(8,8,15,.88));box-shadow:0 0 22px rgba(56,189,248,.20),inset 0 0 22px rgba(56,189,248,.08);backdrop-filter:blur(16px);overflow:hidden;position:relative}
 .pomp-login-heart:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.07) 48%,transparent 68%);transform:translateX(-120%);animation:pomp-heart-shine 6s ease-in-out infinite;pointer-events:none}
 .pomp-heart-head{text-align:center;position:relative;z-index:1}
-.pomp-heart-live{display:block;width:min(100%,290px);height:112px;margin:0 auto 3px;filter:drop-shadow(0 0 9px rgba(255,49,88,.95))}
-.pomp-heart-live svg{width:100%;height:100%;overflow:visible}.pomp-heart-ring{fill:rgba(255,49,88,.08);stroke:#ff3158;stroke-width:2.5;filter:drop-shadow(0 0 8px #ff3158);transform-origin:160px 63px;animation:pomp-heart-ring-pulse 2.2s ease-out infinite}.pomp-heart-ring-two{animation-delay:1.1s;opacity:.55}
-.pomp-heart-trace{fill:none;stroke:#ff3158;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420 420;stroke-dashoffset:420;filter:drop-shadow(0 0 6px #ff3158);animation:pomp-ecg 1.8s linear infinite}
-.pomp-heart-core{fill:#ff3158;stroke:#ffd0da;stroke-width:2;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 12px #ff3158);animation:pomp-heart-beat 1.05s ease-in-out infinite}
-.pomp-heart-head strong{display:block;color:#fff;font-size:15px;letter-spacing:1.6px;text-shadow:0 0 12px rgba(255,49,88,.82)}
-.pomp-heart-head small{display:block;color:#ffd0da;font-size:11px;margin-top:4px}
+.pomp-heart-live{display:block;width:min(100%,290px);height:112px;margin:0 auto 3px;filter:drop-shadow(0 0 9px rgba(56,189,248,.95))}
+.pomp-heart-live svg{width:100%;height:100%;overflow:visible}.pomp-heart-ring{fill:rgba(56,189,248,.08);stroke:#38bdf8;stroke-width:2.5;filter:drop-shadow(0 0 8px #38bdf8);transform-origin:160px 63px;animation:pomp-heart-ring-pulse 2.2s ease-out infinite}.pomp-heart-ring-two{animation-delay:1.1s;opacity:.55}
+.pomp-heart-trace{fill:none;stroke:#38bdf8;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420 420;stroke-dashoffset:420;filter:drop-shadow(0 0 6px #38bdf8);animation:pomp-ecg 1.8s linear infinite}
+.pomp-heart-core{fill:#38bdf8;stroke:#dbeafe;stroke-width:2;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 12px #38bdf8);animation:pomp-heart-beat 1.05s ease-in-out infinite}
+.pomp-heart-head strong{display:block;color:#fff;font-size:15px;letter-spacing:1.6px;text-shadow:0 0 12px rgba(56,189,248,.82)}
+.pomp-heart-head small{display:block;color:#dbeafe;font-size:11px;margin-top:4px}
 .pomp-social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;position:relative;z-index:1}
 .pomp-social-links a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 5px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(255,255,255,.055);color:#fff!important;text-decoration:none!important;box-shadow:inset 0 1px rgba(255,255,255,.08);transition:transform .25s,border-color .25s,box-shadow .25s;animation:pomp-social-float 4s ease-in-out infinite}
 .pomp-social-links a:nth-child(2){animation-delay:.35s}.pomp-social-links a:nth-child(3){animation-delay:.7s}
-.pomp-social-links a:hover{transform:translateY(-4px);border-color:rgba(255,49,88,.62);box-shadow:0 0 17px rgba(255,49,88,.22)}
-.pomp-social-links a>span{font-size:20px;color:#8B35FF;text-shadow:0 0 12px rgba(255,49,88,.62);line-height:1.1}
+.pomp-social-links a:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.62);box-shadow:0 0 17px rgba(56,189,248,.22)}
+.pomp-social-links a>span{font-size:20px;color:#8B35FF;text-shadow:0 0 12px rgba(56,189,248,.62);line-height:1.1}
 .pomp-social-links b{font-size:11px;white-space:nowrap}
 .pomp-social-links small{font-size:9px;opacity:.72;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow-wrap:anywhere;text-align:center}
 @keyframes pomp-ecg{0%{stroke-dashoffset:420}100%{stroke-dashoffset:-420}}@keyframes pomp-heart-ring-pulse{0%{transform:scale(.88);opacity:.85}100%{transform:scale(1.16);opacity:0}}
@@ -57,7 +57,7 @@
             <section class="pomp-login-heart" aria-label="POMP NET MOHAMMAD social links">
               <div class="pomp-heart-head">
                 <span class="pomp-heart-live" aria-hidden="true">
-                  <svg viewBox="0 0 320 132" role="img" aria-label="ضربان قلب نئونی قرمز">
+                  <svg viewBox="0 0 320 132" role="img" aria-label="ضربان قلب نئونی آبی">
                     <circle class="pomp-heart-ring" cx="160" cy="63" r="52"/>
                     <circle class="pomp-heart-ring pomp-heart-ring-two" cx="160" cy="63" r="61"/>
                     <path class="pomp-heart-core" d="M160 91 C145 77 119 58 119 40 C119 18 148 15 160 38 C172 15 201 18 201 40 C201 58 175 77 160 91Z"/>
