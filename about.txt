@@ -6,4 +6,4 @@ https://t.me/pompnet
 (or your GitHub Pages URL: https://<user>.github.io/<repo>/)
 
 Topics:
-3x-ui, xray, vless, xhttp, websocket, v2ray, railway, caddy, proxy, vpn, subscription, telegram, super-jinx, docker, self-hosted
+3x-ui, xray, vless, xhttp, websocket, v2ray, railway, caddy, proxy, vpn, subscription, telegram, docker, self-hosted
