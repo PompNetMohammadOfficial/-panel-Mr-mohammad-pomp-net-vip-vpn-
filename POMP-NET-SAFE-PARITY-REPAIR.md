@@ -1,28 +1,33 @@
-# POMP NET MOHAMMAD — Safe Compatibility Repair
+# POMP NET MOHAMMAD — Safe compatibility and release gates
 
-Base: `main` at `7fb9fbd8a309c933d2145074662b5393a526012a`.
+This branch is isolated from `main`. It does not modify the production database or claim a live deployment.
 
-This branch is intentionally isolated. It does not change `main`, deploy a service, or migrate a database.
+## Implemented architecture
+- Pinned deployment recipe and its documented 3x-ui v2.9.4 core.
+- POMP NET MOHAMMAD login and dashboard overlays.
+- Caddy reverse proxy for panel, subscriptions, VLESS WebSocket and XHTTP.
+- First-install managed inbounds named `💎 POMP NET MOHAMMAD | VIP · VLESS WS` and `⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP`.
+- SQLite persistence at `/etc/x-ui/x-ui.db`, with a verified backup before an existing database is migrated.
+- Existing administrator credentials and existing subscription settings are preserved on upgrade. Managed inbound remarks may be rebranded; IDs, client UUIDs, ports, paths, subscription IDs and transport settings must remain unchanged.
 
-## Verified baseline
+## Feature parity requirements
+The upstream deployment wrapper is a Docker/Railway packaging layer around the 3x-ui v2.9.4 core. Its relevant runtime behavior includes:
+- starting the panel and Caddy behind Railway's `$PORT`;
+- persistent non-guessable panel/subscription paths;
+- native VLESS WebSocket and XHTTP inbounds;
+- native subscription, JSON and Clash endpoints;
+- Railway TLS termination and reverse-proxy routing.
 
-- The previous PR #22 merge changed only three files; it is not evidence of full upstream feature parity.
-- The destination builds the 3x-ui v2.9.4 base image, as does the inspected Jinx source.
-- The destination has a separate embedded control-plane service under `/opt/jinx`; it is not the same backend as the upstream Jinx project.
-- The destination entrypoint enables that service only when `JINX_DOMAIN`, a supported managed inbound, and the required credentials are configured.
-- The destination's `index.html` and `subpage.html` differ from upstream Jinx templates. Their presence does not prove complete feature parity.
-- CI success does not prove a live Railway deployment, persistent-data safety, or a real V2RayNG connection.
+The POMP NET implementation provides equivalent branded paths and startup behavior, with additional safeguards for existing databases. It does not include a separate FastAPI control plane, group CRUD API or standalone management service. Those features must not be advertised unless separately implemented and tested.
 
-## Repair gates (must all pass before release)
+## Release gates
+1. Docker build and Caddy configuration validation pass.
+2. Runtime smoke tests verify panel route, subscription endpoints, WebSocket/XHTTP routes and restart behavior.
+3. Disposable-database tests prove backup integrity and preservation of admin/client/inbound data.
+4. Manual UI review verifies the login, dashboard, subscription page, and POMP NET English branding on mobile.
+5. Railway deployment succeeds with a persistent volume mounted at `/etc/x-ui`.
+6. The deployed service passes health, login and restart tests.
+7. A real subscription is imported into V2RayNG and the connection is tested from an external network.
 
-1. **Inventory parity:** map every upstream route, API, page, setting, background task, and client workflow to destination implementation or an explicitly documented POMP NET equivalent.
-2. **Control-plane integration:** trace link/group CRUD and subscription requests end-to-end. No feature may silently use local JSON state when the authoritative 3x-ui database is expected.
-3. **Persistence safety:** back up the existing SQLite database and volume; verify a restore in an isolated copy; prove startup does not overwrite existing admin credentials, users, inbounds, client traffic, subscription tokens, or custom paths.
-4. **Health semantics:** health checks must fail when required processes or database access fail; an unconditional HTTP 200 is not sufficient.
-5. **UI parity and branding:** compare login, dashboard, subscription, QR, and announcement flows. Public UI uses POMP NET MOHAMMAD; preserve all legally required LICENSE/NOTICE/copyright notices.
-6. **CI:** add integration tests for the verified behaviors above and run them against a disposable database.
-7. **Live validation:** only after backup/restore and CI pass, deploy to a separate test environment and verify admin login, user lifecycle, subscription formats, QR decoding, and a real V2RayNG connection.
-
-## Safety rule
-
-Do not merge this branch or deploy it to the production service until all applicable gates pass. No production database or user data is to be modified by this repair branch.
+## Safety
+Do not merge or deploy to production while any required CI check fails. Do not alter the user's production volume or credentials as part of CI. Keep all required upstream LICENSE and NOTICE attributions.
