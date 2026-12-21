@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="POMP NET MOHAMMAD — https://t.me/pompnet">
-<title>POMP NET MOHAMMAD · 3x-ui on Railway</title>
+<title>POMP NET MOHAMMAD · پنل مدیریت شبکه</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -59,7 +59,7 @@ footer{text-align:center;padding:60px 0 30px}
 <section class="hero">
   <h1 class="glitch" data-t="POMP NET MOHAMMAD">POMP NET MOHAMMAD</h1>
   <div class="tag"><span id="type"></span></div>
-  <p class="sub">3x-ui v2.9.4 · Railway + Caddy · VLESS WS <code>/pomp-ws</code> · XHTTP <code>/pomp-xhttp</code></p>
+  <p class="sub">POMP NET MOHAMMAD · Railway + Caddy · VLESS WS <code>/pomp-ws</code> · XHTTP <code>/pomp-xhttp</code></p>
   <a class="cta sj-link" href="https://t.me/pompnet" target="_blank" rel="noopener">✈️ عضویت در تلگرام · Join Telegram</a>
   <div class="promo">📢 برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 <a class="sj-link" href="https://t.me/pompnet" style="color:#00f0ff">@pompnet</a>
    <div class="en">For more panels and free panels &amp; configs, join our channel 👉 @pompnet</div></div>
@@ -85,9 +85,9 @@ footer{text-align:center;padding:60px 0 30px}
   var SJ = { name: 'POMP NET MOHAMMAD', h: '@pompnet', url: 'https://t.me/pompnet' };
 
   // Branding rendered by JS (several places)
-  document.getElementById('copy').innerHTML = '© 2026 ' + SJ.name + ' · GPL-3.0 · based on 3x-ui · <a style="color:#00f0ff" href="' + SJ.url + '">' + SJ.h + '</a>';
+  document.getElementById('copy').innerHTML = '© 2026 ' + SJ.name + ' · GPL-3.0 · هستهٔ متن‌باز با مجوز GPL-3.0 · <a style="color:#00f0ff" href="' + SJ.url + '">' + SJ.h + '</a>';
   document.getElementById('wm').innerHTML = '⚡ ' + SJ.name + ' · <a href="' + SJ.url + '" target="_blank">' + SJ.h + '</a>';
-  document.title = 'POMP NET MOHAMMAD · ' + SJ.h + ' · 3x-ui on Railway';
+  document.title = 'POMP NET MOHAMMAD · ' + SJ.h;
   console.log('%c' + SJ.name + ' %c' + SJ.url, 'color:#8b5cf6;font-size:28px;font-weight:900', 'color:#00f0ff;font-size:16px');
   setInterval(function(){
     document.querySelectorAll('.sj-link').forEach(function(a){ a.href = SJ.url; });
@@ -105,7 +105,7 @@ footer{text-align:center;padding:60px 0 30px}
   });
 
   // Typing effect
-  var lines = ['⚡ ' + SJ.name + ' — سریع، رایگان، امن', 'Fast. Free. Secure. — ' + SJ.h, 'پمپ نت محمد؛ همیشه همراه شما ⚡', 'One-click 3x-ui on Railway 🚀'];
+  var lines = ['⚡ ' + SJ.name + ' — سریع، رایگان، امن', 'Fast. Free. Secure. — ' + SJ.h, 'پمپ نت محمد؛ همیشه همراه شما ⚡', 'POMP NET MOHAMMAD · اتصال هوشمند 🚀'];
   var el = document.getElementById('type'), li = 0, ci = 0, del = false;
   (function tick(){
     var s = lines[li];
@@ -122,7 +122,7 @@ footer{text-align:center;padding:60px 0 30px}
     ['🔶 VLESS + XHTTP', 'مسیر <code>/pomp-xhttp</code>، حالت auto', 'XHTTP inbound on /pomp-xhttp'],
     ['🔗 سابسکریپشن خودکار', '<code>/sub/</code> · <code>/json/</code> · <code>/clash/</code>', 'Auto subscription with shared subId'],
     ['🔒 TLS توسط Railway', 'Caddy ریورس‌پراکسی روی یک پورت', 'Caddy routes everything on $PORT'],
-    ['🎨 بنر ' + SJ.name, 'بنر اختصاصی کانال داخل پنل 3x-ui v2.9.4', 'Channel banner inside the panel']
+    ['🎨 بنر ' + SJ.name, 'بنر اختصاصی کانال در پنل POMP NET MOHAMMAD', 'Channel banner inside POMP NET MOHAMMAD']
   ];
   document.getElementById('cards').innerHTML = cards.map(function(c){
     return '<div class="card"><b>' + c[0] + '</b>' + c[1] + '<div class="en">' + c[2] + '</div></div>';
