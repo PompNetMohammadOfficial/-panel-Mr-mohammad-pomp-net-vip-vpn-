@@ -2,6 +2,8 @@
 # POMP NET MOHAMMAD panel entrypoint.
 set -euo pipefail
 umask 077
+# Respect Railway/runtime TZ variable; default to Berlin with DST rules.
+export TZ="${TZ:-Europe/Berlin}"
 DB=/etc/x-ui/x-ui.db
 export XUI_DB_FOLDER=/etc/x-ui
 mkdir -p /etc/x-ui
