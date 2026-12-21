@@ -43,7 +43,8 @@
 		header_down Cache-Control "no-store, private"
 	}
 
-	@panel path /{$PANEL_PATH} /{$PANEL_PATH}/ /{$PANEL_PATH}/*
+	# Regex matcher avoids Caddy path-glob edge cases for a configurable base path.
+	@panel path_regexp panel ^/{$PANEL_PATH}(/.*)?$
 	reverse_proxy @panel 127.0.0.1:2053
 
 	respond /healthz 200
