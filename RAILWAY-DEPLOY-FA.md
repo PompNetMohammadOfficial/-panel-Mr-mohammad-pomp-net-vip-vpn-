@@ -1,87 +1,48 @@
-# راهنمای نهایی استقرار POMP NET MOHAMMAD روی Railway
+# استقرار POMP NET MOHAMMAD روی Railway
 
-این راهنما برای استقرار از مخزن GitHub نوشته شده است. فایل‌های اجرایی اصلی در ریشهٔ مخزن هستند: `Dockerfile`، `entrypoint.sh`، `Caddyfile` و `railway.json`. تنظیمات سلامت سرویس در Railway روی مسیر `/healthz` و ساخت تصویر روی Dockerfile قرار دارد.
+این مخزن با Dockerfile ریشه ساخته می‌شود. سرویس وب داخل کانتینر روی `PORT` پلتفرم (پیش‌فرض 8080) گوش می‌دهد و Caddy درخواست‌ها را به پنل، اشتراک و مسیرهای اتصال هدایت می‌کند.
 
-> **مهم:** هیچ رمز، توکن Railway، کلید API یا فایل دیتابیس را در GitHub Commit نکنید. Secretها فقط در بخش Variables سرویس Railway وارد شوند. این راهنما به‌تنهایی چیزی را Deploy نمی‌کند.
+## وضعیت فعلی
+- Workflow استقرار Railway در GitHub آماده است، اما برای اجرا باید پروژه، Environment و Service واقعی Railway وجود داشته باشند.
+- در بررسی فعلی حساب Railway هیچ پروژه‌ای دیده نشد و ساخت پروژه با پیام پایان‌یافتن دورهٔ آزمایشی متوقف شد. انتخاب طرح/فعال‌سازی حساب باید توسط صاحب حساب انجام شود.
+- هیچ دامنه، Volume یا استقرار زنده‌ای هنوز تأیید نشده است.
 
-## ۱. اتصال GitHub به Railway
+## راه‌اندازی درست
+1. پس از فعال‌شدن حساب Railway، پروژه‌ای با نام `POMP-NET-MOHAMMAD` بسازید.
+2. سرویس را از مخزن `PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-` و شاخهٔ `main` متصل کنید.
+3. Builder را روی Dockerfile ریشه بگذارید.
+4. پیش از استفادهٔ عملیاتی، یک Persistent Volume به مسیر `/etc/x-ui` وصل کنید. این مسیر محل دیتابیس SQLite و فایل‌های پایدار پنل است.
+5. در نصب تازه، `XUI_USERNAME` و `XUI_PASSWORD` امن را به‌عنوان Variables تنظیم کنید. رمز باید حداقل ۱۶ کاراکتر باشد. اگر رمز تنظیم نشود، رمز تصادفی ساخته می‌شود و فقط یک بار در لاگ اولین اجرا نمایش داده می‌شود.
+6. دامنهٔ عمومی Railway را برای پورت کانتینر `8080` ایجاد کنید. سپس در صورت نیاز دامنهٔ اختصاصی خود را اضافه کنید.
+7. Healthcheck از مسیر `/healthz` در `railway.json` استفاده می‌کند.
+8. پس از Deploy، وضعیت نهایی باید `SUCCESS` باشد؛ سپس ورود مدیر، ساخت کاربر آزمایشی، اشتراک و اتصال V2RayNG را جداگانه بررسی کنید.
 
-1. در Railway گزینهٔ **New Project → Deploy from GitHub Repo** را بزنید.
-2. مخزن `PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-` را انتخاب کنید.
-3. شاخهٔ `main` را انتخاب کنید.
-4. Builder باید **Dockerfile** باشد؛ مسیر Dockerfile برابر `Dockerfile` و Root Directory برابر ریشهٔ مخزن باشد.
-5. در تنظیمات Networking برای سرویس یک دامنهٔ عمومی ایجاد کنید.
-6. Healthcheck باید از تنظیم موجود در `railway.json` استفاده کند: مسیر `/healthz` با مهلت ۳۰۰ ثانیه. پورت عمومی را دستی روی 2053 یا 2096 نگذارید؛ ورودی وب کانتینر از متغیر `PORT` دریافت می‌شود (پیش‌فرض 8080).
+## حفظ دیتابیس موجود
+- Volume عملیاتی قدیمی را به محیط آزمایشی متصل نکنید.
+- ابتدا از دیتابیس واقعی نسخهٔ پشتیبان تهیه کنید و فقط روی یک کپی آزمایش کنید.
+- در ارتقا، اسکریپت قبل از Migration از SQLite backup می‌گیرد و صحت آن را بررسی می‌کند.
+- اطلاعات ورود مدیر موجود، شناسه‌ها، UUIDها، پورت‌ها، مسیرها و توکن‌های اشتراک نباید با برندسازی تغییر کنند.
+- اگر تست حفظ داده‌ها موفق نشده است، نسخهٔ جدید را روی Volume اصلی Deploy نکنید.
 
-## ۲. Volume و حفظ اطلاعات
+## مسیرها و نام‌گذاری
+- مسیر پنل به‌صورت تصادفی و پایدار ساخته می‌شود؛ مقدار پیش‌فرض اولیه `pompnet` است.
+- مسیر VLESS WebSocket پیش‌فرض: `/pomp-ws`
+- مسیر VLESS XHTTP پیش‌فرض: `/pomp-xhttp`
+- مسیرهای اشتراک از تنظیمات دیتابیس خوانده می‌شوند و در نصب تازه از `/sub/`، `/sub-json/` و `/sub-clash/` استفاده می‌شود.
+- نام Inboundهای مدیریت‌شده:
+  - `💎 POMP NET MOHAMMAD | VIP · VLESS WS`
+  - `⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP`
 
-پیش از اولین Deploy، یک Railway Volume بسازید و آن را دقیقاً به مسیر زیر Mount کنید:
+## Secrets مربوط به GitHub Actions
+Workflow خودکار Railway به این چهار GitHub Actions Secret نیاز دارد:
+- `RAILWAY_TOKEN`
+- `RAILWAY_PROJECT_ID`
+- `RAILWAY_ENVIRONMENT_ID`
+- `RAILWAY_SERVICE_ID`
 
-```text
-/etc/x-ui
-```
+توکن را در چت یا Commit قرار ندهید. توکن قبلی که در گفتگو افشا شده باید لغو و با توکن جدید جایگزین شود.
 
-این Volume باید در Deployهای بعدی به همان سرویس متصل بماند. دیتابیس اصلی در `/etc/x-ui/x-ui.db` و اطلاعات پایدار کنترل‌پلین در همین Volume نگهداری می‌شوند.
-
-- برای نصب تازه، Volume خالی باشد.
-- برای انتقال پنل موجود، ابتدا از دیتابیس واقعی پنل مبدأ نسخهٔ پشتیبان تهیه کنید؛ سرویس مبدأ را هنگام تهیهٔ نسخهٔ پشتیبان متوقف کنید و فقط یک کپی از دیتابیس را به Volume مقصد در مسیر `/etc/x-ui/x-ui.db` منتقل کنید.
-- Volume اصلی مبدأ را حذف، جابه‌جا یا به‌عنوان مقصد آزمایشی استفاده نکنید.
-- اگر داده‌های قدیمی Jinx در Volume جداگانه‌ای دارید، همان Volume را به‌صورت read-only در مسیر `/data` متصل کنید تا فایل‌های `technamooz_state.json` و `technamooz_secret.key` در صورت نبود فایل مقصد، امن وارد شوند. منبع حذف یا بازنویسی نمی‌شود.
-- شروع با Volume خالی، کاربران و رمزهای دیتابیس قبلی را از GitHub بازیابی نمی‌کند.
-
-## ۳. دامنهٔ دوم برای رابط مدیریت یکپارچه
-
-برای فعال‌شدن رابط مدیریت POMP/Jinx، یک hostname جداگانه مثل `control.example.com` به **همان Railway Service** اضافه کنید. هر دو hostname باید به همان سرویس اشاره کنند:
-
-- دامنهٔ اصلی: آدرس پنل، مسیرهای اشتراک و اتصال‌ها.
-- دامنهٔ کنترل: رابط مدیریت یکپارچه و API آن.
-
-مقدار متغیر `JINX_DOMAIN` باید دقیقاً hostname دوم باشد؛ فقط نام میزبان را بنویسید، بدون `https://` و بدون مسیر. اگر دامنهٔ دوم و رمز مستقل مدیر تنظیم نشوند، کنترل‌پلین عمداً فعال نمی‌شود.
-
-## ۴. متغیرهای Railway
-
-در **Service → Variables** متغیرها را تنظیم کنید. مقدارهای زیر نمونه‌اند؛ رمزهای واقعی و قوی را خودتان بسازید و در GitHub قرار ندهید.
-
-| Variable | نصب تازه | دیتابیس موجود |
-|---|---|---|
-| `JINX_DOMAIN` | hostname دوم، مثلاً `control.example.com` | همان hostname دوم |
-| `XUI_USERNAME` | نام مدیر پنل، مثلاً `admin` | دقیقاً نام کاربری مدیر موجود در دیتابیس |
-| `XUI_PASSWORD` | رمز قوی حداقل ۱۶ کاراکتر | دقیقاً رمز فعلی همان مدیر؛ برای احراز هویت کنترل‌پلین لازم است و رمز دیتابیس را تغییر نمی‌دهد |
-| `POMP_JINX_ADMIN_USERNAME` | نام مدیر رابط POMP | نام دلخواه مدیر رابط POMP |
-| `POMP_JINX_ADMIN_PASSWORD` | رمز مستقل و قوی مدیر رابط POMP | رمز مستقل و قوی مدیر رابط POMP |
-| `WS_PATH` | اختیاری؛ پیش‌فرض `/jinx` | اختیاری؛ پیش‌فرض `/jinx` |
-| `XHTTP_PATH` | اختیاری؛ پیش‌فرض `/jinx-x` | اختیاری؛ پیش‌فرض `/jinx-x` |
-
-نکته‌های امنیتی و سازگاری:
-
-- برای دیتابیس موجود، `XUI_USERNAME` و `XUI_PASSWORD` باید با اطلاعات ورود واقعی هسته یکی باشند تا کنترل‌پلین بتواند به API پنل متصل شود. این متغیرها رمز ذخیره‌شده در دیتابیس موجود را بازنویسی نمی‌کنند.
-- `POMP_JINX_ADMIN_PASSWORD` رمز جداگانهٔ ورود به رابط مدیریت POMP است؛ آن را با رمز مدیر هسته یکی نگذارید.
-- `XUI_PASSWORD` برای دیتابیس تازه باید حداقل ۱۶ کاراکتر باشد. اگر خالی بماند، رمز تصادفی ۴۸ کاراکتری ساخته می‌شود و فقط یک‌بار در لاگ اولین اجرا نمایش داده خواهد شد.
-- `RAILWAY_PUBLIC_DOMAIN` و `PORT` متغیرهای پلتفرم هستند؛ مقدار دستی و حدسی برای آن‌ها قرار ندهید.
-- `XUI_TAG` و `JINX_REF` ورودی زمان Build در Dockerfile هستند؛ برای تغییر نسخه باید تصویر دوباره Build شود.
-- مسیر پنل فعلی ثابت است: `/healthz`. مسیرهای اشتراک از دیتابیس خوانده می‌شوند؛ پس از مهاجرت آن‌ها را بی‌دلیل تغییر ندهید.
-
-## ۵. Deploy و بررسی بعد از اجرا
-
-1. مطمئن شوید Volume به `/etc/x-ui` وصل است و متغیرها ذخیره شده‌اند.
-2. Deploy را اجرا کنید و منتظر وضعیت نهایی **SUCCESS** بمانید.
-3. در Runtime Logs دنبال پیام‌های `POMP NET MOHAMMAD Panel` و `control plane enabled` بگردید.
-4. پنل اصلی را در `https://<دامنه-اصلی>/healthz` باز کنید.
-5. رابط مدیریت یکپارچه را از دامنهٔ دوم باز کنید؛ مسیر ورود آن `/login` است.
-6. در مرورگر، `https://<دامنه-دوم>/health` باید پاسخ سلامت HTTP 200 بدهد.
-7. در پنل، ورود مدیر، ساخت کاربر، وضعیت Inbound، لینک اشتراک، خروجی JSON/Clash و QR را بررسی کنید.
-8. لینک اشتراک را در V2RayNG وارد و اتصال واقعی را با یک شبکهٔ بیرونی آزمایش کنید.
-9. سرویس را Restart کنید و تأیید کنید کاربران، اینباندها، گروه‌ها و لینک‌ها باقی مانده‌اند.
-
-## ۶. چه چیزی پیش از Deploy تأیید شده است؟
-
-GitHub Actions روی کامیت فعلی `main` ساخت Docker، اجرای کانتینر، HTTP پنل و اشتراک، خروجی JSON/Clash، سلامت کنترل‌پلین، ورود آزمایشی، ایجاد/ویرایش/تمدید/حذف کاربر آزمایشی، تولید QR، خواندن اشتراک VLESS، پشتیبان SQLite و حفظ مسیرهای دیتابیس آزمایشی را بررسی کرده است.
-
-این تست‌ها در محیط موقت CI اجرا شده‌اند؛ **آن‌ها Deploy روی حساب Railway شما، مهاجرت دیتابیس تولید، DNS دامنه‌های شما یا اتصال واقعی V2RayNG روی گوشی را اثبات نمی‌کنند.** این موارد باید پس از Deploy و با داده‌های واقعی کنترل شوند.
-
-## لینک‌های مستقیم
-
-- مخزن: https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-
-- وضعیت CI: https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-/actions
-- پیکربندی Railway: https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-/blob/main/railway.json
-- راهنمای مهاجرت دیتابیس و حفظ ورود مدیر: [MIGRATION-ORIGINAL-LOGIN.md](MIGRATION-ORIGINAL-LOGIN.md)
+## لینک‌ها
+- [GitHub repository](https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-)
+- [GitHub Actions](https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-/actions)
+- [GitHub Actions Secrets](https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-/settings/secrets/actions)
