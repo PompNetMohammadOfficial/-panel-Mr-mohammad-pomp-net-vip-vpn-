@@ -103,6 +103,11 @@ jobs:
           xhttp=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ "$ws" = "/pomp-ws" ] || { echo "Unexpected WS path: $ws"; exit 1; }
           [ "$xhttp" = "/pomp-xhttp" ] || { echo "Unexpected XHTTP path: $xhttp"; exit 1; }
+          ws_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pompnet-ws';")
+          xhttp_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
+          [ -n "$ws_before" ] && [ -n "$xhttp_before" ] || { echo "Managed inbound snapshot missing"; exit 1; }
+          # Simulate an existing install whose managed tags still use legacy identifiers.
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pompnet-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pompnet-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END, remark='Legacy display name' WHERE tag IN ('inbound-pompnet-ws','inbound-pompnet-xhttp');"
           docker stop pomp-smoke >/dev/null
           docker rm pomp-smoke >/dev/null
           docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
@@ -122,6 +127,12 @@ jobs:
           [ "$user_before" = "$user_after" ] || { echo "Admin username changed during restart"; exit 1; }
           [ "$inbounds_before" = "$inbounds_after" ] || { echo "Inbound count changed during restart"; exit 1; }
           [ "$clients_before" = "$clients_after" ] || { echo "Client count changed during restart"; exit 1; }
+          ws_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-jinx-ws';")
+          xhttp_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-jinx-xhttp';")
+          [ "$ws_before" = "$ws_after" ] || { echo "WS inbound identity or connection settings changed during rebrand"; exit 1; }
+          [ "$xhttp_before" = "$xhttp_after" ] || { echo "XHTTP inbound identity or connection settings changed during rebrand"; exit 1; }
+          branded=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-jinx-ws','inbound-jinx-xhttp') AND remark LIKE '%POMP NET MOHAMMAD%';")
+          [ "$branded" = "2" ] || { echo "Managed inbound display names were not rebranded"; exit 1; }
           backups=$(docker exec pomp-smoke sh -c 'ls /etc/x-ui/backups/x-ui-*.db 2>/dev/null | wc -l')
           [ "$backups" -ge 1 ] || { echo "No verified pre-migration DB backup created"; exit 1; }
           integrity=$(docker exec pomp-smoke sh -c 'sqlite3 /etc/x-ui/backups/x-ui-*.db "PRAGMA integrity_check;" | tail -n 1')
