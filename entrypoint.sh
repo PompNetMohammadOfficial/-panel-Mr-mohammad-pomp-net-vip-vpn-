@@ -1,5 +1,5 @@
 #!/bin/bash
-# POMP NET MOHAMMAD entrypoint for the upstream 3x-ui/Jinx distribution.
+# POMP NET MOHAMMAD panel entrypoint.
 set -euo pipefail
 umask 077
 DB=/etc/x-ui/x-ui.db
@@ -108,7 +108,7 @@ else
   echo "==> Existing database detected; administrator credentials left unchanged."
 fi
 
-# Avoid duplicate managed transports when a previous Jinx/POMP tag exists.
+# Avoid duplicate managed transports when a previous managed POMP NET tag exists.
 MANAGED="$(q "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-pompnet-ws','inbound-pompnet-xhttp','inbound-jinx-ws','inbound-jinx-xhttp','inbound-pomp-ws','inbound-pomp-xhttp');")"
 if [ "$MANAGED" = "0" ]; then
   UUID="$(cat /proc/sys/kernel/random/uuid)"
