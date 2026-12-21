@@ -7,7 +7,7 @@ export XUI_DB_FOLDER=/etc/x-ui
 mkdir -p /etc/x-ui
 export PORT="${PORT:-8080}"
 DOMAIN="${RAILWAY_PUBLIC_DOMAIN:-localhost}"
-U="${XUI_USERNAME:-admin}"
+U="${XUI_USERNAME:-POMP_NET_ADMIN}"
 P="${XUI_PASSWORD:-}"
 
 rnd() { head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' | cut -c1-"$1"; }
