@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="60" viewBox="0 0 700 60">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#00f0ff"><animate attributeName="stop-color" values="#00f0ff;#ff00e0;#00f0ff" dur="3s" repeatCount="indefinite"/></stop><stop offset="1" stop-color="#ff00e0"><animate attributeName="stop-color" values="#ff00e0;#00f0ff;#ff00e0" dur="3s" repeatCount="indefinite"/></stop></linearGradient>
+  <filter id="f"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <style>.t{animation:p 2s ease-in-out infinite}@keyframes p{50%{opacity:.7}}.u{stroke-dasharray:420;animation:d 3s ease-in-out infinite}@keyframes d{0%{stroke-dashoffset:420}50%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}</style>
+  <text class="t" x="350" y="36" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-size="28" font-weight="800" letter-spacing="4" fill="url(#g)" filter="url(#f)">⚡ JOIN JINX</text>
+  <line class="u" x1="140" y1="52" x2="560" y2="52" stroke="url(#g)" stroke-width="3"/>
+</svg>

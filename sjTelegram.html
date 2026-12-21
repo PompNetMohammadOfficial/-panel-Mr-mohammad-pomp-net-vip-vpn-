@@ -1,0 +1,168 @@
+{{define "component/sjTelegramStyle"}}
+<style>
+    /* POMP NET MOHAMMAD Telegram banner (scoped: sj-tg-*) */
+    .sj-tg-banner {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+        padding: 12px 14px;
+        border-radius: 16px;
+        direction: rtl;
+        text-decoration: none !important;
+        color: #fff !important;
+        background: linear-gradient(135deg, #2AABEE 0%, #229ED9 55%, #1c86c4 100%);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        box-shadow: 0 6px 18px rgba(34, 158, 217, 0.35);
+        overflow: hidden;
+        animation: sj-tg-glow 3s ease-in-out infinite;
+        transition: transform 0.2s ease;
+    }
+
+    .sj-tg-banner:hover {
+        transform: translateY(-1px);
+    }
+
+    .sj-tg-banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.18) 50%, transparent 70%);
+        transform: translateX(-100%);
+        animation: sj-tg-shine 4.5s ease-in-out infinite;
+        pointer-events: none;
+    }
+
+    .sj-tg-logo {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .sj-tg-logo svg {
+        width: 26px;
+        height: 26px;
+        margin-left: 2px;
+    }
+
+    .sj-tg-text {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.35;
+    }
+
+    .sj-tg-title {
+        font-family: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sj-tg-handle {
+        direction: ltr;
+        unicode-bidi: isolate;
+        text-align: right;
+        font-size: 12.5px;
+        opacity: 0.88;
+    }
+
+    .sj-tg-btn {
+        flex: 0 0 auto;
+        font-family: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 6px 16px;
+        border-radius: 999px;
+        background: #fff;
+        color: #1c86c4;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        transition: background 0.2s;
+    }
+
+    .sj-tg-banner:hover .sj-tg-btn {
+        background: #eaf6fd;
+    }
+
+    .dark .sj-tg-banner {
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 6px 20px rgba(42, 171, 238, 0.25);
+    }
+
+    @keyframes sj-tg-glow {
+        0%, 100% { box-shadow: 0 6px 18px rgba(34, 158, 217, 0.30); }
+        50% { box-shadow: 0 6px 26px rgba(42, 171, 238, 0.60); }
+    }
+
+    @keyframes sj-tg-shine {
+        0%, 60% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+    }
+
+    @media (max-width: 400px) {
+        .sj-tg-banner { gap: 9px; padding: 10px; }
+        .sj-tg-logo { width: 38px; height: 38px; }
+        .sj-tg-logo svg { width: 22px; height: 22px; }
+        .sj-tg-title { font-size: 13.5px; }
+        .sj-tg-btn { padding: 5px 12px; font-size: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sj-tg-banner, .sj-tg-banner::after { animation: none; }
+    }
+    .sj-tg-wrap { display: flex; align-items: center; gap: 8px; margin: 0 0 16px 0; direction: rtl; }
+    .sj-tg-wrap .sj-tg-banner { flex: 1 1 auto; min-width: 0; margin: 0; }
+    .sj-tg-close {
+        flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
+        border: 1px solid rgba(34, 158, 217, 0.35); background: rgba(34, 158, 217, 0.08);
+        color: #229ED9; font-size: 20px; line-height: 1; cursor: pointer; padding: 0;
+        display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+    }
+    .sj-tg-close:hover { background: #229ED9; color: #fff; }
+    .dark .sj-tg-close { color: #6cc6f5; border-color: rgba(108, 198, 245, 0.3); background: rgba(255, 255, 255, 0.04); }
+    html.sj-tg-hidden .sj-tg-wrap { display: none !important; }
+    @media (max-width: 576px) {
+        .sj-tg-panel { flex-wrap: wrap; }
+        .sj-tg-panel .sj-tg-title { white-space: normal; }
+        .sj-tg-panel .sj-tg-btn { flex: 1 1 100%; text-align: center; }
+    }
+</style>
+<script>
+    (function () {
+        try {
+            var t = parseInt(localStorage.getItem('sj-tg-dismissed') || '0', 10);
+            if (t && Date.now() - t < 86400000) document.documentElement.classList.add('sj-tg-hidden');
+        } catch (e) { }
+    })();
+    function sjTgDismiss() {
+        document.documentElement.classList.add('sj-tg-hidden');
+        try { localStorage.setItem('sj-tg-dismissed', String(Date.now())); } catch (e) { }
+    }
+</script>
+{{end}}
+
+{{define "component/sjTelegram"}}
+<div class="sj-tg-wrap">
+<a class="sj-tg-banner sj-tg-panel" href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer">
+    <span class="sj-tg-logo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#229ED9" d="M21.94 4.3 18.7 19.58c-.24 1.08-.88 1.35-1.79.84l-4.94-3.64-2.38 2.3c-.26.26-.49.48-1 .48l.36-5.03 9.15-8.27c.4-.35-.09-.55-.62-.2L6.17 13.17 1.3 11.65c-1.06-.33-1.08-1.06.22-1.57L20.55 2.75c.88-.33 1.65.2 1.39 1.55z"/></svg>
+    </span>
+    <span class="sj-tg-text">
+        <span class="sj-tg-title">کانال تلگرام <bdi dir="ltr">POMP NET MOHAMMAD</bdi></span>
+        <bdi class="sj-tg-handle" dir="ltr">@pompnet</bdi>
+    </span>
+    <span class="sj-tg-btn">عضویت در کانال ما</span>
+</a>
+<button type="button" class="sj-tg-close" title="بستن" aria-label="Close" onclick="sjTgDismiss()">&times;</button>
+</div>
+{{end}}

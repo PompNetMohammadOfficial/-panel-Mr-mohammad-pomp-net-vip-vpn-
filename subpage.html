@@ -58,8 +58,8 @@
         background: rgba(0, 0, 0, 0.05);
         border-color: rgba(0, 0, 0, 0.14);
     }
-    /* POMP NET MOHAMMAD Telegram card (scoped: pomp-tg-*) */
-    .pomp-tg-banner {
+    /* POMP NET MOHAMMAD Telegram card (scoped: sj-tg-*) */
+    .sj-tg-banner {
         position: relative;
         display: flex;
         align-items: center;
@@ -72,20 +72,20 @@
         color: #fff !important;
         background:
             radial-gradient(120% 140% at 100% 0%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%),
-            linear-gradient(135deg, #37BBFE 0%, #8B35FF 45%, #1677B8 100%);
+            linear-gradient(135deg, #37BBFE 0%, #229ED9 45%, #1677B8 100%);
         border: 1px solid rgba(255, 255, 255, 0.22);
         box-shadow: 0 10px 28px -8px rgba(34, 158, 217, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         overflow: hidden;
         isolation: isolate;
-        animation: pomp-tg-glow 3.2s ease-in-out infinite;
+        animation: sj-tg-glow 3.2s ease-in-out infinite;
         transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .pomp-tg-banner:hover {
+    .sj-tg-banner:hover {
         transform: translateY(-2px);
     }
 
-    .pomp-tg-banner::before {
+    .sj-tg-banner::before {
         content: "";
         position: absolute;
         width: 180px;
@@ -97,7 +97,7 @@
         z-index: -1;
     }
 
-    .pomp-tg-banner::after {
+    .sj-tg-banner::after {
         content: "";
         position: absolute;
         top: 0;
@@ -106,11 +106,11 @@
         left: 0;
         background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.28) 50%, transparent 100%);
         transform: translateX(-120%) skewX(-18deg);
-        animation: pomp-tg-shine 5s ease-in-out infinite;
+        animation: sj-tg-shine 5s ease-in-out infinite;
         pointer-events: none;
     }
 
-    .pomp-tg-avatar {
+    .sj-tg-avatar {
         position: relative;
         flex: 0 0 auto;
         width: 52px;
@@ -121,7 +121,7 @@
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
     }
 
-    .pomp-tg-avatar-inner {
+    .sj-tg-avatar-inner {
         width: 100%;
         height: 100%;
         border-radius: 50%;
@@ -132,13 +132,13 @@
         border: 2px solid rgba(255, 255, 255, 0.9);
     }
 
-    .pomp-tg-avatar svg {
+    .sj-tg-avatar svg {
         width: 25px;
         height: 25px;
         margin-left: -2px;
     }
 
-    .pomp-tg-avatar::after {
+    .sj-tg-avatar::after {
         content: "";
         position: absolute;
         right: 1px;
@@ -150,9 +150,9 @@
         border: 2px solid #1f97d6;
     }
 
-    .pomp-tg-banner, .pomp-tg-text { text-align: right; }
+    .sj-tg-banner, .sj-tg-text { text-align: right; }
 
-    .pomp-tg-text {
+    .sj-tg-text {
         flex: 1 1 auto;
         min-width: 0;
         display: flex;
@@ -161,7 +161,7 @@
         line-height: 1.35;
     }
 
-    .pomp-tg-title {
+    .sj-tg-title {
         font-family: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif;
         font-size: 15.5px;
         font-weight: 800;
@@ -172,7 +172,7 @@
         text-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
 
-    .pomp-tg-sub {
+    .sj-tg-sub {
         font-family: 'Vazirmatn', Tahoma, 'Segoe UI', system-ui, sans-serif;
         font-size: 12.5px;
         font-weight: 500;
@@ -180,7 +180,7 @@
         line-height: 1.6;
     }
 
-    .pomp-tg-handle {
+    .sj-tg-handle {
         direction: ltr;
         unicode-bidi: isolate;
         align-self: flex-start;
@@ -192,7 +192,7 @@
         border: 1px solid rgba(255, 255, 255, 0.22);
     }
 
-    .pomp-tg-btn {
+    .sj-tg-btn {
         flex: 0 0 auto;
         display: inline-flex;
         align-items: center;
@@ -208,47 +208,47 @@
         transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    .pomp-tg-btn svg {
+    .sj-tg-btn svg {
         width: 14px;
         height: 14px;
         transition: transform 0.2s ease;
     }
 
-    .pomp-tg-banner:hover .pomp-tg-btn {
+    .sj-tg-banner:hover .sj-tg-btn {
         background: #f0f9ff;
     }
 
-    .pomp-tg-banner:hover .pomp-tg-btn svg {
+    .sj-tg-banner:hover .sj-tg-btn svg {
         transform: translateX(-3px);
     }
 
-    .dark.subscription-page .pomp-tg-banner {
+    .dark.subscription-page .sj-tg-banner {
         border-color: rgba(255, 255, 255, 0.12);
         box-shadow: 0 10px 30px -8px rgba(42, 171, 238, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
 
-    @keyframes pomp-tg-glow {
+    @keyframes sj-tg-glow {
         0%, 100% { box-shadow: 0 10px 28px -8px rgba(34, 158, 217, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
         50% { box-shadow: 0 12px 36px -6px rgba(55, 187, 254, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
     }
 
-    @keyframes pomp-tg-shine {
+    @keyframes sj-tg-shine {
         0%, 55% { transform: translateX(-120%) skewX(-18deg); }
         100% { transform: translateX(320%) skewX(-18deg); }
     }
 
     @media (max-width: 420px) {
-        .pomp-tg-banner { gap: 10px; padding: 12px; }
-        .pomp-tg-avatar { width: 44px; height: 44px; }
-        .pomp-tg-avatar svg { width: 21px; height: 21px; }
-        .pomp-tg-title { font-size: 14px; }
-        .pomp-tg-sub { font-size: 11.5px; }
-        .pomp-tg-btn { padding: 7px 12px; font-size: 12px; }
-        .pomp-tg-btn svg { display: none; }
+        .sj-tg-banner { gap: 10px; padding: 12px; }
+        .sj-tg-avatar { width: 44px; height: 44px; }
+        .sj-tg-avatar svg { width: 21px; height: 21px; }
+        .sj-tg-title { font-size: 14px; }
+        .sj-tg-sub { font-size: 11.5px; }
+        .sj-tg-btn { padding: 7px 12px; font-size: 12px; }
+        .sj-tg-btn svg { display: none; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .pomp-tg-banner, .pomp-tg-banner::after { animation: none; }
+        .sj-tg-banner, .sj-tg-banner::after { animation: none; }
     }
 </style>
 {{ template "page/head_end" .}}
@@ -258,16 +258,16 @@
     <a-layout-content class="p-2">
         <a-row type="flex" justify="center" class="mt-2">
             <a-col :xs="24" :sm="22" :md="18" :lg="14" :xl="12">
-                <a class="pomp-tg-banner" href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer">
-                    <span class="pomp-tg-avatar"><span class="pomp-tg-avatar-inner">
+                <a class="sj-tg-banner" href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer">
+                    <span class="sj-tg-avatar"><span class="sj-tg-avatar-inner">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M21.94 4.3 18.7 19.58c-.24 1.08-.88 1.35-1.79.84l-4.94-3.64-2.38 2.3c-.26.26-.49.48-1 .48l.36-5.03 9.15-8.27c.4-.35-.09-.55-.62-.2L6.17 13.17 1.3 11.65c-1.06-.33-1.08-1.06.22-1.57L20.55 2.75c.88-.33 1.65.2 1.39 1.55z"/></svg>
                     </span></span>
-                    <span class="pomp-tg-text">
-                        <span class="pomp-tg-title">کانال رسمی تلگرام <bdi dir="ltr">POMP NET MOHAMMAD</bdi></span>
-                        <span class="pomp-tg-sub">برای اخبار و راهنمایی‌های رسمی POMP NET MOHAMMAD</span>
-                        <bdi class="pomp-tg-handle" dir="ltr">@pompnet</bdi>
+                    <span class="sj-tg-text">
+                        <span class="sj-tg-title">کانال تلگرام <bdi dir="ltr">POMP NET MOHAMMAD</bdi></span>
+                        <span class="sj-tg-sub">جهت دریافت پنل‌های رایگان بیشتر به کانال ما بیایید</span>
+                        <bdi class="sj-tg-handle" dir="ltr">@pompnet</bdi>
                     </span>
-                    <span class="pomp-tg-btn">ورود به کانال
+                    <span class="sj-tg-btn">عضویت در کانال
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
                     </span>
                 </a>

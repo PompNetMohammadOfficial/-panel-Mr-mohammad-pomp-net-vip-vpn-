@@ -1,11 +1,9 @@
 Description:
-💎 POMP NET MOHAMMAD — Premium VPN control platform, branded interface, and subscription experience. Support: Telegram @NovaTunneli.
+⚡ POMP NET MOHAMMAD — 3x-ui v2.9.4 with the POMP NET MOHAMMAD banner, one-click Railway deploy behind Caddy. VLESS WS /pomp-ws + XHTTP /pomp-xhttp inbounds, auto subscription. Fast · Free · Secure. Free panels & configs 👉 t.me/pompnet
 
-Support:
-https://t.me/NovaTunneli
-
-Official channel:
+Website:
 https://t.me/pompnet
+(or your GitHub Pages URL: https://<user>.github.io/<repo>/)
 
-Community group:
-https://t.me/pompnett
+Topics:
+3x-ui, xray, vless, xhttp, websocket, v2ray, railway, caddy, proxy, vpn, subscription, telegram, super-jinx, docker, self-hosted

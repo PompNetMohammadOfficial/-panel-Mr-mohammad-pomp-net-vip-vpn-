@@ -4,20 +4,20 @@
 {{ template "page/body_start" .}}
 
 <style>
-.pomp-login-heart{direction:rtl;margin:0 auto 22px;padding:17px 14px 14px;max-width:100%;border:1px solid rgba(55,187,254,.42);border-radius:20px;background:linear-gradient(145deg,rgba(8,7,18,.96),rgba(8,8,15,.88));box-shadow:0 0 22px rgba(55,187,254,.18),inset 0 0 22px rgba(55,187,254,.07);backdrop-filter:blur(16px);overflow:hidden;position:relative}
+.pomp-login-heart{direction:rtl;margin:0 auto 22px;padding:17px 14px 14px;max-width:100%;border:1px solid rgba(255,49,88,.48);border-radius:20px;background:linear-gradient(145deg,rgba(8,7,18,.96),rgba(8,8,15,.88));box-shadow:0 0 22px rgba(255,49,88,.20),inset 0 0 22px rgba(255,49,88,.08);backdrop-filter:blur(16px);overflow:hidden;position:relative}
 .pomp-login-heart:before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.07) 48%,transparent 68%);transform:translateX(-120%);animation:pomp-heart-shine 6s ease-in-out infinite;pointer-events:none}
 .pomp-heart-head{text-align:center;position:relative;z-index:1}
-.pomp-heart-live{display:block;width:min(100%,290px);height:112px;margin:0 auto 3px;filter:drop-shadow(0 0 9px rgba(55,187,254,.9))}
-.pomp-heart-live svg{width:100%;height:100%;overflow:visible}.pomp-heart-ring{fill:rgba(55,187,254,.08);stroke:#37BBFE;stroke-width:2.5;filter:drop-shadow(0 0 8px #37BBFE);transform-origin:160px 63px;animation:pomp-heart-ring-pulse 2.2s ease-out infinite}.pomp-heart-ring-two{animation-delay:1.1s;opacity:.55}
-.pomp-heart-trace{fill:none;stroke:#37BBFE;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420 420;stroke-dashoffset:420;filter:drop-shadow(0 0 6px #37BBFE);animation:pomp-ecg 1.8s linear infinite}
-.pomp-heart-core{fill:#6f2cff;stroke:#c5b3df;stroke-width:2;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 12px #37BBFE);animation:pomp-heart-beat 1.05s ease-in-out infinite}
-.pomp-heart-head strong{display:block;color:#fff;font-size:15px;letter-spacing:1.6px;text-shadow:0 0 12px rgba(55,187,254,.78)}
-.pomp-heart-head small{display:block;color:#c5b3df;font-size:11px;margin-top:4px}
+.pomp-heart-live{display:block;width:min(100%,290px);height:112px;margin:0 auto 3px;filter:drop-shadow(0 0 9px rgba(255,49,88,.95))}
+.pomp-heart-live svg{width:100%;height:100%;overflow:visible}.pomp-heart-ring{fill:rgba(255,49,88,.08);stroke:#ff3158;stroke-width:2.5;filter:drop-shadow(0 0 8px #ff3158);transform-origin:160px 63px;animation:pomp-heart-ring-pulse 2.2s ease-out infinite}.pomp-heart-ring-two{animation-delay:1.1s;opacity:.55}
+.pomp-heart-trace{fill:none;stroke:#ff3158;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:420 420;stroke-dashoffset:420;filter:drop-shadow(0 0 6px #ff3158);animation:pomp-ecg 1.8s linear infinite}
+.pomp-heart-core{fill:#ff3158;stroke:#ffd0da;stroke-width:2;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 12px #ff3158);animation:pomp-heart-beat 1.05s ease-in-out infinite}
+.pomp-heart-head strong{display:block;color:#fff;font-size:15px;letter-spacing:1.6px;text-shadow:0 0 12px rgba(255,49,88,.82)}
+.pomp-heart-head small{display:block;color:#ffd0da;font-size:11px;margin-top:4px}
 .pomp-social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px;position:relative;z-index:1}
 .pomp-social-links a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 5px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:rgba(255,255,255,.055);color:#fff!important;text-decoration:none!important;box-shadow:inset 0 1px rgba(255,255,255,.08);transition:transform .25s,border-color .25s,box-shadow .25s;animation:pomp-social-float 4s ease-in-out infinite}
 .pomp-social-links a:nth-child(2){animation-delay:.35s}.pomp-social-links a:nth-child(3){animation-delay:.7s}
-.pomp-social-links a:hover{transform:translateY(-4px);border-color:rgba(55,187,254,.55);box-shadow:0 0 17px rgba(139,53,255,.22)}
-.pomp-social-links a>span{font-size:20px;color:#8B35FF;text-shadow:0 0 12px rgba(139,53,255,.6);line-height:1.1}
+.pomp-social-links a:hover{transform:translateY(-4px);border-color:rgba(255,49,88,.62);box-shadow:0 0 17px rgba(255,49,88,.22)}
+.pomp-social-links a>span{font-size:20px;color:#8B35FF;text-shadow:0 0 12px rgba(255,49,88,.62);line-height:1.1}
 .pomp-social-links b{font-size:11px;white-space:nowrap}
 .pomp-social-links small{font-size:9px;opacity:.72;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow-wrap:anywhere;text-align:center}
 @keyframes pomp-ecg{0%{stroke-dashoffset:420}100%{stroke-dashoffset:-420}}@keyframes pomp-heart-ring-pulse{0%{transform:scale(.88);opacity:.85}100%{transform:scale(1.16);opacity:0}}
@@ -39,10 +39,10 @@
             <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
           </defs>
           <g class="parallax">
-            <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(139, 53, 255, 0.10)" />
-            <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(139, 53, 255, 0.10)" />
-            <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(139, 53, 255, 0.10)" />
-            <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(139, 53, 255, 0.22)" />
+            <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(255, 49, 88, 0.10)" />
+            <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255, 49, 88, 0.10)" />
+            <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255, 49, 88, 0.10)" />
+            <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(255, 49, 88, 0.20)" />
           </g>
         </svg>
       </div>
@@ -65,7 +65,7 @@
                   </svg>
                 </span>
                 <strong>POMP NET MOHAMMAD</strong>
-                <small>اتصال زنده به جامعه رسمی پمپ‌نت</small>
+                <small>سلام، خوش آمدید به خانوادهٔ POMP NET MOHAMMAD ❤️</small>
               </div>
               <div class="pomp-social-links" aria-label="راه‌های ارتباطی رسمی">
                 <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer"><span>◉</span><b>پشتیبانی</b><small dir="ltr">@NovaTunneli</small></a><a href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer"><span>✈</span><b>کانال رسمی</b><small dir="ltr">@pompnet</small></a><a href="https://t.me/pompnett" target="_blank" rel="noopener noreferrer"><span>♧</span><b>گروه کاربران</b><small dir="ltr">@pompnett</small></a>
