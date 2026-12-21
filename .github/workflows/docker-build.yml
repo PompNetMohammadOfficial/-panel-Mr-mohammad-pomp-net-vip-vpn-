@@ -14,7 +14,7 @@ on:
       - "sjTelegram.html"
       - ".github/workflows/docker-build.yml"
   push:
-    branches: [main]
+    branches: [main, "pompnet-jinx-upstream-transfer"]
   workflow_dispatch:
 
 permissions:
