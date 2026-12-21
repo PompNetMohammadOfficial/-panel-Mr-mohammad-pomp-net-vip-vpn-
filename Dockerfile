@@ -13,6 +13,10 @@ RUN git init /tmp/jinx \
     && test "$(git -C /tmp/jinx rev-parse HEAD)" = "${JINX_SOURCE_COMMIT}" \
     && grep -Fq 'ARG XUI_TAG=v2.9.4' /tmp/jinx/Dockerfile \
     && git clone --depth 1 --branch "${XUI_TAG}" https://github.com/MHSanaei/3x-ui.git .
+RUN test -s web/html/settings/panel/security.html \
+    && grep -Fq 'g.POST("/updateUser", a.updateUser)' web/controller/setting.go \
+    && grep -Fq 'async updateUser()' web/html/settings.html \
+    && grep -Fq '"/panel/setting/updateUser"' web/html/settings.html
 COPY login.html web/html/login.html
 COPY subpage.html web/html/settings/panel/subscription/subpage.html
 COPY sjTelegram.html web/html/component/sjTelegram.html
