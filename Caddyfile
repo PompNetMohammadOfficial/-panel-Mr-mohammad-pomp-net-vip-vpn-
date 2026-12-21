@@ -43,7 +43,7 @@
 		header_down Cache-Control "no-store, private"
 	}
 
-	@panel path /{$PANEL_PATH}*
+	@panel path /{$PANEL_PATH} /{$PANEL_PATH}/ /{$PANEL_PATH}/*
 	reverse_proxy @panel 127.0.0.1:2053
 
 	respond /healthz 200
