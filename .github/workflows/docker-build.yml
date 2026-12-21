@@ -13,6 +13,9 @@ on:
       - "subpage.html"
       - "sjTelegram.html"
       - ".github/workflows/docker-build.yml"
+      - "README.md"
+      - "about.txt"
+      - "POMP-NET-CONTROL-PLANE-INTEGRATION.md"
   push:
     branches: [main, "pompnet/brand-refresh", "pompnet-jinx-upstream-transfer"]
   workflow_dispatch:
