@@ -27,7 +27,7 @@ RUN go build -ldflags "-w -s" -o build/x-ui main.go && ./DockerInit.sh "$TARGETA
 FROM caddy:2-alpine AS caddy
 
 FROM alpine:3.20
-ENV TZ=UTC XUI_ENABLE_FAIL2BAN=false
+ENV TZ=Europe/Berlin XUI_ENABLE_FAIL2BAN=false
 RUN apk add --no-cache ca-certificates tzdata bash curl sqlite util-linux
 WORKDIR /app
 COPY --from=builder /app/build/ /app/
