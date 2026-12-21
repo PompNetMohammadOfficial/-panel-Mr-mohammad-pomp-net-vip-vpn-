@@ -43,7 +43,7 @@ jobs:
           grep -Fq 'WS_PATH="${WS_PATH:-/pomp-ws}"' entrypoint.sh
           grep -Fq 'XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"' entrypoint.sh
           grep -Fq 'COPY login.html web/html/login.html' Dockerfile
-          grep -Fq 'respond /healthz 200' Caddyfile
+          grep -Fq 'handle /healthz' Caddyfile
           jq -e '.build.builder == "DOCKERFILE" and .deploy.healthcheckPath == "/healthz" and .deploy.numReplicas == 1' railway.json >/dev/null
           grep -Fq 'POMP NET MOHAMMAD' login.html
           grep -Fq 'سلام، خوش آمدید به خانوادهٔ POMP NET MOHAMMAD' login.html
@@ -86,6 +86,16 @@ jobs:
           code=$(curl -L --max-time 10 -sS -o /tmp/login.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
           [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Panel login route failed: HTTP $code (backend slash=$backend_slash plain=$backend_plain; Caddy slash=$caddy_slash plain=$caddy_plain)"; exit 1; }
           grep -q 'POMP NET MOHAMMAD' /tmp/login.html || { echo "Branded login template not served"; exit 1; }
+          auth_response=$(curl --max-time 10 -sS -c /tmp/pomp-cookies -H 'Content-Type: application/json' \
+            --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
+            "http://127.0.0.1:8080${panel_path}login")
+          printf '%s\\n' "$auth_response" | jq -e '.success == true' >/dev/null || {
+            echo "Administrator authentication failed: $auth_response"; exit 1;
+          }
+          dashboard_code=$(curl --max-time 10 -sS -b /tmp/pomp-cookies -o /tmp/dashboard.html -w '%{http_code}' \
+            "http://127.0.0.1:8080${panel_path}panel/" || true)
+          [ "$dashboard_code" = "200" ] || { echo "Authenticated dashboard failed: HTTP $dashboard_code"; exit 1; }
+          grep -q 'POMP NET MOHAMMAD' /tmp/dashboard.html || { echo "POMP NET dashboard branding missing"; exit 1; }
           user_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
           inbounds_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           clients_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM client_traffics;")
