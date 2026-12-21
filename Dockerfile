@@ -1,9 +1,14 @@
 FROM golang:1.26-alpine AS builder
-ARG XUI_TAG=v2.9.4
+# Build from the pinned Jinx repository snapshot, then overlay the POMP NET UI assets.
+ARG JINX_SOURCE_COMMIT=619927a6c1c78719ff82cabfa67cb7d78aacec59
 ARG TARGETARCH
 RUN apk add --no-cache build-base gcc git curl unzip bash
 WORKDIR /app
-RUN git clone --depth 1 --branch ${XUI_TAG} https://github.com/MHSanaei/3x-ui.git .
+RUN git init . \
+    && git remote add origin https://github.com/JinxXv/Jinx_3x-ui.git \
+    && git fetch --depth 1 origin ${JINX_SOURCE_COMMIT} \
+    && git checkout --detach FETCH_HEAD \
+    && test "$(git rev-parse HEAD)" = "${JINX_SOURCE_COMMIT}"
 COPY login.html web/html/login.html
 COPY subpage.html web/html/settings/panel/subscription/subpage.html
 COPY sjTelegram.html web/html/component/sjTelegram.html
