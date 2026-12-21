@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--c:#00f0ff;--m:#ff00e0;--p:#7c3aed;--bg:#05010f}
+:root{--c:#38bdf8;--m:#8b5cf6;--p:#6d28d9;--bg:#06070b}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:#e9e3ff;font-family:Vazirmatn,system-ui,sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
 canvas#fx{position:fixed;inset:0;z-index:0}
@@ -17,7 +17,7 @@ main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:40px 20px}
 .hero{text-align:center;padding:70px 0 40px}
 .glitch{position:relative;font-size:clamp(56px,12vw,140px);font-weight:900;letter-spacing:.08em;direction:ltr;
  background:linear-gradient(90deg,var(--c),var(--m),var(--p),var(--c));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;
- animation:hue 6s linear infinite;filter:drop-shadow(0 0 18px rgba(255,0,224,.55))}
+ animation:hue 6s linear infinite;filter:drop-shadow(0 0 18px rgba(139,92,246,.55))}
 .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;background:inherit;-webkit-background-clip:text;background-clip:text}
 .glitch::before{animation:g1 2.2s infinite steps(2);clip-path:inset(0 0 60% 0);transform:translate(-4px,0)}
 .glitch::after{animation:g2 1.8s infinite steps(2);clip-path:inset(55% 0 0 0);transform:translate(4px,0)}
@@ -29,12 +29,12 @@ main{position:relative;z-index:1;max-width:1100px;margin:auto;padding:40px 20px}
 @keyframes bl{50%{border-color:transparent}}
 .sub{opacity:.8;margin-top:8px;direction:ltr}
 .cta{display:inline-flex;gap:12px;align-items:center;margin-top:34px;padding:20px 44px;border-radius:999px;font-size:24px;font-weight:900;color:#fff;text-decoration:none;
- background:linear-gradient(90deg,#26a5e4,var(--m));box-shadow:0 0 30px rgba(38,165,228,.7),0 0 60px rgba(255,0,224,.4);animation:pulse 1.8s ease-in-out infinite}
+ background:linear-gradient(90deg,#26a5e4,var(--m));box-shadow:0 0 30px rgba(38,165,228,.7),0 0 60px rgba(139,92,246,.4);animation:pulse 1.8s ease-in-out infinite}
 .cta:hover{transform:scale(1.06)}
-@keyframes pulse{50%{box-shadow:0 0 50px rgba(38,165,228,1),0 0 90px rgba(255,0,224,.7)}}
-.promo{margin:26px auto 0;max-width:820px;padding:16px 22px;border:1px solid var(--m);border-radius:16px;background:rgba(255,0,224,.08);font-weight:700;animation:glow 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 50px rgba(38,165,228,1),0 0 90px rgba(139,92,246,.7)}}
+.promo{margin:26px auto 0;max-width:820px;padding:16px 22px;border:1px solid var(--m);border-radius:16px;background:rgba(139,92,246,.08);font-weight:700;animation:glow 2.4s ease-in-out infinite}
 .promo .en{direction:ltr;opacity:.85;font-weight:400;margin-top:6px}
-@keyframes glow{50%{box-shadow:0 0 28px rgba(255,0,224,.6)}}
+@keyframes glow{50%{box-shadow:0 0 28px rgba(139,92,246,.6)}}
 h2{text-align:center;font-size:34px;margin:70px 0 26px;background:linear-gradient(90deg,var(--c),var(--m));-webkit-background-clip:text;background-clip:text;color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .card{background:rgba(20,6,45,.7);border:1px solid rgba(124,58,237,.5);border-radius:18px;padding:22px;backdrop-filter:blur(6px);transition:.3s;opacity:0;transform:translateY(30px)}
@@ -70,7 +70,7 @@ footer{text-align:center;padding:60px 0 30px}
 
 <h2>🚀 راه‌اندازی · Setup</h2>
 <ol id="steps"></ol>
-<div class="warn">⚠️ نام کاربری/رمز پیش‌فرض <b>admin / admin</b> است — بلافاصله تغییرش دهید یا <code>XUI_USERNAME</code>/<code>XUI_PASSWORD</code> را تنظیم کنید.<div style="direction:ltr;text-align:left;opacity:.8;margin-top:6px">Default login is admin / admin — change it immediately.</div></div>
+<div class="warn">⚠️ برای امنیت، ورود را با متغیرهای <code>XUI_USERNAME</code> و <code>XUI_PASSWORD</code> تنظیم کنید. در نصب تازه بدون رمز تعیین‌شده، رمز تصادفی در لاگ اولین اجرا نمایش داده می‌شود.<div style="direction:ltr;text-align:left;opacity:.8;margin-top:6px">Set XUI_USERNAME and XUI_PASSWORD. A fresh install without a supplied password generates one and prints it once in the startup log.</div></div>
 
 <footer>
   <div class="promo">📢 برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 @pompnet<div class="en">For more panels and free panels &amp; configs, join our channel @pompnet</div></div>
@@ -88,7 +88,7 @@ footer{text-align:center;padding:60px 0 30px}
   document.getElementById('copy').innerHTML = '© 2026 ' + SJ.name + ' · GPL-3.0 · based on 3x-ui · <a style="color:#00f0ff" href="' + SJ.url + '">' + SJ.h + '</a>';
   document.getElementById('wm').innerHTML = '⚡ ' + SJ.name + ' · <a href="' + SJ.url + '" target="_blank">' + SJ.h + '</a>';
   document.title = 'POMP NET MOHAMMAD · ' + SJ.h + ' · 3x-ui on Railway';
-  console.log('%c' + SJ.name + ' %c' + SJ.url, 'color:#ff00e0;font-size:28px;font-weight:900', 'color:#00f0ff;font-size:16px');
+  console.log('%c' + SJ.name + ' %c' + SJ.url, 'color:#8b5cf6;font-size:28px;font-weight:900', 'color:#00f0ff;font-size:16px');
   setInterval(function(){
     document.querySelectorAll('.sj-link').forEach(function(a){ a.href = SJ.url; });
     if (!document.getElementById('wm')) { var d = document.createElement('div'); d.className = 'wm'; d.id = 'wm'; d.innerHTML = '⚡ ' + SJ.name + ' · <a href="' + SJ.url + '">' + SJ.h + '</a>'; document.body.appendChild(d); }
@@ -105,7 +105,7 @@ footer{text-align:center;padding:60px 0 30px}
   });
 
   // Typing effect
-  var lines = ['⚡ ' + SJ.name + ' — سریع، رایگان، امن', 'Fast. Free. Secure. — ' + SJ.h, 'جینکس هیچ‌وقت نمی‌خوابد 🦄', 'One-click 3x-ui on Railway 🚀'];
+  var lines = ['⚡ ' + SJ.name + ' — سریع، رایگان، امن', 'Fast. Free. Secure. — ' + SJ.h, 'پمپ نت محمد؛ همیشه همراه شما ⚡', 'One-click 3x-ui on Railway 🚀'];
   var el = document.getElementById('type'), li = 0, ci = 0, del = false;
   (function tick(){
     var s = lines[li];
@@ -147,9 +147,9 @@ footer{text-align:center;padding:60px 0 30px}
   var cv = document.getElementById('fx'), x = cv.getContext('2d'), P = [], W, H;
   function rs(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
   rs(); addEventListener('resize', rs);
-  for (var i = 0; i < 90; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6, c: Math.random() < .5 ? '#00f0ff' : '#ff00e0' });
+  for (var i = 0; i < 90; i++) P.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6, c: Math.random() < .5 ? '#00f0ff' : '#8b5cf6' });
   (function draw(){
-    x.shadowBlur = 0; x.fillStyle = 'rgba(5,1,15,.35)'; x.fillRect(0, 0, W, H);
+    x.shadowBlur = 0; x.fillStyle = 'rgba(6,7,11,.35)'; x.fillRect(0, 0, W, H);
     for (var i = 0; i < P.length; i++) {
       var p = P[i]; p.x += p.vx; p.y += p.vy;
       if (p.x < 0 || p.x > W) p.vx *= -1;
