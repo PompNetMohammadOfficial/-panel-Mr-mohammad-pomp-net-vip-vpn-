@@ -1,4 +1,4 @@
-name: POMP NET Jinx build and runtime smoke test
+name: POMP NET panel build and runtime smoke test
 
 on:
   pull_request:
@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pompnet-jinx-validation-${{ github.ref }}
+  group: pompnet-panel-validation-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -48,7 +48,7 @@ jobs:
           grep -Fq 'POMP NET MOHAMMAD' login.html
           grep -Fq 'سلام، خوش آمدید به خانوادهٔ POMP NET MOHAMMAD' login.html
           grep -Fq 'pomp-heart-core' login.html
-      - name: Build pinned Jinx recipe and POMP NET overlay
+      - name: Build pinned panel core and POMP NET overlay
         run: |
           docker build --pull -t pomp-net-mohammad:ci .
           docker run --rm --entrypoint caddy pomp-net-mohammad:ci validate --config /etc/caddy/Caddyfile --adapter caddyfile
@@ -116,4 +116,4 @@ jobs:
           [ "$backups" -ge 1 ] || { echo "No verified pre-migration DB backup created"; exit 1; }
           integrity=$(docker exec pomp-smoke sh -c 'sqlite3 /etc/x-ui/backups/x-ui-*.db "PRAGMA integrity_check;" | tail -n 1')
           [ "$integrity" = "ok" ] || { echo "Backup integrity check failed"; exit 1; }
-          echo "PASS: pinned Jinx deployment recipe, matching 3x-ui version, POMP NET overlay, Caddy, transports, DB restart preservation and backup."
+          echo "PASS: POMP NET panel core, branded UI, Caddy, transports, DB restart preservation and backup."
