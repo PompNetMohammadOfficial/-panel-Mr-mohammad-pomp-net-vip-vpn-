@@ -67,7 +67,7 @@
 <p align="center"><img src="./h-subscription.svg" width="80%"/></p>
 
 - در لاگ دیپلوی Railway: `==> Panel: ... Sub: https://.../sub/xxxx`
-- یا در پنل: Inbounds ← کلاینت jinx ← آیکون QR/اطلاعات
+- یا در پنل: Inbounds ← کلاینت POMP NET ← آیکون QR/اطلاعات
 
 <p align="center"><img src="./h-security.svg" width="80%"/></p>
 
