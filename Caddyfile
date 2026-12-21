@@ -44,7 +44,8 @@
 	}
 
 	# Route the panel's configured base path (with or without a trailing slash).
-	handle /{$PANEL_PATH} /{$PANEL_PATH}/* {
+	@panel path /{$PANEL_PATH} /{$PANEL_PATH}/*
+	handle @panel {
 		reverse_proxy 127.0.0.1:2053
 	}
 
