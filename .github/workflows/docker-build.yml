@@ -89,7 +89,7 @@ jobs:
           auth_response=$(curl --max-time 10 -sS -c /tmp/pomp-cookies -H 'Content-Type: application/json' \
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
             "http://127.0.0.1:8080${panel_path}login")
-          printf '%s\\n' "$auth_response" | jq -e '.success == true' >/dev/null || {
+          printf '%s\n' "$auth_response" | jq -e '.success == true' >/dev/null || {
             echo "Administrator authentication failed: $auth_response"; exit 1;
           }
           dashboard_code=$(curl --max-time 10 -sS -b /tmp/pomp-cookies -o /tmp/dashboard.html -w '%{http_code}' \
