@@ -4,9 +4,9 @@
 
 <img src="./emblem.svg" alt="POMP NET emblem" width="160"/>
 
-<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=00F0FF&center=true&vCenter=true&width=800&height=50&lines=%E2%9A%A1+Super+POMP NET+%E2%80%94+Fast.+Free.+Secure.;POMP NET+never+sleeps.+Your+connection+never+drops.;3x-ui+v2.9.4+%C2%B7+One-click+Railway+deploy;VLESS+WS+%2Fjinx+%C2%B7+XHTTP+%2Fjinx-x;Join+%40pompnet+on+Telegram+%F0%9F%9A%80" alt="Typing SVG"/></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=00F0FF&center=true&vCenter=true&width=800&height=50&lines=%E2%9A%A1+Super+POMP NET+%E2%80%94+Fast.+Free.+Secure.;POMP NET+never+sleeps.+Your+connection+never+drops.;3x-ui+v2.9.4+%C2%B7+One-click+Railway+deploy;VLESS+WS+%2Fpomp-ws+%C2%B7+XHTTP+%2Fpomp-ws-x;Join+%40pompnet+on+Telegram+%F0%9F%9A%80" alt="Typing SVG"/></a>
 
-<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=FF00E0&center=true&vCenter=true&width=800&height=50&lines=%D8%B3%D9%88%D9%BE%D8%B1+%D8%AC%DB%8C%D9%86%DA%A9%D8%B3+%E2%80%94+%D8%B3%D8%B1%DB%8C%D8%B9%D8%8C+%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86%D8%8C+%D8%A7%D9%85%D9%86;%D9%BE%D9%86%D9%84+%D9%88+%DA%A9%D8%A7%D9%86%D9%81%DB%8C%DA%AF+%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86+%D8%AF%D8%B1+%40pompnet" alt="Typing SVG FA"/></a>
+<a href="https://t.me/pompnet"><img src="https://readme-typing-svg.demolab.com?font=Vazirmatn&weight=700&size=26&duration=2800&pause=700&color=FF00E0&center=true&vCenter=true&width=800&height=50&lines=%D9%BE%D9%85%D9%BE+%D9%86%D8%AA+%D9%85%D8%AD%D9%85%D8%AF+%E2%80%94+%D8%B3%D8%B1%DB%8C%D8%B9%D8%8C+%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86%D8%8C+%D8%A7%D9%85%D9%86;%D9%BE%D9%86%D9%84+%D9%88+%DA%A9%D8%A7%D9%86%D9%81%DB%8C%DA%AF+%D8%B1%D8%A7%DB%8C%DA%AF%D8%A7%D9%86+%D8%AF%D8%B1+%40pompnet" alt="Typing SVG FA"/></a>
 
 [![Telegram](https://img.shields.io/badge/JOIN_TELEGRAM-@Super__POMP NET-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/pompnet)
 [![Railway](https://img.shields.io/badge/Deploy-Railway-0B0D0E?style=for-the-badge&logo=railway&logoColor=white)](https://railway.com/new)
@@ -38,7 +38,7 @@
 - 🚀 دیپلوی یک‌کلیکی روی Railway (Dockerfile خودکار شناسایی می‌شود)
 - 🔷 اینباند **@pompnet**: ‏VLESS + WebSocket روی مسیر `/pomp-ws` (اصلی)
 - 🔶 اینباند **@pompnet XHTTP**: ‏VLESS + XHTTP روی مسیر `/pomp-xhttp`، حالت auto
-- 👤 کلاینت پیش‌فرض (`jinx` / `jinx-x`) با UUID تصادفی و subId مشترک
+- 👤 کلاینت پیش‌فرض (`pompnet-ws` / `pompnet-xhttp`) با UUID تصادفی و subId مشترک
 - 🔗 سابسکریپشن خودکار: `https://<دامنه>/sub/<subId>`
 - 🔒 TLS توسط Railway؛ sniffing ‏(http,tls,quic)، tcpFastOpen/tcpNoDelay فعال، لاگ warning
 - 🎨 بنر اختصاصی کانال POMP NET MOHAMMAD داخل پنل
@@ -72,7 +72,7 @@
 <p align="center"><img src="./h-security.svg" width="80%"/></p>
 
 > [!WARNING]
-> نام کاربری/رمز پیش‌فرض **admin / admin** است. **بلافاصله تغییرش دهید** یا از `XUI_USERNAME` / `XUI_PASSWORD` استفاده کنید.
+> در نصب تازه، اگر `XUI_PASSWORD` تنظیم نشده باشد، رمز تصادفی تولید و فقط یک‌بار در لاگ شروع نمایش داده می‌شود. پیش از عمومی‌کردن سرویس، `XUI_USERNAME` و `XUI_PASSWORD` را تنظیم کنید. اطلاعات ورود دیتابیس موجود حفظ می‌شود.
 
 > [!NOTE]
 > Railway فقط یک پورت HTTP عمومی می‌دهد؛ اینباند جدید فقط از طریق WS/XHTTP و مسیر تعریف‌شده در Caddyfile قابل دسترسی است.
@@ -92,7 +92,7 @@
 - 🚀 One-click Railway deploy (Dockerfile auto-detected)
 - 🔷 **@pompnet** inbound: VLESS + WebSocket on `/pomp-ws` (primary)
 - 🔶 **@pompnet XHTTP** inbound: VLESS + XHTTP on `/pomp-xhttp`, mode auto
-- 👤 Default client (`jinx` / `jinx-x`) with random UUID and shared subId
+- 👤 Default client (`pompnet-ws` / `pompnet-xhttp`) with random UUID and shared subId
 - 🔗 Auto subscription: `https://<domain>/sub/<subId>`
 - 🔒 TLS handled by Railway; sniffing (http,tls,quic), tcpFastOpen/tcpNoDelay, warning-level logs
 - 🎨 POMP NET MOHAMMAD channel banner inside the panel
@@ -121,12 +121,12 @@ Everything on a single port (`$PORT`):
 <p align="center"><img src="./h-subscription.svg" width="80%"/></p>
 
 - In the Railway deploy log: `==> Panel: ... Sub: https://.../sub/xxxx`
-- Or in the panel: Inbounds → client jinx → QR/info icon
+- Or in the panel: Inbounds → client pompnet-ws → QR/info icon
 
 <p align="center"><img src="./h-security.svg" width="80%"/></p>
 
 > [!WARNING]
-> Default login is **admin / admin**. **Change it immediately** or set `XUI_USERNAME` / `XUI_PASSWORD`.
+> On a fresh install, a random password is generated if `XUI_PASSWORD` is unset and shown once in the startup log. Set `XUI_USERNAME` / `XUI_PASSWORD` before exposing the service. Existing database credentials are preserved.
 
 <p align="center"><img src="./divider.svg" width="100%"/></p>
 
@@ -159,7 +159,7 @@ Based on [3x-ui](https://github.com/MHSanaei/3x-ui), released under **GPL-3.0** 
 ### برای پنل‌های بیشتر، کانفیگ و پنل‌های رایگان، همین حالا به کانال ما بپیوندید 👉 [@pompnet](https://t.me/pompnet)
 ### For more panels and free panels & configs, join our channel 👉 [@pompnet](https://t.me/pompnet)
 
-<a href="https://t.me/pompnet"><img src="https://img.shields.io/badge/%F0%9F%9A%80_JOIN_SUPER_JINX-t.me%2FSuper__POMP NET-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" height="48"/></a>
+<a href="https://t.me/pompnet"><img src="https://img.shields.io/badge/%F0%9F%9A%80_JOIN_POMP_NET-t.me%2Fpompnet-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" height="48"/></a>
 
 <sub>© 2026 POMP NET MOHAMMAD · GPL-3.0 · Built on <a href="https://github.com/MHSanaei/3x-ui">3x-ui</a> · Made with ⚡ by POMP NET MOHAMMAD</sub>
 
