@@ -121,11 +121,19 @@ jobs:
             echo "Health endpoint did not become ready"; return 1
           }
           wait_health
-          code=$(curl --max-time 10 -sS -o /tmp/pomp-login.html -w '%{http_code}' http://127.0.0.1:8080/ci-panel/)
-          [ "$code" = "200" ] || [ "$code" = "302" ]
+          code=""
+          for attempt in $(seq 1 30); do
+            code=$(curl --max-time 5 -sS -o /tmp/pomp-login.html -w '%{http_code}' http://127.0.0.1:8080/ci-panel/ 2>/dev/null || true)
+            if [ "$code" = "200" ] || [ "$code" = "302" ]; then break; fi
+            if ! docker inspect -f '{{.State.Running}}' pomp-smoke 2>/dev/null | grep -q true; then
+              echo "Container exited while waiting for the login page"; docker logs pomp-smoke || true; exit 1
+            fi
+            sleep 2
+          done
+          [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Login page did not become ready (HTTP $code)"; docker logs pomp-smoke || true; exit 1; }
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-login.html
-          grep -q 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال' /tmp/pomp-login.html
-          grep -q 'NETWORK · AUTOMATION · DIGITAL ENGINEERING' /tmp/pomp-login.html
+          grep -q 'pomp-heart-trace' /tmp/pomp-login.html
+          grep -q 'pomp-auth-shell' /tmp/pomp-login.html
 
           auth_response=$(curl --max-time 10 -sS -c /tmp/pomp-cookies -H 'Content-Type: application/json' \
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
