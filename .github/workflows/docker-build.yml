@@ -232,6 +232,8 @@ jobs:
             "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS';")
+          echo "Smoke DB transport paths: ws=${ws_path:-<empty>} xhttp=${xhttp_path:-<empty>}"
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id,tag,remark,stream_settings FROM inbounds;" | head -c 2500 || true
           [ "$ws_path" = "/pomp-ws" ]
           [ "$xhttp_path" = "/pomp-xhttp" ]
           sub_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
