@@ -69,7 +69,7 @@ def backup(keep=8):
     if not integrity_ok():
         return None
     os.makedirs(BK_DIR, exist_ok=True)
-    dst = os.path.join(BK_DIR, "x-ui-%s.db" % time.strftime("%Y%m%d-%H%M%S"))
+    dst = os.path.join(BK_DIR, "x-ui-%s-%06d.db" % (time.strftime("%Y%m%d-%H%M%S"), time.time_ns() % 1000000))
     src = sqlite3.connect(DB, timeout=15)
     out = sqlite3.connect(dst)
     with out:
