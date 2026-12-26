@@ -79,10 +79,13 @@ http {
 @@LISTEN6@@@@LISTENX@@        server_name _;
 
         # ---------- health (Railway healthcheck) ----------
-        location = /pompnet-check { alias /opt/pompnet/pompnet-check.html; default_type text/html; charset utf-8; add_header Cache-Control "no-store" always; }
+        # POMP NET branded diagnostics page; keep the original file path in the image.
+        location = /pompnet-check { alias /opt/pompnet/jx-check.html; default_type text/html; charset utf-8; add_header Cache-Control "no-store" always; }
+        location = /jx-check { alias /opt/pompnet/jx-check.html; default_type text/html; charset utf-8; add_header Cache-Control "no-store" always; }
         location = /pompnet-health { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
         location = /healthz { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
-        location = /pompnet-status { proxy_pass http://jx_help/status; proxy_set_header Connection ""; default_type text/plain; }
+        location = /pompnet-status { proxy_pass http://jx_help/status$is_args$args; proxy_set_header Connection ""; default_type text/plain; }
+        location = /jx-status { proxy_pass http://jx_help/status$is_args$args; proxy_set_header Connection ""; default_type text/plain; }
 
         # ---------- VLESS over WebSocket ----------
         location = @@WS@@ {
