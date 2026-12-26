@@ -42,21 +42,22 @@ jobs:
           python3 -m compileall -q runtime/pompnet
           grep -Fq '💎 POMP NET MOHAMMAD ⚡' login.html
           grep -Fq 'pomp-login-brand' login.html
-          grep -Fq 'pomp-auth-shell' login.html
-          grep -Fq 'pomp-heart-trace' login.html
+          grep -Fq 'pomp-login-panel' login.html
+          grep -Fq 'pomp-login-mark' login.html
           grep -Fq 'pomp-dashboard-heartbeat' index.html
           grep -Fq 'pomp-dashboard-trace' index.html
-          grep -Fq 'animation:pomp-ecg' login.html
           grep -Fq 'finally {' login.html
           grep -Fq 'catch (error)' login.html
           grep -Fq 'this.loadingStates.fetched = true' login.html
           grep -Fq 'loginError' login.html
-          grep -Fq 'loginNotice' login.html
-          grep -Fq -- '--pomp-accent:#dc143c' login.html
-          grep -Fq 'class="pomp-heart-trace"' login.html
-          grep -Fq 'animation:pomp-ecg 2.1s linear infinite' login.html
-          grep -Fq 'animation:pomp-heart-beat 1.05s ease-in-out infinite' login.html
-          grep -Fq 'rgba(220,20,60,.19)' login.html
+          grep -Fq "HttpUtil.post('/login', this.user)" login.html
+          grep -Fq "HttpUtil.post('/getTwoFactorEnable')" login.html
+          grep -Fq "location.href = basePath + 'panel/'" login.html
+          grep -Fq 'autocomplete="current-password"' login.html
+          grep -Fq 'v-if="twoFactorEnable"' login.html
+          grep -Fq 'pomp-login-trace' login.html
+          grep -Fq '.ant-menu-item' index.html
+          grep -Fq '.ant-card-body{padding:12px}' index.html
           grep -Fq 'POMP_NET_ADMIN' SETUP-FA.md
           grep -Fq 'رمز تصادفی قوی' SETUP-FA.md
           grep -Fq 'دیتابیس موجود' SETUP-FA.md
@@ -67,17 +68,20 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("login.html").read_text()
-          start = html.index('<section class="pomp-welcome"')
-          end = html.index("</section>", start)
-          welcome = html[start:end]
-          words = ["سلام", "به پنل اختصاصی", "💎 POMP NET MOHAMMAD ⚡", "خوش آمدید"]
-          positions = [welcome.find(word) for word in words]
-          assert all(p >= 0 for p in positions) and positions == sorted(positions), positions
+          required = [
+              '<h2 class="title headline zoom">',
+              '@submit.prevent="login"',
+              'HttpUtil.post(\'/login\', this.user)',
+              'HttpUtil.post(\'/getTwoFactorEnable\')',
+              'autocomplete="username"',
+              'autocomplete="current-password"',
+              'v-if="twoFactorEnable"',
+              "location.href = basePath + 'panel/'",
+          ]
+          missing = [item for item in required if item not in html]
+          assert not missing, f"Native upstream login flow missing: {missing}"
+          assert "MutationObserver" not in html, "Input-style MutationObserver must not override native Ant Design behavior"
           PY
-          if grep -Fq 'به پنل اختصاصی POMP NET MOHAMMAD خوش آمدید' login.html; then
-            echo "Old generic login welcome copy remains"
-            exit 1
-          fi
           grep -Fq 'POMP NET MOHAMMAD' index.html
           grep -Fq 'POMP NET MOHAMMAD' runtime/pompnet/sub.html
           grep -Fq "pompnet:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
