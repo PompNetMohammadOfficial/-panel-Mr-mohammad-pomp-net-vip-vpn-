@@ -4,8 +4,8 @@
 
 ## وضعیت فعلی
 - Workflow استقرار Railway در GitHub آماده است، اما برای اجرا باید پروژه، Environment و Service واقعی Railway وجود داشته باشند.
-- در بررسی فعلی حساب Railway هیچ پروژه‌ای دیده نشد و ساخت پروژه با پیام پایان‌یافتن دورهٔ آزمایشی متوقف شد. انتخاب طرح/فعال‌سازی حساب باید توسط صاحب حساب انجام شود.
-- هیچ دامنه، Volume یا استقرار زنده‌ای هنوز تأیید نشده است.
+- شناسهٔ پروژه، Environment و Service در اتصال Railway شناخته شده‌اند، اما نقش اتصال فعلی `Viewer` است؛ خواندن تنظیمات Production و Volume با خطای مجوز رد می‌شود. انتخاب طرح/فعال‌سازی حساب باید توسط صاحب حساب انجام شود.
+- در نتیجه mount واقعی Volume در `/etc/x-ui`، محتوای دیتابیس Production، دامنه و Deployment زنده از این اتصال تأیید نشده‌اند. تا رفع سطح دسترسی، هیچ تغییری روی سرویس یا Volume انجام نمی‌شود.
 
 ## راه‌اندازی درست
 1. پس از فعال‌شدن حساب Railway، پروژه‌ای با نام `POMP-NET-MOHAMMAD` بسازید.
@@ -43,13 +43,13 @@
   - `⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP`
 
 ## Secrets مربوط به GitHub Actions
-Workflow خودکار Railway به این چهار GitHub Actions Secret نیاز دارد:
+Workflow دستی Railway به این چهار GitHub Actions Secret نیاز دارد و علاوه بر آن باید ورودی `confirm_production=yes` را صریحاً انتخاب کنید. Merge یا Push به `main` Deploy را اجرا نمی‌کند:
 - `RAILWAY_TOKEN`
 - `RAILWAY_PROJECT_ID`
 - `RAILWAY_ENVIRONMENT_ID`
 - `RAILWAY_SERVICE_ID`
 
-توکن را در چت یا Commit قرار ندهید. توکن قبلی که در گفتگو افشا شده باید لغو و با توکن جدید جایگزین شود.
+توکن را در چت یا Commit قرار ندهید. مقادیر Secret فقط در تنظیمات GitHub Actions ثبت شوند. پیش از اجرای دستی Workflow، باید Volume فعلی را در Railway بررسی کنید، بکاپ دیتابیس را به‌صورت امن تهیه و صحت آن را تأیید کنید و مسیر Rollback را آماده داشته باشید.
 
 ## لینک‌ها
 - [GitHub repository](https://github.com/PompNetMohammadOfficial/-panel-Mr-mohammad-pomp-net-vip-vpn-)
