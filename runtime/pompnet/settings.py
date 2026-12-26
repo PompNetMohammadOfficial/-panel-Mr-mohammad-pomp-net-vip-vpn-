@@ -24,7 +24,8 @@ SOFT = {  # only set when empty, so the admin can still change them
 def ensure(c, base, dom):
     changed = []
     for k, v in wanted(base, dom).items():
-        if get_setting(c, k) != v:
+        # Existing administrator choices (especially subscription routes) are retained.
+        if not get_setting(c, k):
             set_setting(c, k, v); changed.append(k)
     for k, v in SOFT.items():
         if not get_setting(c, k):
