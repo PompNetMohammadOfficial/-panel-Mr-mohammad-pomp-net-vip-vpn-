@@ -117,7 +117,8 @@ class H(BaseHTTPRequestHandler):
 
     def do_GET(self):
         u = urlparse(self.path)
-        if u.path.startswith("/sub/"):
+        sub_prefix = (load_state().get("sub_path") or "/sub/").rstrip("/") + "/"
+        if u.path.startswith(sub_prefix):
             try:
                 return self._sub()
             except Exception as e:
