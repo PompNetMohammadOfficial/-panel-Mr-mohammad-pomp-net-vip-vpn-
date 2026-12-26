@@ -1,234 +1,131 @@
 {{ template "page/head_start" .}}
 {{ template "page/head_end" .}}
-
 {{ template "page/body_start" .}}
-<script>document.title = "💎 POMP NET MOHAMMAD ⚡";</script>
-
 
 <style>
-:root{--pomp-accent:#dc143c;--pomp-brand-bg:#10070b;--pomp-brand-surface:#170a12;--pomp-brand-glow:rgba(220,20,60,.32)}
-.login-app{min-height:100vh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--pomp-accent) 15%,transparent),transparent 43%),radial-gradient(ellipse at 10% 70%,rgba(75,35,90,.16),transparent 40%),var(--background-color,#08090d)}
-.login-app:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
-.login-app .waves-header{position:absolute;inset:0 0 auto;height:310px;pointer-events:none;opacity:.35}
-.login-app .waves-inner-header{height:100%;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--pomp-accent) 18%,transparent),transparent 68%)}
-.login-app .waves{display:none}
-.login-app #login{width:min(100%,560px);max-width:560px;flex:0 0 min(100%,560px);padding:0 12px}
-.login-app .h-100{min-height:100vh;height:auto!important;padding:26px 0 20px}
-.pomp-login-heart{max-width:560px;padding:4px 0 0;margin:0 auto 2px}
-.pomp-heart-live{height:118px;width:min(100%,540px)}
-.pomp-login-brand{font-size:clamp(23px,5vw,32px);letter-spacing:.8px;margin-bottom:12px}
-.pomp-auth-shell{max-width:480px}
-.pomp-social-links{max-width:480px}
-.pomp-credit{max-width:480px;margin:12px auto 4px;padding:12px 8px 4px;text-align:center;border-top:1px solid color-mix(in srgb,var(--pomp-accent) 35%,transparent);color:var(--text-color-secondary,#aaa);font-size:12px;line-height:1.9}
-.pomp-credit strong{display:block;color:var(--text-color,#eee);font-weight:800}
-.pomp-credit small{display:block;font-size:9px;letter-spacing:1.2px;direction:ltr;opacity:.72}
-.pomp-credit-line{display:block;width:52px;height:2px;margin:0 auto 8px;background:var(--pomp-accent);box-shadow:0 0 10px var(--pomp-accent)}
-.pomp-login-heart{direction:rtl;margin:0 auto 8px;padding:5px 2px;width:100%;max-width:520px;overflow:hidden}
-.pomp-heart-head{text-align:center}
-.pomp-heart-live{display:block;width:min(100%,460px);height:76px;margin:0 auto;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--pomp-accent) 80%,transparent))}
-.pomp-heart-live svg{width:100%;height:100%;overflow:visible}
-.pomp-heart-trace{fill:none;stroke:var(--pomp-accent);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:460 460;stroke-dashoffset:460;filter:drop-shadow(0 0 6px var(--pomp-accent));animation:pomp-ecg 2.1s linear infinite}
-.pomp-heart-core{fill:var(--pomp-accent);stroke:var(--text-color,#fff);stroke-width:1.8;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 12px var(--pomp-accent));animation:pomp-heart-beat 1.05s ease-in-out infinite}
-.pomp-shield-outline{fill:color-mix(in srgb,var(--pomp-accent) 12%,transparent);stroke:var(--pomp-accent);stroke-width:3;filter:drop-shadow(0 0 8px var(--pomp-accent))}
-.pomp-login-brand{display:block;margin:0 auto 8px;text-align:center;color:var(--text-color,#fff);font-size:clamp(20px,5vw,29px);font-weight:950;letter-spacing:.4px;direction:ltr;text-shadow:0 0 16px color-mix(in srgb,var(--pomp-accent) 45%,transparent)}
-.pomp-auth-shell{position:relative;isolation:isolate;width:100%;margin:12px auto 16px;padding:22px 18px 20px;border:1px solid color-mix(in srgb,var(--pomp-accent) 72%,var(--border-color,transparent));border-radius:22px;background:linear-gradient(155deg,color-mix(in srgb,var(--component-background,#111) 94%,var(--pomp-accent) 6%),var(--component-background,#111));box-shadow:0 0 0 1px color-mix(in srgb,var(--pomp-accent) 15%,transparent),0 12px 34px rgba(0,0,0,.24),inset 0 0 24px color-mix(in srgb,var(--pomp-accent) 7%,transparent)}
-.pomp-auth-shell:before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--pomp-accent) 30%,transparent);border-radius:17px;pointer-events:none;z-index:-1}
-.pomp-auth-shell:after{content:"";position:absolute;left:16%;right:16%;top:-1px;height:2px;background:var(--pomp-accent);box-shadow:0 0 12px 2px var(--pomp-accent);pointer-events:none}
-.pomp-welcome{margin:0 auto 16px;padding:0 8px;text-align:center;background:transparent;border:0;box-shadow:none}
-.pomp-greeting{font-size:25px;font-weight:900;line-height:1.5;color:var(--text-color,#fff);margin-bottom:2px}
-.pomp-greeting-sub{font-size:13px;font-weight:700;color:var(--text-color-secondary,#c5c5c5);line-height:1.8}
-.pomp-greeting-brand{font-size:clamp(16px,4.2vw,20px);font-weight:900;letter-spacing:.25px;color:var(--pomp-accent);text-shadow:0 0 10px color-mix(in srgb,var(--pomp-accent) 32%,transparent);line-height:1.9;direction:ltr}
-.pomp-greeting-end{font-size:15px;font-weight:800;color:var(--text-color,#fff);line-height:1.8}
-#login .setting-section{position:absolute;top:10px;left:10px;z-index:4}
-#login form.ant-form{width:100%;max-width:440px;margin:0 auto}
-#login .ant-form-item{margin-bottom:13px}
-#login input.ant-input{min-height:48px;border-radius:12px!important;border-color:var(--border-color,rgba(255,255,255,.18))!important;background:color-mix(in srgb,var(--component-background,#111) 82%,#000)!important;color:var(--text-color,#fff)!important}
-#login input.ant-input:focus{border-color:var(--pomp-accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--pomp-accent) 18%,transparent)!important}
-#login .ant-btn-primary-login{min-height:50px;border-radius:12px!important;background:var(--pomp-accent)!important;border-color:var(--pomp-accent)!important;box-shadow:0 0 16px color-mix(in srgb,var(--pomp-accent) 38%,transparent)}
-#login .wave-btn-bg{border-radius:12px;overflow:hidden}
-@keyframes pomp-ecg{0%{stroke-dashoffset:460}100%{stroke-dashoffset:-460}}
-@keyframes pomp-heart-beat{0%,100%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.12)}56%{transform:scale(1)}}
-@media(max-width:380px){.pomp-auth-shell{padding:20px 12px 16px;border-radius:17px}.pomp-heart-live{height:62px}}
-@media(prefers-reduced-motion:reduce){.pomp-heart-trace,.pomp-heart-core{animation:none!important}}
-.pomp-social-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px auto 4px;position:relative;z-index:1;width:100%;max-width:410px}
-.pomp-social-links a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:9px 5px;border:1px solid var(--border-color,rgba(255,255,255,.13));border-radius:10px;background:var(--component-background,rgba(255,255,255,.035));color:var(--text-color,#fff)!important;text-decoration:none!important;box-shadow:inset 0 1px rgba(255,255,255,.04);transition:transform .2s,border-color .2s,box-shadow .2s}
-
-.pomp-social-links a:hover{transform:translateY(-2px);border-color:rgba(220,20,60,.55);box-shadow:0 5px 16px rgba(0,0,0,.16)}
-.pomp-social-links a>span{font-size:16px;color:var(--primary-color,#dc143c);line-height:1.1}
-.pomp-social-links b{font-size:10px;white-space:nowrap}
-.pomp-social-links small{font-size:8px;opacity:.72;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow-wrap:anywhere;text-align:center}
-
-@keyframes pomp-heart-beat{0%,100%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.12)}56%{transform:scale(1)}}
-
-@keyframes pomp-social-float{0%,100%{translate:0 0}50%{translate:0 -3px}}
-@media(max-width:380px){.pomp-login-heart{padding:3px 0}.pomp-heart-live{height:86px}.pomp-auth-shell{padding:20px 12px 16px}.pomp-social-links{gap:5px}.pomp-social-links a{padding:9px 3px}.pomp-social-links b{font-size:10px}.pomp-social-links small{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.pomp-heart-trace,.pomp-heart-core,.pomp-social-links a{animation:none!important}}
-
-/* Match the POMP NET dashboard identity exactly: obsidian + crimson ECG. */
-.login-app{
-  --pomp-accent:#dc143c;
-  --primary-color:#dc143c;
-  --pomp-brand-bg:#10070b;
-  --pomp-brand-surface:#170a12;
-  background:
-    radial-gradient(ellipse at 50% 12%,rgba(220,20,60,.19),transparent 44%),
-    radial-gradient(ellipse at 10% 70%,rgba(75,35,90,.16),transparent 40%),
-    #08090d;
-}
-.login-app .waves-inner-header{
-  background:radial-gradient(ellipse at 50% 30%,rgba(220,20,60,.22),transparent 68%);
-}
-.login-app .pomp-auth-shell{
-  border-color:rgba(220,20,60,.72);
-  background:linear-gradient(155deg,#170a12,#0b090d 78%);
-  box-shadow:0 0 0 1px rgba(220,20,60,.18),0 12px 34px rgba(0,0,0,.32),inset 0 0 24px rgba(220,20,60,.08);
-}
-.login-app #login input.ant-input:focus{
-  border-color:#ff3157!important;
-  box-shadow:0 0 0 2px rgba(220,20,60,.22)!important;
-}
-.login-app #login .ant-btn-primary-login{
-  background:linear-gradient(135deg,#dc143c,#a90d2e)!important;
-  border-color:#dc143c!important;
-  box-shadow:0 0 18px rgba(220,20,60,.42);
-}
-.login-app .pomp-heart-trace{stroke:#ff3157;filter:drop-shadow(0 0 7px rgba(255,49,87,.95))}
-.login-app .pomp-heart-core{fill:#dc143c;filter:drop-shadow(0 0 12px rgba(255,49,87,.85))}
-.login-app .pomp-shield-outline{stroke:#ff3157;filter:drop-shadow(0 0 9px rgba(255,49,87,.9))}
-.login-app .pomp-greeting-brand{color:#ff526f;text-shadow:0 0 12px rgba(220,20,60,.5)}
-.login-app .pomp-credit-line{background:#dc143c;box-shadow:0 0 10px rgba(220,20,60,.8)}
+/* The login form below follows the original 3x-ui v2.9.4 template and API flow.
+   POMP NET styling is intentionally limited to branding and compact sizing. */
+.login-app{min-height:100vh;background:radial-gradient(ellipse at 50% 8%,rgba(220,20,60,.13),transparent 48%),#08090d}
+.login-app .waves-header{opacity:.18}
+.login-app .waves-inner-header{background:radial-gradient(ellipse at 50% 30%,rgba(220,20,60,.18),transparent 68%)}
+.login-app #login{width:min(100%,410px);max-width:410px;flex:0 0 min(100%,410px);padding:0 12px}
+.login-app .h-100{min-height:100vh;height:auto!important;padding:18px 0}
+.login-app .pomp-login-brand{margin:0 auto 8px;text-align:center;color:#fff;font-size:clamp(17px,4.6vw,23px);font-weight:900;letter-spacing:.3px;direction:ltr;text-shadow:0 0 14px rgba(220,20,60,.38)}
+.login-app .pomp-login-mark{width:min(100%,300px);height:34px;margin:0 auto 4px;display:block}
+.login-app .pomp-login-mark path{fill:none;stroke:#dc143c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:390;animation:pomp-login-trace 3s linear infinite;filter:drop-shadow(0 0 4px rgba(220,20,60,.8))}
+@keyframes pomp-login-trace{from{stroke-dashoffset:390}to{stroke-dashoffset:-390}}
+.login-app .pomp-login-panel{padding:16px 16px 12px;border:1px solid rgba(220,20,60,.38);border-radius:16px;background:linear-gradient(155deg,rgba(30,12,20,.96),rgba(12,10,14,.98));box-shadow:0 8px 26px rgba(0,0,0,.24),inset 0 0 18px rgba(220,20,60,.045)}
+.login-app .title.headline{margin:0 0 14px;font-size:20px;line-height:1.45;text-align:center}
+.login-app #login .setting-section{position:absolute;top:8px;left:8px;z-index:4}
+.login-app .setting-section .ant-btn{width:30px;height:30px;min-width:30px;font-size:13px}
+.login-app #login form.ant-form{width:100%;max-width:100%;margin:0 auto}
+.login-app #login .ant-form-item{margin-bottom:9px}
+.login-app #login .ant-input,.login-app #login .ant-input-affix-wrapper{min-height:42px;border-radius:9px!important}
+.login-app #login .ant-input-affix-wrapper .ant-input{min-height:30px}
+.login-app #login .ant-btn-primary-login{min-height:43px;height:43px;padding:0 26px;border-radius:9px!important;background:linear-gradient(135deg,#dc143c,#a90d2e)!important;border-color:#dc143c!important;box-shadow:0 0 12px rgba(220,20,60,.28)}
+.login-app #login .wave-btn-bg{height:43px!important;border-radius:9px;overflow:hidden}
+.login-app .pomp-login-error{margin:0 0 10px}
+.login-app .pomp-social-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px auto 0;max-width:410px}
+.login-app .pomp-social-links a{display:flex;align-items:center;gap:5px;padding:5px 8px;border:1px solid rgba(220,20,60,.2);border-radius:8px;background:rgba(255,255,255,.025);color:var(--text-color,#eee)!important;text-decoration:none!important;font-size:10px;line-height:1.4}
+.login-app .pomp-social-links a small{font-size:9px;opacity:.72;direction:ltr}
+.login-app .pomp-credit{margin:9px auto 0;text-align:center;color:var(--text-color-secondary,#aaa);font-size:10px;line-height:1.7}
+.login-app .pomp-credit strong{display:block;color:var(--text-color,#eee);font-size:10px}
+.login-app .pomp-credit small{display:block;font-size:8px;letter-spacing:1px;direction:ltr;opacity:.7}
+@media(max-width:380px){.login-app #login{padding:0 9px}.login-app .pomp-login-panel{padding:14px 11px 10px}.login-app .title.headline{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.login-app .pomp-login-mark path{animation:none}}
 </style>
 
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' login-app'">
   <transition name="list" appear>
     <a-layout-content class="under min-h-0">
-      <div class="waves-header">
-        <div class="waves-inner-header"></div>
-        <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
-          viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
-          <defs>
-            <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
-          </defs>
-          <g class="parallax">
-            <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(220, 20, 60, 0.10)" />
-            <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(220, 20, 60, 0.10)" />
-            <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(220, 20, 60, 0.10)" />
-            <use xlink:href="#gentle-wave" x="48" y="7" fill="rgba(139, 92, 246, 0.18)" />
-          </g>
-        </svg>
-      </div>
+      <div class="waves-header"><div class="waves-inner-header"></div></div>
       <a-row type="flex" justify="center" align="middle" class="h-100 overflow-y-auto overflow-x-hidden">
-        <a-col :xs="22" :sm="12" :md="10" :lg="8" :xl="6" :xxl="5" id="login" class="my-3rem">
+        <a-col :xs="22" :sm="16" :md="12" :lg="9" :xl="7" :xxl="6" id="login" class="my-3rem">
           <template v-if="!loadingStates.fetched">
-            <div class="text-center">
-              <a-spin size="large" />
-            </div>
+            <div class="text-center"><a-spin size="large" /></div>
           </template>
           <template v-else>
-            <section class="pomp-login-heart" aria-label="POMP NET MOHAMMAD">
-              <div class="pomp-heart-head">
-                <span class="pomp-heart-live" aria-hidden="true">
-                  <svg viewBox="0 0 560 150" role="img" aria-label="نشان امنیت و شبکه POMP NET" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                      <radialGradient id="pomp-globe" cx="50%" cy="35%" r="65%"><stop stop-color="var(--pomp-accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--pomp-accent)" stop-opacity="0"/></radialGradient>
-                      <linearGradient id="pomp-metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--text-color,#fff)" stop-opacity=".85"/><stop offset="1" stop-color="var(--pomp-accent)" stop-opacity=".7"/></linearGradient>
-                    </defs>
-                    <circle cx="280" cy="68" r="68" fill="url(#pomp-globe)" stroke="var(--pomp-accent)" stroke-opacity=".35"/>
-                    <ellipse cx="280" cy="68" rx="38" ry="68" fill="none" stroke="var(--pomp-accent)" stroke-opacity=".35"/>
-                    <ellipse cx="280" cy="68" rx="67" ry="24" fill="none" stroke="var(--pomp-accent)" stroke-opacity=".3"/>
-                    <path d="M214 68H346M280 1V135" stroke="var(--pomp-accent)" stroke-opacity=".2"/>
-                    <g fill="none" stroke="var(--pomp-accent)" stroke-width="2" opacity=".8">
-                      <path d="M10 24h48v102H10zM20 36h28M20 48h28M20 60h18M20 82h28M20 94h18"/>
-                      <path d="M502 24h48v102h-48zM512 36h28M512 48h28M512 60h18M512 82h28M512 94h18"/>
-                      <path d="M58 76H190l15-13 12 27 14-50 17 70 14-34h18M370 76h18l14-13 12 27 14-50 17 70 14-34h103"/>
-                    </g>
-                    <path class="pomp-shield-outline" d="M280 24l34 13v29c0 25-16 42-34 53-18-11-34-28-34-53V37z"/>
-                    <path d="M267 64v-8a13 13 0 0 1 26 0v8" fill="none" stroke="var(--text-color,#fff)" stroke-width="4" stroke-linecap="round"/>
-                    <rect x="263" y="62" width="34" height="27" rx="6" fill="var(--pomp-accent)" stroke="var(--text-color,#fff)" stroke-opacity=".8"/>
-                    <circle cx="280" cy="74" r="3" fill="#fff"/><path d="M280 77v5" stroke="#fff" stroke-width="2"/>
-                    <path class="pomp-heart-trace" d="M4 130H140l15-8 12 16 15-30 17 42 15-20h40M320 130h40l15-8 12 16 15-30 17 42 15-20h126"/>
-                  </svg>
-                </span>
-              </div>
-            </section>
             <div class="pomp-login-brand">💎 POMP NET MOHAMMAD ⚡</div>
-            <section class="pomp-auth-shell" aria-label="ورود امن به پنل">
-            <section class="pomp-welcome" dir="rtl" aria-label="خوش‌آمدگویی">
-              <div class="pomp-greeting">سلام</div>
-              <div class="pomp-greeting-sub">به پنل اختصاصی</div>
-              <div class="pomp-greeting-brand">💎 POMP NET MOHAMMAD ⚡</div>
-              <div class="pomp-greeting-end">خوش آمدید</div>
-            </section>
-            <div class="setting-section">
-              <a-popover :overlay-class-name="themeSwitcher.currentTheme" title='{{ i18n "menu.settings" }}'
-                placement="bottomRight" trigger="click">
-                <template slot="content">
-                  <a-space direction="vertical" :size="10">
-                    <a-theme-switch-login></a-theme-switch-login>
-                    <span>{{ i18n "pages.settings.language" }}</span>
-                    <a-select ref="selectLang" class="w-100" v-model="lang" @change="LanguageManager.setLanguage(lang)"
-                      :dropdown-class-name="themeSwitcher.currentTheme">
-                      <a-select-option :value="l.value" label="English" v-for="l in LanguageManager.supportedLanguages">
-                        <span role="img" aria-label="l.name" v-text="l.icon"></span>
-                        &nbsp;&nbsp;<span v-text="l.name"></span>
-                      </a-select-option>
-                    </a-select>
-                  </a-space>
-                </template>
-                <a-button shape="circle" icon="setting"></a-button>
-              </a-popover>
+            <svg class="pomp-login-mark" viewBox="0 0 320 40" aria-hidden="true">
+              <path d="M2 20h82l10-7 9 14 12-25 14 36 12-18h44l10-7 9 14 12-25 14 36 12-18h78"/>
+            </svg>
+            <div class="pomp-login-panel">
+              <div class="setting-section">
+                <a-popover :overlay-class-name="themeSwitcher.currentTheme" title='{{ i18n "menu.settings" }}'
+                  placement="bottomRight" trigger="click">
+                  <template slot="content">
+                    <a-space direction="vertical" :size="10">
+                      <a-theme-switch-login></a-theme-switch-login>
+                      <span>{{ i18n "pages.settings.language" }}</span>
+                      <a-select ref="selectLang" class="w-100" v-model="lang" @change="LanguageManager.setLanguage(lang)"
+                        :dropdown-class-name="themeSwitcher.currentTheme">
+                        <a-select-option :value="l.value" label="English" v-for="l in LanguageManager.supportedLanguages">
+                          <span role="img" aria-label="l.name" v-text="l.icon"></span>
+                          &nbsp;&nbsp;<span v-text="l.name"></span>
+                        </a-select-option>
+                      </a-select>
+                    </a-space>
+                  </template>
+                  <a-button size="small" shape="circle" icon="setting"></a-button>
+                </a-popover>
+              </div>
+              <a-row type="flex" justify="center">
+                <a-col :style="{ width: '100%' }">
+                  <h2 class="title headline zoom">
+                    <span class="words-wrapper">
+                      <b class="is-visible">{{ i18n "pages.login.hello" }}</b>
+                      <b>{{ i18n "pages.login.title" }}</b>
+                    </span>
+                  </h2>
+                </a-col>
+              </a-row>
+              <a-row type="flex" justify="center">
+                <a-col span="24">
+                  <a-alert v-if="loginError" class="pomp-login-error" type="error" show-icon :message="loginError" />
+                  <a-form @submit.prevent="login">
+                    <a-space direction="vertical" size="small" class="w-100">
+                      <a-form-item>
+                        <a-input autocomplete="username" name="username" v-model.trim="user.username"
+                          placeholder='{{ i18n "username" }}' autofocus required>
+                          <a-icon slot="prefix" type="user" class="fs-1rem"></a-icon>
+                        </a-input>
+                      </a-form-item>
+                      <a-form-item>
+                        <a-input-password autocomplete="current-password" name="password" v-model.trim="user.password"
+                          placeholder='{{ i18n "password" }}' required>
+                          <a-icon slot="prefix" type="lock" class="fs-1rem"></a-icon>
+                        </a-input-password>
+                      </a-form-item>
+                      <a-form-item v-if="twoFactorEnable">
+                        <a-input autocomplete="one-time-code" name="twoFactorCode" v-model.trim="user.twoFactorCode"
+                          placeholder='{{ i18n "twoFactorCode" }}' required>
+                          <a-icon slot="prefix" type="key" class="fs-1rem"></a-icon>
+                        </a-input>
+                      </a-form-item>
+                      <a-form-item>
+                        <a-row justify="center" class="centered">
+                          <div class="wave-btn-bg wave-btn-bg-cl h-50px mt-1rem"
+                            :style="loadingStates.spinning ? 'width: 52px' : 'display: inline-block'">
+                            <a-button class="ant-btn-primary-login" type="primary" :loading="loadingStates.spinning"
+                              :icon="loadingStates.spinning ? 'poweroff' : undefined" html-type="submit">
+                              [[ loadingStates.spinning ? '' : '{{ i18n "login" }}' ]]
+                            </a-button>
+                          </div>
+                        </a-row>
+                      </a-form-item>
+                    </a-space>
+                  </a-form>
+                </a-col>
+              </a-row>
             </div>
-            <a-row type="flex" justify="center">
-              <a-col span="24">
-                <a-alert v-if="loginError" type="error" show-icon :message="loginError" class="mb-10" />
-                <a-alert v-if="loginNotice" type="warning" show-icon :message="loginNotice" class="mb-10" />
-                <a-form @submit.prevent="login">
-                  <a-space direction="vertical" size="middle">
-                    <a-form-item>
-                      <a-input autocomplete="username" name="username" v-model.trim="user.username"
-                        placeholder='{{ i18n "username" }}' autofocus required>
-                        <a-icon slot="prefix" type="user" class="fs-1rem"></a-icon>
-                      </a-input>
-                    </a-form-item>
-                    <a-form-item>
-                      <a-input-password autocomplete="current-password" name="password" v-model.trim="user.password"
-                        placeholder='{{ i18n "password" }}' required>
-                        <a-icon slot="prefix" type="lock" class="fs-1rem"></a-icon>
-                      </a-input-password>
-                    </a-form-item>
-                    <a-form-item v-if="twoFactorEnable">
-                      <a-input autocomplete="one-time-code" name="twoFactorCode" v-model.trim="user.twoFactorCode"
-                        placeholder='{{ i18n "twoFactorCode" }}' required>
-                        <a-icon slot="prefix" type="key" class="fs-1rem"></a-icon>
-                      </a-input>
-                    </a-form-item>
-                    <a-form-item>
-                      <a-row justify="center" class="centered">
-                        <div class="wave-btn-bg wave-btn-bg-cl h-50px mt-1rem"
-                          :style="loadingStates.spinning ? 'width: 52px' : 'display: inline-block'">
-                          <a-button class="ant-btn-primary-login" type="primary" :loading="loadingStates.spinning"
-                            :icon="loadingStates.spinning ? 'poweroff' : undefined" html-type="submit">
-                            [[ loadingStates.spinning ? '' : '{{ i18n "login" }}' ]]
-                          </a-button>
-                        </div>
-                      </a-row>
-                    </a-form-item>
-                  </a-space>
-                </a-form>
-              </a-col>
-            </a-row>
-            </section>
-            <section class="pomp-social-links" aria-label="راه‌های ارتباطی و پشتیبانی رسمی">
-              <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer"><span>◉</span><b>پشتیبانی</b><small dir="ltr">@NovaTunneli</small></a>
-              <a href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer"><span>✈</span><b>کانال رسمی</b><small dir="ltr">@pompnet</small></a>
-              <a href="https://t.me/pompnett" target="_blank" rel="noopener noreferrer"><span>♧</span><b>گروه کاربران</b><small dir="ltr">@pompnett</small></a>
-              <a href="https://instagram.com/mohammad_panel_pomp_net" target="_blank" rel="noopener noreferrer"><span>◎</span><b>اینستاگرام</b><small dir="ltr">@mohammad_panel_pomp_net</small></a>
-              <a href="https://youtube.com/@pompnetmohammad_m" target="_blank" rel="noopener noreferrer"><span>▶</span><b>یوتیوب</b><small dir="ltr">@pompnetmohammad_m</small></a>
+            <section class="pomp-social-links" aria-label="POMP NET support">
+              <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer">پشتیبانی <small>@NovaTunneli</small></a>
+              <a href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer">کانال <small>@pompnet</small></a>
+              <a href="https://t.me/pompnett" target="_blank" rel="noopener noreferrer">گروه <small>@pompnett</small></a>
             </section>
             <footer class="pomp-credit" dir="rtl">
-              <span class="pomp-credit-line"></span>
-              <strong>✦ کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD ✦</strong>
-              <small>💎 NETWORK · AUTOMATION · DIGITAL ENGINEERING</small>
+              <strong>کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD</strong>
+              <small>NETWORK · AUTOMATION · DIGITAL ENGINEERING</small>
             </footer>
           </template>
         </a-col>
@@ -244,18 +141,10 @@
     el: '#app',
     data: {
       themeSwitcher,
-      loadingStates: {
-        fetched: false,
-        spinning: false
-      },
-      user: {
-        username: "",
-        password: "",
-        twoFactorCode: ""
-      },
+      loadingStates: { fetched: false, spinning: false },
+      user: { username: "", password: "", twoFactorCode: "" },
       twoFactorEnable: false,
       loginError: "",
-      loginNotice: "",
       lang: "",
       animationStarted: false
     },
@@ -274,9 +163,9 @@
             location.href = basePath + 'panel/';
             return;
           }
-          this.loginError = (msg && msg.msg) || "ورود انجام نشد؛ نام کاربری، رمز عبور و کد دومرحله‌ای را بررسی کنید.";
+          this.loginError = (msg && msg.msg) || "ورود ناموفق بود؛ اطلاعات ورود را بررسی کنید.";
         } catch (error) {
-          this.loginError = "ارتباط با سرور برقرار نشد. اتصال را بررسی کنید و دوباره تلاش کنید.";
+          this.loginError = "ارتباط با سرور برقرار نشد؛ اتصال را بررسی و دوباره تلاش کنید.";
         } finally {
           this.loadingStates.spinning = false;
         }
@@ -286,35 +175,28 @@
           const msg = await HttpUtil.post('/getTwoFactorEnable');
           if (msg && msg.success) {
             this.twoFactorEnable = Boolean(msg.obj);
-            this.loginNotice = "";
-            this.$nextTick(() => {
-              if (!this.animationStarted) {
-                this.animationStarted = true;
-                this.initHeadline();
-              }
-            });
             return this.twoFactorEnable;
           }
-          this.loginNotice = (msg && msg.msg) || "وضعیت ورود دومرحله‌ای دریافت نشد؛ اگر ورود دومرحله‌ای فعال است، کد آن را وارد کنید.";
           return false;
         } catch (error) {
-          this.loginNotice = "دریافت تنظیمات ورود با مشکل شبکه روبه‌رو شد. در صورت فعال بودن ورود دومرحله‌ای، کد را وارد کنید.";
           return false;
         } finally {
           this.loadingStates.fetched = true;
+          this.$nextTick(() => {
+            if (!this.animationStarted) {
+              this.animationStarted = true;
+              this.initHeadline();
+            }
+          });
         }
       },
       initHeadline() {
         const animationDelay = 2000;
         const rootEl = this.$el instanceof Element ? this.$el : document.getElementById('app');
-        if (!rootEl || typeof rootEl.querySelectorAll !== 'function') {
-          return;
-        }
-        const headlines = rootEl.querySelectorAll('.headline');
-        headlines.forEach((headline) => {
+        if (!rootEl || typeof rootEl.querySelectorAll !== 'function') return;
+        rootEl.querySelectorAll('.headline').forEach(headline => {
           const first = headline.querySelector('.is-visible');
-          if (!first) return;
-          setTimeout(() => this.hideWord(first, animationDelay), animationDelay);
+          if (first) setTimeout(() => this.hideWord(first, animationDelay), animationDelay);
         });
       },
       hideWord(word, delay) {
@@ -331,87 +213,7 @@
         newWord.classList.remove('is-hidden');
         newWord.classList.add('is-visible');
       }
-    },
+    }
   });
-
-  const pm_input_selector = 'input.ant-input, textarea.ant-input';
-  const pm_strip_props = [
-    'background',
-    'background-color',
-    'background-image',
-    'color'
-  ];
-
-  const pm_observed_forms = new WeakSet();
-
-  function pm_strip_inline(el) {
-    if (!el || el.nodeType !== 1 || !el.matches?.(pm_input_selector)) return;
-
-    let did_change = false;
-    for (const prop of pm_strip_props) {
-      if (el.style.getPropertyValue(prop)) {
-        el.style.removeProperty(prop);
-        did_change = true;
-      }
-    }
-
-    if (did_change && el.style.length === 0) {
-      el.removeAttribute('style');
-    }
-  }
-
-  function pm_attach_observer(form) {
-    if (pm_observed_forms.has(form)) return;
-    pm_observed_forms.add(form);
-
-    form.querySelectorAll(pm_input_selector).forEach(pm_strip_inline);
-
-    const pm_mo = new MutationObserver(mutations => {
-      for (const m of mutations) {
-        if (m.type === 'attributes') {
-          pm_strip_inline(m.target);
-        } else if (m.type === 'childList') {
-          for (const n of m.addedNodes) {
-            if (n.nodeType !== 1) continue;
-            if (n.matches?.(pm_input_selector)) pm_strip_inline(n);
-            n.querySelectorAll?.(pm_input_selector).forEach(pm_strip_inline);
-          }
-        }
-      }
-    });
-
-    pm_mo.observe(form, {
-      attributes: true,
-      attributeFilter: ['style'],
-      childList: true,
-      subtree: true
-    });
-  }
-
-  function pm_init() {
-    document.querySelectorAll('form.ant-form').forEach(pm_attach_observer);
-    const pm_host = document.getElementById('login') || document.body;
-    const pm_wait_for_forms = new MutationObserver(mutations => {
-      for (const m of mutations) {
-        for (const n of m.addedNodes) {
-          if (n.nodeType !== 1) continue;
-          if (n.matches?.('form.ant-form')) pm_attach_observer(n);
-          n.querySelectorAll?.('form.ant-form').forEach(pm_attach_observer);
-        }
-      }
-    });
-    pm_wait_for_forms.observe(pm_host, {
-      childList: true,
-      subtree: true
-    });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', pm_init, {
-      once: true
-    });
-  } else {
-    pm_init();
-  }
 </script>
 {{ template "page/body_end" .}}
