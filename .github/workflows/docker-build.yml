@@ -56,6 +56,17 @@ jobs:
           grep -Fq 'autocomplete="current-password"' login.html
           grep -Fq 'v-if="twoFactorEnable"' login.html
           grep -Fq 'pomp-login-trace' login.html
+          grep -Fq 'pomp-welcome' login.html
+          grep -Fq 'سلام' login.html
+          grep -Fq 'به پنل اختصاصی' login.html
+          grep -Fq 'خوش آمدید' login.html
+          grep -Fq 'document.title = "💎 POMP NET MOHAMMAD ⚡"' login.html
+          grep -Fq 'https://t.me/NovaTunneli' login.html
+          grep -Fq 'https://t.me/pompnet' login.html
+          grep -Fq 'https://t.me/pompnett' login.html
+          grep -Fq 'https://instagram.com/mohammad_panel_pomp_net' login.html
+          grep -Fq 'https://youtube.com/@pompnetmohammad_m' login.html
+          grep -Fq 'کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD' login.html
           grep -Fq '.ant-menu-item' index.html
           grep -Fq '.ant-card-body{padding:12px}' index.html
           grep -Fq 'POMP_NET_ADMIN' SETUP-FA.md
