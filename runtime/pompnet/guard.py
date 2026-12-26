@@ -20,7 +20,7 @@ checks (each independent, each with its own failure counter):
 import os, sys, time, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
-import settings as S, inbound as IB, render, xraytpl as XT, speed as SP
+import settings as S, inbound as IB, render, xraytpl as XT, speed as SP, xhttp as XH
 
 FAST = turbo()
 TICK = 5 if FAST else 8
@@ -82,6 +82,7 @@ def check_ports():
     if bad("panel", port_open(PANEL_PORT)): reload_xui("panel not answering")
     if bad("sub", port_open(SUB_PORT)): reload_xui("subscription not answering")
     if bad("xray", port_open(WS_PORT)): restart_xray("xray inbound not answering")
+    if bad("xhttp", port_open(XHTTP_PORT)): restart_xray("xhttp inbound not answering")
     if bad("nginx", port_open(PUBLIC_PORT)): restart("nginx", "public port down")
     if bad("helper", port_open(HELPER_PORT)): restart("jx-helper", "helper down")
 
@@ -140,14 +141,17 @@ def check_config():
     with c:
         ch1 = S.ensure(c, st["base"], dom)
         iid, ch2 = IB.ensure(c, dom, st["ws"], FAST, st.get("clients"))
-        ch2 = XT.ensure(c, FAST) or ch2       # speed template (DNS, IPv4, QUIC block, policy) stays in place
+        xhttp_id, xhttp_path, xhttp_changed = XH.ensure(c, dom, st.get("xhttp_path") or "/pomp-xhttp")
+        ch2 = XT.ensure(c, FAST) or ch2 or xhttp_changed       # speed template (DNS, IPv4, QUIC block, policy) stays in place
         snap = IB.snapshot(c, iid)
     c.close()
     if snap and snap != st.get("clients"):
         st["clients"] = snap
         save_state(st)
-    if dom != st.get("domain") or iid != st.get("inbound_id"):
+    if dom != st.get("domain") or iid != st.get("inbound_id") or xhttp_id != st.get("xhttp_inbound_id") or xhttp_path != st.get("xhttp_path"):
         st["domain"] = dom
+        st["xhttp_inbound_id"] = xhttp_id
+        st["xhttp_path"] = xhttp_path
         old = st.get("inbound_id")
         st["inbound_id"] = iid
         save_state(st)
