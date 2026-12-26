@@ -45,7 +45,15 @@ def ensure(c, dom, preferred_path=DEFAULT_PATH):
         if row[2] != REMARK: fix["remark"] = REMARK
         if row[3] != TAG: fix["tag"] = TAG
         if (row[4] or "") != "127.0.0.1": fix["listen"] = "127.0.0.1"
-        if int(row[5] or 0) != PORT: fix["port"] = PORT
+        if int(row[5] or 0) != PORT:
+            conflict = c.execute(
+                "SELECT id FROM inbounds WHERE port=? AND id<>? AND enable=1 AND listen IN ('127.0.0.1','','0.0.0.0') LIMIT 1",
+                (PORT, iid)
+            ).fetchone()
+            if conflict:
+                raise RuntimeError("POMP NET XHTTP port %s conflicts with inbound %s; preserving both database rows" %
+                                   (PORT, conflict[0]))
+            fix["port"] = PORT
         if row[6] != "vless": fix["protocol"] = "vless"
         encoded = json.dumps(ss, ensure_ascii=False)
         if encoded != (row[1] or ""): fix["stream_settings"] = encoded
