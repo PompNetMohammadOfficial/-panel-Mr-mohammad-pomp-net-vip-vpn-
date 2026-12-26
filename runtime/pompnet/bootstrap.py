@@ -100,10 +100,12 @@ def main():
         S.ensure(c, base, dom)
         XT.ensure(c, fast)
         iid, _ = IB.ensure(c, dom, ws, fast, st.get("clients"))
+        sub_path = get_setting(c, "subPath", "/sub/") or "/sub/"
         snap = IB.snapshot(c, iid)
         if snap: st["clients"] = snap
     c.close()
     st["inbound_id"] = iid
+    st["sub_path"] = sub_path
     save_state(st)
 
     # 4) nginx + runtime files
