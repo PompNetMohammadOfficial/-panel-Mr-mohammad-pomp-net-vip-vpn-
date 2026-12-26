@@ -42,6 +42,8 @@ jobs:
           grep -Fq 'pomp-login-brand' login.html
           grep -Fq 'pomp-auth-shell' login.html
           grep -Fq 'pomp-heart-trace' login.html
+          grep -Fq 'pomp-dashboard-heartbeat' index.html
+          grep -Fq 'pomp-dashboard-trace' index.html
           grep -Fq 'animation:pomp-ecg' login.html
           python3 - <<'PY'
           from pathlib import Path
@@ -139,10 +141,22 @@ jobs:
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
             http://127.0.0.1:8080/ci-panel/login)
           printf '%s\n' "$auth_response" | jq -e '.success == true' >/dev/null
-          dashboard_code=$(curl --max-time 10 -sS -b /tmp/pomp-cookies -o /tmp/pomp-dashboard.html -w '%{http_code}' \
-            http://127.0.0.1:8080/ci-panel/panel/)
-          [ "$dashboard_code" = "200" ]
+          dashboard_code=""
+          for attempt in $(seq 1 8); do
+            dashboard_code=$(curl --connect-timeout 3 --max-time 15 -sS -b /tmp/pomp-cookies -o /tmp/pomp-dashboard.html -w '%{http_code}' \
+              http://127.0.0.1:8080/ci-panel/panel/ 2>/tmp/pomp-dashboard-curl.err || true)
+            [ "$dashboard_code" = "200" ] && break
+            sleep 2
+          done
+          if [ "$dashboard_code" != "200" ]; then
+            echo "Dashboard request failed after retries (HTTP ${dashboard_code:-no-response})"
+            cat /tmp/pomp-dashboard-curl.err || true
+            docker logs pomp-smoke || true
+            exit 1
+          fi
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html
+          grep -q 'pomp-dashboard-heartbeat' /tmp/pomp-dashboard.html
+          grep -q 'pomp-dashboard-trace' /tmp/pomp-dashboard.html
 
           status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
