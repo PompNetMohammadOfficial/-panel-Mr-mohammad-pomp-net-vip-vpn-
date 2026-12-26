@@ -122,12 +122,15 @@ jobs:
           sub_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(settings,'$.clients[0].subId') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ -n "$sub_id" ]
-          sub_html=$(curl --max-time 10 -sS -H 'Accept: text/html' "http://127.0.0.1:8080/sub/$sub_id")
-          printf '%s' "$sub_html" | grep -q 'POMP NET MOHAMMAD'
+          curl --max-time 10 -fsS -H 'Accept: text/html' -o /tmp/pomp-sub-page.html "http://127.0.0.1:8080/sub/$sub_id"
+          grep -q 'POMP NET MOHAMMAD' /tmp/pomp-sub-page.html
           sub_code=$(curl --max-time 10 -sS -o /tmp/pomp-sub.txt -w '%{http_code}' \
             -H 'Accept: text/plain' "http://127.0.0.1:8080/sub/$sub_id")
           [ "$sub_code" = "200" ]
-          grep -q 'vless://' /tmp/pomp-sub.txt
+          if ! grep -q 'vless://' /tmp/pomp-sub.txt; then
+            base64 -d /tmp/pomp-sub.txt > /tmp/pomp-sub-decoded.txt
+            grep -q 'vless://' /tmp/pomp-sub-decoded.txt
+          fi
 
           docker exec -e PYTHONPATH=/opt/pompnet -e PORT_INTERNAL=8080 -e JX_DOMAIN=ci.example pomp-smoke \
             python3 -c "from speed import ws_handshake; assert ws_handshake(8080, '/pomp-ws', 'ci.example') is not None"
