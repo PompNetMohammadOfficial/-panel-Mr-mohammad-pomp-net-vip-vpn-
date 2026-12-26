@@ -2,7 +2,7 @@
 user root;
 worker_processes @@WPROC@@;
 worker_rlimit_nofile 65535;
-pid /run/pompnet/nginx.pid;
+pid /run/jinx/nginx.pid;
 error_log /dev/stdout error;
 
 events {
@@ -81,6 +81,7 @@ http {
         # ---------- health (Railway healthcheck) ----------
         location = /jx-check { alias /opt/pompnet/jx-check.html; default_type text/html; charset utf-8; add_header Cache-Control "no-store" always; }
         location = /jx-health { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
+        location = /healthz { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
         location = /jx-status { proxy_pass http://jx_help/status; proxy_set_header Connection ""; default_type text/plain; }
 
         # ---------- VLESS over WebSocket ----------
