@@ -4,7 +4,7 @@
 
 <img src="./emblem.svg" alt="POMP NET MOHAMMAD emblem" width="150"/>
 
-# POMP NET MOHAMMAD
+# 💎 POMP NET MOHAMMAD ⚡
 
 **NETWORK · AUTOMATION · DIGITAL ENGINEERING**
 
