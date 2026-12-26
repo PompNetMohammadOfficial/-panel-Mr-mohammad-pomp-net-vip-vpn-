@@ -99,7 +99,7 @@ http {
         }
 
         # ---------- subscription ----------
-        location ^~ /sub/ {
+        location ^~ @@SUBPATH@@/ {
             if ($jx_html) { rewrite ^ /__jx_subpage last; }
             gzip off;
             # through the helper (tunes links for speed); if it is ever down, straight to the sub server
