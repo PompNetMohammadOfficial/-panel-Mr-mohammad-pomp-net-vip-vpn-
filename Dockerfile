@@ -52,7 +52,7 @@ RUN set -eux; \
     printf '#!/command/with-contenv sh\nulimit -n "$(ulimit -Hn 2>/dev/null || echo 65535)" 2>/dev/null || true\nexec nginx -c /run/jinx/nginx.conf -g "daemon off;" 2>&1\n' > "$D/nginx/run"; \
     printf '#!/command/with-contenv sh\nexec python3 /opt/pompnet/helper.py 2>&1\n' > "$D/jx-helper/run"; \
     printf '#!/command/with-contenv sh\nexec python3 /opt/pompnet/guard.py 2>&1\n' > "$D/jx-guard/run"; \
-    chmod 755 "$D"/*/run; \
+    chmod 755 "$D/jx-init/up" "$D"/*/run /app/x-ui /usr/bin/x-ui; \
     python3 -m py_compile /opt/pompnet/*.py; rm -rf /opt/pompnet/__pycache__; \
     python3 -c "import sys; sys.path.insert(0,'/opt/pompnet'); import segno, bootstrap, guard, helper, xhttp"; \
     nginx -v; test -x /app/x-ui; test -x /usr/bin/x-ui
