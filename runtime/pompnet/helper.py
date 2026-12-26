@@ -136,6 +136,7 @@ class H(BaseHTTPRequestHandler):
                     ("panel", port_open(PANEL_PORT)),
                     ("subscription", port_open(SUB_PORT)),
                     ("xray", port_open(WS_PORT)),
+                    ("xhttp", port_open(XHTTP_PORT)),
                     ("database", integrity_ok()),
                     ("domain", bool(domain(st))),
                     ("panel files", panel_assets_ok(st) is not False),
@@ -152,7 +153,7 @@ class H(BaseHTTPRequestHandler):
                         lines.append("memory        %d%% of %d MB" % (sp["mem_used"] * 100 // sp["mem_limit"], sp["mem_limit"] >> 20))
                 lines += ["region        %s" % (region() or "unknown"), "turbo         %s" % ("ON" if turbo() else "off"),
                           "inbound id    %s" % st.get("inbound_id", "-"),
-                          "nginx mode    %s" % ("safe" if st.get("nginx_safe") else "tuned"), "build         jx-11"]
+                          "nginx mode    %s" % ("safe" if st.get("nginx_safe") else "tuned"), "build         POMP-NET-11"]
                 if "deep" in q:
                     lines += selftest(st)
                 return self._send(200, ("\n".join(lines) + "\n").encode(), extra={"Cache-Control": "no-store"})
