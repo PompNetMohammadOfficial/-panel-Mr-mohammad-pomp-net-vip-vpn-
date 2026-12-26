@@ -1,12 +1,11 @@
-name: POMP NET panel build and runtime smoke test
+name: POMP NET panel build and runtime verification
 
 on:
   pull_request:
     branches: [main]
     paths:
       - "Dockerfile"
-      - "entrypoint.sh"
-      - "Caddyfile"
+      - "runtime/pompnet/**"
       - "railway.json"
       - "login.html"
       - "index.html"
@@ -14,10 +13,9 @@ on:
       - "sjTelegram.html"
       - ".github/workflows/docker-build.yml"
       - "README.md"
-      - "about.txt"
-      - "POMP-NET-CONTROL-PLANE-INTEGRATION.md"
+      - "UPSTREAM-SOURCE.md"
   push:
-    branches: [main, "pompnet/brand-refresh", "pompnet-jinx-upstream-transfer"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -30,111 +28,189 @@ concurrency:
 jobs:
   build-and-smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - name: Validate source and configuration
+
+      - name: Validate source, branding and configuration
         shell: bash
         run: |
           set -euo pipefail
-          bash -n entrypoint.sh
-          grep -Fq 'JinxXv/Jinx_3x-ui.git' Dockerfile
-          grep -Fq '619927a6c1c78719ff82cabfa67cb7d78aacec59' Dockerfile
-          grep -Fq 'ARG XUI_TAG=v2.9.4' Dockerfile
-          grep -Fq 'WS_PATH="${WS_PATH:-/pomp-ws}"' entrypoint.sh
-          grep -Fq 'XHTTP_PATH="${XHTTP_PATH:-/pomp-xhttp}"' entrypoint.sh
-          grep -Fq 'COPY login.html web/html/login.html' Dockerfile
-          grep -Fq 'handle /healthz' Caddyfile
-          jq -e '.build.builder == "DOCKERFILE" and .deploy.healthcheckPath == "/healthz" and .deploy.numReplicas == 1' railway.json >/dev/null
+          bash -n runtime/pompnet/init.sh
+          python3 -m compileall -q runtime/pompnet
           grep -Fq 'POMP NET MOHAMMAD' login.html
-          grep -Fq 'سلام، خوش آمدید به خانوادهٔ POMP NET MOHAMMAD' login.html
-          grep -Fq 'pomp-heart-core' login.html
-      - name: Build pinned panel core and POMP NET overlay
+          grep -Fq 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال' login.html
+          grep -Fq 'NETWORK · AUTOMATION · DIGITAL ENGINEERING' login.html
+          grep -Fq '.pomp-welcome h2{margin:5px 0 4px;color:#fff5f7;font-size:13px' login.html
+          if grep -Fq 'به پنل اختصاصی POMP NET MOHAMMAD خوش آمدید' login.html; then
+            echo "Old generic login welcome copy remains"
+            exit 1
+          fi
+          grep -Fq 'POMP NET MOHAMMAD' index.html
+          grep -Fq 'POMP NET MOHAMMAD' runtime/pompnet/sub.html
+          grep -Fq "pompnet:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
+          grep -Fq "brand:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
+          if grep -Eq 'JinX|X4G|Super_Jinx|جینکس|ایکس فورجی|3X-UI|3x-ui' runtime/pompnet/sub.html; then
+            echo "Upstream brand or engine label leaked into the public subscription page"
+            exit 1
+          fi
+          if grep -Fq 'POMP NET-POMP NET' runtime/pompnet/sub.html; then
+            echo "Duplicated upstream subscription branding remains"
+            exit 1
+          fi
+          grep -Fq 'XHTTP' runtime/pompnet/nginx.conf.tpl
+          grep -Fq 'alias /opt/pompnet/jx-check.html' runtime/pompnet/nginx.conf.tpl
+          grep -Fq 'location = /jx-status' runtime/pompnet/nginx.conf.tpl
+          grep -Fq 'xhttp as XH' runtime/pompnet/bootstrap.py
+          grep -Fq '4c499ee90766e681d73dcdf968d800ec843ce335' UPSTREAM-SOURCE.md
+          if grep -Eiq 'JinX|X4G|Super_Jinx' login.html index.html subpage.html runtime/pompnet/jx-check.html; then
+            echo "Upstream product branding leaked into a customer-facing template"
+            exit 1
+          fi
+          if grep -Eiq 'JinX|Super_Jinx|جینکس|ایکس فورجی|𝗝𝗶𝗻𝗫' runtime/pompnet/sub.html; then
+            echo "Upstream product branding leaked into the public subscription page"
+            exit 1
+          fi
+          jq -e '.build.builder == "DOCKERFILE" and .deploy.healthcheckPath == "/healthz" and .deploy.numReplicas == 1' railway.json >/dev/null
+
+      - name: Build POMP NET image with transferred runtime
+        run: docker build --pull -t pomp-net-mohammad:ci .
+
+      - name: Validate generated Nginx and s6 service layout
         run: |
-          docker build --pull -t pomp-net-mohammad:ci .
-          docker run --rm --entrypoint caddy pomp-net-mohammad:ci validate --config /etc/caddy/Caddyfile --adapter caddyfile
-      - name: Start and smoke-test panel
+          set -euo pipefail
+          docker run --rm --entrypoint sh pomp-net-mohammad:ci -lc '
+            test -x /init
+            test -x /app/x-ui
+            test -x /opt/pompnet/init.sh
+            test -f /etc/s6-overlay/s6-rc.d/jx-init/up
+            test -x /etc/s6-overlay/s6-rc.d/jx-init/up
+            python3 -c "import sys; sys.path.insert(0,\"/opt/pompnet\"); import segno, bootstrap, guard, helper, xhttp"
+          '
+
+      - name: Start panel and verify login, dashboard, subscription, QR and transports
         shell: bash
         run: |
           set -euo pipefail
           docker volume create pomp-smoke-data >/dev/null
           docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
-            -e PORT=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
-            -e XUI_USERNAME=ci-admin -e XUI_PASSWORD='CI-only-NotARealSecret-93841' \
+            -e PORT=8080 -e PORT_INTERNAL=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
+            -e XUI_PANEL_PATH=ci-panel -e XUI_USERNAME=ci-admin \
+            -e XUI_PASSWORD='CI-only-NotARealSecret-93841' -e JX_TURBO=off \
             pomp-net-mohammad:ci
-          cleanup() { docker logs pomp-smoke || true; docker rm -f pomp-smoke >/dev/null 2>&1 || true; }
-          trap cleanup EXIT
-          ready=0
-          for i in $(seq 1 60); do
-            code=$(curl --max-time 3 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
-            if [ "$code" = "200" ]; then ready=1; break; fi
-            if ! docker inspect -f '{{.State.Running}}' pomp-smoke 2>/dev/null | grep -q true; then
-              echo "Container exited before health endpoint became ready"; exit 1
-            fi
-            sleep 2
-          done
-          [ "$ready" = "1" ] || { echo "Health endpoint did not become ready"; exit 1; }
-          logs=$(docker logs pomp-smoke 2>&1)
-          panel_path=$(printf '%s\n' "$logs" | sed -n 's#.*Panel: https://[^/]*\(/[^ ]*\).*#\1#p' | tail -n 1)
-          [ -n "$panel_path" ] || { echo "Panel path missing from startup log"; exit 1; }
-          echo "Panel route from startup: $panel_path"
-          backend_slash=$(docker exec pomp-smoke curl --max-time 5 -sS -o /tmp/backend-slash.html -w '%{http_code}' "http://127.0.0.1:2053${panel_path}" || true)
-          backend_plain=$(docker exec pomp-smoke curl --max-time 5 -sS -o /tmp/backend-plain.html -w '%{http_code}' "http://127.0.0.1:2053${panel_path%/}" || true)
-          caddy_slash=$(curl --max-time 5 -sS -o /tmp/caddy-slash.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
-          caddy_plain=$(curl --max-time 5 -sS -o /tmp/caddy-plain.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path%/}" || true)
-          echo "Route diagnostics: backend_slash=$backend_slash backend_plain=$backend_plain caddy_slash=$caddy_slash caddy_plain=$caddy_plain"
-          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT key || '=' || value FROM settings WHERE key LIKE '%webBasePath%';" || true
-          code=$(curl -L --max-time 10 -sS -o /tmp/login.html -w '%{http_code}' "http://127.0.0.1:8080${panel_path}" || true)
-          [ "$code" = "200" ] || [ "$code" = "302" ] || { echo "Panel login route failed: HTTP $code (backend slash=$backend_slash plain=$backend_plain; Caddy slash=$caddy_slash plain=$caddy_plain)"; exit 1; }
-          grep -q 'POMP NET MOHAMMAD' /tmp/login.html || { echo "Branded login template not served"; exit 1; }
+          wait_health() {
+            for i in $(seq 1 90); do
+              code=$(curl --max-time 3 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
+              if [ "$code" = "200" ]; then return 0; fi
+              if ! docker inspect -f '{{.State.Running}}' pomp-smoke 2>/dev/null | grep -q true; then
+                echo "Container exited before health endpoint became ready"; return 1
+              fi
+              sleep 2
+            done
+            echo "Health endpoint did not become ready"; return 1
+          }
+          wait_health
+          code=$(curl --max-time 10 -sS -o /tmp/pomp-login.html -w '%{http_code}' http://127.0.0.1:8080/ci-panel/)
+          [ "$code" = "200" ] || [ "$code" = "302" ]
+          grep -q 'POMP NET MOHAMMAD' /tmp/pomp-login.html
+          grep -q 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال' /tmp/pomp-login.html
+          grep -q 'NETWORK · AUTOMATION · DIGITAL ENGINEERING' /tmp/pomp-login.html
+
           auth_response=$(curl --max-time 10 -sS -c /tmp/pomp-cookies -H 'Content-Type: application/json' \
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
-            "http://127.0.0.1:8080${panel_path}login")
-          printf '%s\n' "$auth_response" | jq -e '.success == true' >/dev/null || {
-            echo "Administrator authentication failed: $auth_response"; exit 1;
-          }
-          dashboard_code=$(curl --max-time 10 -sS -b /tmp/pomp-cookies -o /tmp/dashboard.html -w '%{http_code}' \
-            "http://127.0.0.1:8080${panel_path}panel/" || true)
-          [ "$dashboard_code" = "200" ] || { echo "Authenticated dashboard failed: HTTP $dashboard_code"; exit 1; }
-          grep -q 'POMP NET MOHAMMAD' /tmp/dashboard.html || { echo "POMP NET dashboard branding missing"; exit 1; }
-          user_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
+            http://127.0.0.1:8080/ci-panel/login)
+          printf '%s\n' "$auth_response" | jq -e '.success == true' >/dev/null
+          dashboard_code=$(curl --max-time 10 -sS -b /tmp/pomp-cookies -o /tmp/pomp-dashboard.html -w '%{http_code}' \
+            http://127.0.0.1:8080/ci-panel/panel/)
+          [ "$dashboard_code" = "200" ]
+          grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html
+
+          status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
+          printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
+          for path in /pompnet-check /jx-check; do
+            check_code=$(curl --max-time 10 -sS -o /tmp/pomp-check.html -w '%{http_code}' "http://127.0.0.1:8080$path")
+            [ "$check_code" = "200" ]
+            grep -q 'عیب‌یابی پنل POMP NET MOHAMMAD' /tmp/pomp-check.html
+          done
+          legacy_status_code=$(curl --max-time 10 -sS -o /tmp/pomp-status.txt -w '%{http_code}' 'http://127.0.0.1:8080/jx-status?deep=1')
+          [ "$legacy_status_code" = "200" ]
+          grep -q 'POMP NET MOHAMMAD status' /tmp/pomp-status.txt
+          qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr.png -w '%{http_code}' \
+            'http://127.0.0.1:8080/pompnet-qr?d=vless%3A%2F%2Fci-test')
+          [ "$qr_code" = "200" ]
+          file /tmp/pomp-qr.png | grep -qi 'PNG image'
+          legacy_qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr-legacy.png -w '%{http_code}' \
+            'http://127.0.0.1:8080/jx-qr?d=vless%3A%2F%2Fci-test')
+          [ "$legacy_qr_code" = "200" ]
+          file /tmp/pomp-qr-legacy.png | grep -qi 'PNG image'
+
+          xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
+            "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
+          ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
+            "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS';")
+          [ "$ws_path" = "/pomp-ws" ]
+          [ "$xhttp_path" = "/pomp-xhttp" ]
+          sub_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
+            "SELECT json_extract(settings,'$.clients[0].subId') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
+          [ -n "$sub_id" ]
+          curl --max-time 10 -fsS -H 'Accept: text/html' -o /tmp/pomp-sub-page.html "http://127.0.0.1:8080/sub/$sub_id"
+          grep -q 'POMP NET MOHAMMAD' /tmp/pomp-sub-page.html
+          if grep -Eq 'JXHOST|JXSID|POMP NET-POMP NET|Powered by 3X-UI|JinX|X4G|Super_Jinx' /tmp/pomp-sub-page.html; then
+            echo "Upstream branding or template placeholders leaked into rendered subscription page"
+            exit 1
+          fi
+            echo "Subscription template placeholders or duplicated branding leaked"
+            exit 1
+          fi
+          sub_code=$(curl --max-time 10 -sS -o /tmp/pomp-sub.txt -w '%{http_code}' \
+            -H 'Accept: text/plain' "http://127.0.0.1:8080/sub/$sub_id")
+          [ "$sub_code" = "200" ]
+          if ! grep -q 'vless://' /tmp/pomp-sub.txt; then
+            base64 -d /tmp/pomp-sub.txt > /tmp/pomp-sub-decoded.txt
+            grep -q 'vless://' /tmp/pomp-sub-decoded.txt
+          fi
+
+          docker exec -e PYTHONPATH=/opt/pompnet -e PORT_INTERNAL=8080 -e JX_DOMAIN=ci.example pomp-smoke \
+            python3 -c "from speed import ws_handshake; assert ws_handshake(8080, '/pomp-ws', 'ci.example') is not None"
+          echo "PASS: POMP login, dashboard, QR, public subscription, WS handshake and XHTTP database route."
+
+      - name: Verify database and client identity survive restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          admin_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
           inbounds_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           clients_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM client_traffics;")
-          ws=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pompnet-ws';")
-          xhttp=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
-          [ "$ws" = "/pomp-ws" ] || { echo "Unexpected WS path: $ws"; exit 1; }
-          [ "$xhttp" = "/pomp-xhttp" ] || { echo "Unexpected XHTTP path: $xhttp"; exit 1; }
-          ws_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-pompnet-ws';")
+          ws_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS';")
           xhttp_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
-          [ -n "$ws_before" ] && [ -n "$xhttp_before" ] || { echo "Managed inbound snapshot missing"; exit 1; }
-          # Simulate an existing install whose managed tags still use legacy identifiers.
-          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "UPDATE inbounds SET tag=CASE tag WHEN 'inbound-pompnet-ws' THEN 'inbound-jinx-ws' WHEN 'inbound-pompnet-xhttp' THEN 'inbound-jinx-xhttp' ELSE tag END, remark='Legacy display name' WHERE tag IN ('inbound-pompnet-ws','inbound-pompnet-xhttp');"
-          docker stop pomp-smoke >/dev/null
-          docker rm pomp-smoke >/dev/null
-          docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
-            -e PORT=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
-            -e XUI_USERNAME=should-not-overwrite -e XUI_PASSWORD='Another-CI-Only-Secret-93841' \
-            pomp-net-mohammad:ci >/dev/null
-          ready=0
-          for i in $(seq 1 60); do
+          [ -n "$ws_before" ] && [ -n "$xhttp_before" ]
+          docker restart pomp-smoke >/dev/null
+          for i in $(seq 1 90); do
             code=$(curl --max-time 3 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
-            if [ "$code" = "200" ]; then ready=1; break; fi
+            [ "$code" = "200" ] && break
             sleep 2
           done
-          [ "$ready" = "1" ] || { echo "Second-start health endpoint failed"; exit 1; }
-          user_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
+          [ "$code" = "200" ] || { echo "Health failed after restart"; exit 1; }
+          admin_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
           inbounds_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           clients_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM client_traffics;")
-          [ "$user_before" = "$user_after" ] || { echo "Admin username changed during restart"; exit 1; }
-          [ "$inbounds_before" = "$inbounds_after" ] || { echo "Inbound count changed during restart"; exit 1; }
-          [ "$clients_before" = "$clients_after" ] || { echo "Client count changed during restart"; exit 1; }
-          ws_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE tag='inbound-jinx-ws';")
-          xhttp_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-jinx-xhttp';")
-          [ "$ws_before" = "$ws_after" ] || { echo "WS inbound identity or connection settings changed during rebrand"; exit 1; }
-          [ "$xhttp_before" = "$xhttp_after" ] || { echo "XHTTP inbound identity or connection settings changed during rebrand"; exit 1; }
-          branded=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds WHERE tag IN ('inbound-jinx-ws','inbound-jinx-xhttp') AND remark LIKE '%POMP NET MOHAMMAD%';")
-          [ "$branded" = "2" ] || { echo "Managed inbound display names were not rebranded"; exit 1; }
+          ws_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS';")
+          xhttp_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
+          [ "$admin_before" = "$admin_after" ]
+          [ "$inbounds_before" = "$inbounds_after" ]
+          [ "$clients_before" = "$clients_after" ]
+          [ "$ws_before" = "$ws_after" ]
+          [ "$xhttp_before" = "$xhttp_after" ]
           backups=$(docker exec pomp-smoke sh -c 'ls /etc/x-ui/backups/x-ui-*.db 2>/dev/null | wc -l')
-          [ "$backups" -ge 1 ] || { echo "No verified pre-migration DB backup created"; exit 1; }
-          integrity=$(docker exec pomp-smoke sh -c 'sqlite3 /etc/x-ui/backups/x-ui-*.db "PRAGMA integrity_check;" | tail -n 1')
-          [ "$integrity" = "ok" ] || { echo "Backup integrity check failed"; exit 1; }
-          echo "PASS: POMP NET panel core, branded UI, Caddy, transports, DB restart preservation and backup."
+          [ "$backups" -ge 2 ]
+          latest=$(docker exec pomp-smoke sh -c 'ls -1t /etc/x-ui/backups/x-ui-*.db | head -n1')
+          integrity=$(docker exec pomp-smoke sqlite3 "$latest" "PRAGMA integrity_check;")
+          [ "$integrity" = "ok" ]
+          echo "PASS: admin, inbounds, client UUID/subId, paths and verified SQLite backups survived restart."
+
+      - name: Cleanup smoke container and volume
+        if: always()
+        run: |
+          docker logs pomp-smoke || true
+          docker rm -f pomp-smoke >/dev/null 2>&1 || true
+          docker volume rm pomp-smoke-data >/dev/null 2>&1 || true

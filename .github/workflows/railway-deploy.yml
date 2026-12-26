@@ -6,8 +6,7 @@ on:
     branches: [main]
     paths:
       - "Dockerfile"
-      - "entrypoint.sh"
-      - "Caddyfile"
+      - "runtime/pompnet/**"
       - "railway.json"
       - "login.html"
       - "index.html"

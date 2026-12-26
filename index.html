@@ -2,6 +2,8 @@
 {{ template "page/head_end" .}}
 
 {{ template "page/body_start" .}}
+<script>document.title = "💎 POMP NET MOHAMMAD ⚡";</script>
+
 <style>
   body.dark .custom-geo-section code.custom-geo-ext-code {
     color: var(--dark-color-text-primary, rgba(255, 255, 255, 0.85));
@@ -17,6 +19,29 @@
     border-color: var(--dark-color-stroke, #2c3950);
   }
 </style>
+<style>
+/* POMP NET MOHAMMAD — blood-red control identity */
+/* Verified POMP NET red visual layer */
+.index-page #content-layout > .ant-layout-content{position:relative}
+.index-page #content-layout > .ant-layout-content::before{
+ content:"💎  POMP NET MOHAMMAD  ⚡";
+ display:flex;align-items:center;justify-content:center;min-height:44px;
+ margin:0 0 14px;padding:10px 14px;direction:ltr;text-align:center;
+ color:#fff1f2;font:800 13px/1.4 system-ui,sans-serif;letter-spacing:1.15px;
+ border:1px solid rgba(220,20,60,.48);border-radius:15px;
+ background:radial-gradient(120% 180% at 50% 0%,rgba(220,20,60,.20),transparent 65%),linear-gradient(135deg,#10070b,#170a12 55%,#09090d);
+ box-shadow:0 8px 26px rgba(90,0,20,.20),inset 0 1px rgba(255,255,255,.07);
+ text-shadow:0 0 14px rgba(220,20,60,.55)
+}
+.index-page #content-layout > .ant-layout-content::after{
+ content:"";display:block;height:2px;width:min(180px,42%);margin:-8px auto 14px;
+ background:linear-gradient(90deg,transparent,#dc143c 35%,#ff526f 50%,#dc143c 65%,transparent);
+ filter:drop-shadow(0 0 5px #dc143c);animation:pomp-dashboard-pulse 2.2s ease-in-out infinite
+}
+@keyframes pomp-dashboard-pulse{0%,100%{opacity:.55;transform:scaleX(.82)}50%{opacity:1;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.index-page #content-layout > .ant-layout-content::after{animation:none}}
+</style>
+
 {{template "component/sjTelegramStyle" .}}
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' index-page'">
   <a-sidebar></a-sidebar>
@@ -172,7 +197,7 @@
                 </a-card>
               </a-col>
               <a-col :sm="24" :lg="12">
-                <a-card title='POMP NET MOHAMMAD' hoverable>
+                <a-card title='💎 POMP NET MOHAMMAD ⚡' hoverable>
                   <template v-if="panelUpdateModal.info.updateAvailable" #extra>
                     <a-tooltip :overlay-class-name="themeSwitcher.currentTheme"
                       :title='`{{ i18n "pages.index.updatePanel" }}: ${panelUpdateModal.info.latestVersion}`'>
