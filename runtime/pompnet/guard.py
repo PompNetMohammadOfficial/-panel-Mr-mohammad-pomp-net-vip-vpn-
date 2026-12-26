@@ -139,7 +139,7 @@ def check_config():
         return
     c = db()
     with c:
-        ch1 = S.ensure(c, st["base"], dom)
+        ch1 = S.ensure(c, st["base"], dom, st.get('domain', ''))
         iid, ch2 = IB.ensure(c, dom, st["ws"], FAST, st.get("clients"))
         xhttp_id, xhttp_path, xhttp_changed = XH.ensure(c, dom, st.get("xhttp_path") or "/pomp-xhttp")
         ch2 = XT.ensure(c, FAST) or ch2 or xhttp_changed       # speed template (DNS, IPv4, QUIC block, policy) stays in place
