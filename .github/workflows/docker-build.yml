@@ -186,7 +186,22 @@ jobs:
           sub_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(settings,'$.clients[0].subId') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ -n "$sub_id" ]
-          curl --max-time 10 -fsS -H 'Accept: text/html' -o /tmp/pomp-sub-page.html "http://127.0.0.1:8080/sub/$sub_id"
+          fetch_subscription_with_retry() {
+            local accept="$1" output="$2" code=""
+            for attempt in $(seq 1 8); do
+              code=$(curl --connect-timeout 3 --max-time 12 -sS -H "Accept: $accept" \
+                -o "$output" -w '%{http_code}' "http://127.0.0.1:8080/sub/$sub_id" \
+                2>/tmp/pomp-sub-curl.err || true)
+              if [ "$code" = "200" ]; then return 0; fi
+              echo "Subscription request attempt $attempt failed (HTTP ${code:-no-response}); retrying"
+              cat /tmp/pomp-sub-curl.err || true
+              sleep 2
+            done
+            echo "Subscription endpoint did not return HTTP 200 after retries"
+            docker logs --tail 120 pomp-smoke || true
+            return 1
+          }
+          fetch_subscription_with_retry 'text/html' /tmp/pomp-sub-page.html
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-sub-page.html
           # JXHOST/JXSID are intentional runtime placeholders in the static template.
           # The page JavaScript replaces them with the current origin and real subscription ID.
@@ -196,9 +211,7 @@ jobs:
             echo "Upstream product branding leaked into subscription page"
             exit 1
           fi
-          sub_code=$(curl --max-time 10 -sS -o /tmp/pomp-sub.txt -w '%{http_code}' \
-            -H 'Accept: text/plain' "http://127.0.0.1:8080/sub/$sub_id")
-          [ "$sub_code" = "200" ]
+          fetch_subscription_with_retry 'text/plain' /tmp/pomp-sub.txt
           if ! grep -q 'vless://' /tmp/pomp-sub.txt; then
             base64 -d /tmp/pomp-sub.txt > /tmp/pomp-sub-decoded.txt
             grep -q 'vless://' /tmp/pomp-sub-decoded.txt
