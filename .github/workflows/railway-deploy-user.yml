@@ -1,0 +1,155 @@
+name: POMP NET MOHAMMAD — Deploy to your own Railway project
+
+on:
+  workflow_dispatch:
+    inputs:
+      railway_project_id:
+        description: "Your Railway Project ID"
+        required: true
+        type: string
+      railway_environment_id:
+        description: "Your Railway Environment ID"
+        required: true
+        type: string
+      railway_service_id:
+        description: "Your Railway Service ID"
+        required: true
+        type: string
+      confirm_volume_mount:
+        description: "Confirm that your service has a persistent Volume mounted at /etc/x-ui"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: railway-user-${{ inputs.railway_project_id }}-${{ inputs.railway_environment_id }}-${{ inputs.railway_service_id }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Validate inputs and protect persistent data
+        env:
+          PROJECT_ID: ${{ inputs.railway_project_id }}
+          ENVIRONMENT_ID: ${{ inputs.railway_environment_id }}
+          SERVICE_ID: ${{ inputs.railway_service_id }}
+          CONFIRM_VOLUME: ${{ inputs.confirm_volume_mount }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pair in "Project:$PROJECT_ID" "Environment:$ENVIRONMENT_ID" "Service:$SERVICE_ID"; do
+            value="${pair#*:}"
+            if ! [[ "$value" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
+              echo "::error::Invalid ${pair%%:*} ID. Copy the UUID from your own Railway project."
+              exit 1
+            fi
+          done
+          if [ "$CONFIRM_VOLUME" != "yes" ]; then
+            echo "::error::Deploy blocked. Attach a Railway Persistent Volume at /etc/x-ui first, then select yes."
+            exit 1
+          fi
+          echo "Inputs validated. Volume confirmation received; GitHub cannot independently inspect your Railway mount."
+
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+
+      - name: Require your own Railway token
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${RAILWAY_TOKEN:-}" ]; then
+            echo "::error::Add your own Railway Project Token as the GitHub Actions secret RAILWAY_TOKEN."
+            exit 1
+          fi
+          echo "Railway token is present; its value is never printed."
+
+      - name: Install Railway CLI
+        run: |
+          set -euo pipefail
+          npm install --global @railway/cli
+          railway --version
+
+      - name: Link your own Railway project, environment and service
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          PROJECT_ID: ${{ inputs.railway_project_id }}
+          ENVIRONMENT_ID: ${{ inputs.railway_environment_id }}
+          SERVICE_ID: ${{ inputs.railway_service_id }}
+        run: |
+          set -euo pipefail
+          railway link --project "$PROJECT_ID" --environment "$ENVIRONMENT_ID" --service "$SERVICE_ID" --json
+
+      - name: Record the previous deployment
+        id: previous
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          SERVICE_ID: ${{ inputs.railway_service_id }}
+          ENVIRONMENT_ID: ${{ inputs.railway_environment_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          railway deployment list --service "$SERVICE_ID" --environment "$ENVIRONMENT_ID" --limit 1 --json > /tmp/railway-before.json
+          previous_id="$(jq -r 'if type == "array" then (.[0].id // "") else ((.deployments // .data // .items // [])[0].id // "") end' /tmp/railway-before.json)"
+          echo "deployment_id=$previous_id" >> "$GITHUB_OUTPUT"
+          echo "Previous deployment recorded; it will not count as this release."
+
+      - name: Build and submit this revision to your Railway service
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          PROJECT_ID: ${{ inputs.railway_project_id }}
+          ENVIRONMENT_ID: ${{ inputs.railway_environment_id }}
+          SERVICE_ID: ${{ inputs.railway_service_id }}
+        run: |
+          set -euo pipefail
+          railway up --ci --project "$PROJECT_ID" --environment "$ENVIRONMENT_ID" --service "$SERVICE_ID" --message "POMP NET MOHAMMAD GitHub ${GITHUB_SHA}"
+
+      - name: Wait for this new deployment to succeed
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          SERVICE_ID: ${{ inputs.railway_service_id }}
+          ENVIRONMENT_ID: ${{ inputs.railway_environment_id }}
+          PREVIOUS_DEPLOYMENT_ID: ${{ steps.previous.outputs.deployment_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 36); do
+            railway deployment list --service "$SERVICE_ID" --environment "$ENVIRONMENT_ID" --limit 10 --json > /tmp/railway-after.json
+            deployment_id="$(jq -r 'if type == "array" then (.[0].id // "") else ((.deployments // .data // .items // [])[0].id // "") end' /tmp/railway-after.json)"
+            status="$(jq -r 'if type == "array" then (.[0].status // "UNKNOWN") else ((.deployments // .data // .items // [])[0].status // "UNKNOWN") end' /tmp/railway-after.json | tr '[:lower:]' '[:upper:]')"
+            if [ -z "$deployment_id" ] || [ "$deployment_id" = "$PREVIOUS_DEPLOYMENT_ID" ]; then
+              echo "Waiting for a new deployment record ($attempt/36)."
+              sleep 10
+              continue
+            fi
+            echo "New deployment $deployment_id status: $status"
+            case "$status" in
+              SUCCESS) echo "New deployment reached SUCCESS."; exit 0 ;;
+              FAILED|CRASHED|REMOVED|REMOVING)
+                echo "::error::New deployment ended in $status."
+                exit 1
+                ;;
+              INITIALIZING|WAITING|QUEUED|BUILDING|DEPLOYING|UNKNOWN|"") sleep 10 ;;
+              *)
+                echo "::error::Unrecognized deployment state '$status'."
+                exit 1
+                ;;
+            esac
+          done
+          echo "::error::Timed out without confirming SUCCESS for a new deployment."
+          exit 1
+
+      - name: Explain what SUCCESS does and does not prove
+        if: success()
+        run: |
+          echo "Railway reports SUCCESS for a new deployment."
+          echo "This does not independently verify login, dashboard, subscriptions, existing user data, health or external V2RayNG connectivity."
