@@ -206,22 +206,27 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
+          echo "PASS: branded POMP status endpoint"
           for path in /pompnet-check /jx-check; do
             check_code=$(curl --max-time 10 -sS -o /tmp/pomp-check.html -w '%{http_code}' "http://127.0.0.1:8080$path")
             [ "$check_code" = "200" ]
             grep -q 'عیب‌یابی پنل POMP NET MOHAMMAD' /tmp/pomp-check.html
+            echo "PASS: diagnostic page $path"
           done
           legacy_status_code=$(curl --max-time 10 -sS -o /tmp/pomp-status.txt -w '%{http_code}' 'http://127.0.0.1:8080/jx-status?deep=1')
           [ "$legacy_status_code" = "200" ]
           grep -q 'POMP NET MOHAMMAD status' /tmp/pomp-status.txt
+          echo "PASS: legacy deep status"
           qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr.png -w '%{http_code}' \
             'http://127.0.0.1:8080/pompnet-qr?d=vless%3A%2F%2Fci-test')
           [ "$qr_code" = "200" ]
           file /tmp/pomp-qr.png | grep -qi 'PNG image'
+          echo "PASS: POMP QR endpoint"
           legacy_qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr-legacy.png -w '%{http_code}' \
             'http://127.0.0.1:8080/jx-qr?d=vless%3A%2F%2Fci-test')
           [ "$legacy_qr_code" = "200" ]
           file /tmp/pomp-qr-legacy.png | grep -qi 'PNG image'
+          echo "PASS: legacy QR endpoint"
 
           xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
