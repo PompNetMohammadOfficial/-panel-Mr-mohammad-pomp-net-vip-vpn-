@@ -68,8 +68,14 @@ def ensure(c, dom, ws_path, fast, snapshot=None):
     iid, cols = find(c)
     ss = json.dumps(w["stream_settings"], ensure_ascii=False)
     if iid is None:
-        # port conflict: another inbound squatting our port -> move it off
-        c.execute("UPDATE inbounds SET enable=0 WHERE port=? AND listen IN ('127.0.0.1','','0.0.0.0')", (WS_PORT,))
+        # Never disable or rewrite an unrelated inbound to free our managed port.
+        conflict = c.execute(
+            "SELECT id,remark FROM inbounds WHERE port=? AND listen IN ('127.0.0.1','','0.0.0.0') AND enable=1 LIMIT 1",
+            (WS_PORT,)
+        ).fetchone()
+        if conflict:
+            raise RuntimeError("POMP NET WS port %s is already used by inbound %s; preserving it and stopping safely" %
+                               (WS_PORT, conflict[0]))
         row = {
             "user_id": 1, "up": 0, "down": 0, "total": 0, "remark": w["remark"], "enable": 1,
             "expiry_time": 0, "listen": w["listen"], "port": w["port"], "protocol": w["protocol"],
