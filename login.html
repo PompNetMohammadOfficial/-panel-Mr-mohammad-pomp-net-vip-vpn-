@@ -11,6 +11,11 @@
 .login-app #login{width:min(100%,410px);max-width:410px;flex:0 0 min(100%,410px);padding:0 12px}
 .login-app .h-100{min-height:100vh;height:auto!important;padding:18px 0}
 .login-app .pomp-login-brand{margin:0 auto 8px;text-align:center;color:#fff;font-size:clamp(17px,4.6vw,23px);font-weight:900;letter-spacing:.3px;direction:ltr;text-shadow:0 0 14px rgba(220,20,60,.38)}
+.login-app .pomp-welcome{margin:0 auto 8px;text-align:center;direction:rtl}
+.login-app .pomp-greeting{font-size:20px;font-weight:900;line-height:1.35;color:#fff}
+.login-app .pomp-greeting-sub{font-size:11px;font-weight:700;color:#c5c5c5;line-height:1.6}
+.login-app .pomp-greeting-brand{font-size:14px;font-weight:900;color:#ff526f;direction:ltr;line-height:1.6}
+.login-app .pomp-greeting-end{font-size:12px;font-weight:800;color:#fff;line-height:1.5}
 .login-app .pomp-login-mark{width:min(100%,300px);height:34px;margin:0 auto 4px;display:block}
 .login-app .pomp-login-mark path{fill:none;stroke:#dc143c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:390;animation:pomp-login-trace 3s linear infinite;filter:drop-shadow(0 0 4px rgba(220,20,60,.8))}
 @keyframes pomp-login-trace{from{stroke-dashoffset:390}to{stroke-dashoffset:-390}}
@@ -46,6 +51,12 @@
           </template>
           <template v-else>
             <div class="pomp-login-brand">💎 POMP NET MOHAMMAD ⚡</div>
+            <section class="pomp-welcome" dir="rtl" aria-label="خوش‌آمدگویی">
+              <div class="pomp-greeting">سلام</div>
+              <div class="pomp-greeting-sub">به پنل اختصاصی</div>
+              <div class="pomp-greeting-brand">💎 POMP NET MOHAMMAD ⚡</div>
+              <div class="pomp-greeting-end">خوش آمدید</div>
+            </section>
             <svg class="pomp-login-mark" viewBox="0 0 320 40" aria-hidden="true">
               <path class="pomp-heart-trace" d="M2 20h82l10-7 9 14 12-25 14 36 12-18h44l10-7 9 14 12-25 14 36 12-18h78"/>
             </svg>
@@ -118,10 +129,12 @@
                 </a-col>
               </a-row>
             </div>
-            <section class="pomp-social-links" aria-label="POMP NET support">
+            <section class="pomp-social-links" aria-label="راه‌های ارتباطی و پشتیبانی رسمی">
               <a href="https://t.me/NovaTunneli" target="_blank" rel="noopener noreferrer">پشتیبانی <small>@NovaTunneli</small></a>
-              <a href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer">کانال <small>@pompnet</small></a>
-              <a href="https://t.me/pompnett" target="_blank" rel="noopener noreferrer">گروه <small>@pompnett</small></a>
+              <a href="https://t.me/pompnet" target="_blank" rel="noopener noreferrer">کانال رسمی <small>@pompnet</small></a>
+              <a href="https://t.me/pompnett" target="_blank" rel="noopener noreferrer">گروه کاربران <small>@pompnett</small></a>
+              <a href="https://instagram.com/mohammad_panel_pomp_net" target="_blank" rel="noopener noreferrer">اینستاگرام <small>@mohammad_panel_pomp_net</small></a>
+              <a href="https://youtube.com/@pompnetmohammad_m" target="_blank" rel="noopener noreferrer">یوتیوب <small>@pompnetmohammad_m</small></a>
             </section>
             <footer class="pomp-credit" dir="rtl">
               <strong>کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD</strong>
