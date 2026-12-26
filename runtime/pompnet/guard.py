@@ -148,12 +148,12 @@ def check_config():
     if snap and snap != st.get("clients"):
         st["clients"] = snap
         save_state(st)
-    if dom != st.get("domain") or iid != st.get("inbound_id") or xhttp_id != st.get("xhttp_inbound_id") or xhttp_path != st.get("xhttp_path"):
+    old_xhttp_path = st.get("xhttp_path")
+    if dom != st.get("domain") or iid != st.get("inbound_id") or xhttp_id != st.get("xhttp_inbound_id") or xhttp_path != old_xhttp_path:
         st["domain"] = dom
         st["xhttp_inbound_id"] = xhttp_id
         st["xhttp_path"] = xhttp_path
         old = st.get("inbound_id")
-        old_xhttp_path = st.get("xhttp_path")
         st["inbound_id"] = iid
         save_state(st)
         if iid != old or xhttp_path != old_xhttp_path:
