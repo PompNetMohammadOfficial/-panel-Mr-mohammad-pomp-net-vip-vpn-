@@ -187,7 +187,24 @@ jobs:
             exit 1
           fi
 
-          status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
+          status=""
+          status_code=""
+          for attempt in $(seq 1 8); do
+            status_code=$(curl --connect-timeout 3 --max-time 15 -sS -o /tmp/pomp-status.txt -w '%{http_code}' \
+              http://127.0.0.1:8080/pompnet-status 2>/tmp/pomp-status-curl.err || true)
+            if [ "$status_code" = "200" ] && grep -q 'POMP NET MOHAMMAD' /tmp/pomp-status.txt; then
+              status=$(cat /tmp/pomp-status.txt)
+              break
+            fi
+            echo "POMP status request attempt $attempt failed (HTTP ${status_code:-no-response})"
+            cat /tmp/pomp-status-curl.err || true
+            sleep 2
+          done
+          if [ -z "$status" ]; then
+            echo "POMP status endpoint did not return branded status after retries"
+            docker logs --tail 200 pomp-smoke || true
+            exit 1
+          fi
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
           for path in /pompnet-check /jx-check; do
             check_code=$(curl --max-time 10 -sS -o /tmp/pomp-check.html -w '%{http_code}' "http://127.0.0.1:8080$path")
