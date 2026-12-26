@@ -39,6 +39,13 @@ jobs:
           bash -n runtime/pompnet/init.sh
           python3 -m compileall -q runtime/pompnet
           grep -Fq 'POMP NET MOHAMMAD' login.html
+          grep -Fq 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال' login.html
+          grep -Fq 'NETWORK · AUTOMATION · DIGITAL ENGINEERING' login.html
+          grep -Fq '.pomp-welcome h2{margin:5px 0 4px;color:#fff5f7;font-size:13px' login.html
+          if grep -Fq 'به پنل اختصاصی POMP NET MOHAMMAD خوش آمدید' login.html; then
+            echo "Old generic login welcome copy remains"
+            exit 1
+          fi
           grep -Fq 'POMP NET MOHAMMAD' index.html
           grep -Fq 'POMP NET MOHAMMAD' runtime/pompnet/sub.html
           grep -Fq "pompnet:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
@@ -106,6 +113,8 @@ jobs:
           code=$(curl --max-time 10 -sS -o /tmp/pomp-login.html -w '%{http_code}' http://127.0.0.1:8080/ci-panel/)
           [ "$code" = "200" ] || [ "$code" = "302" ]
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-login.html
+          grep -q 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال' /tmp/pomp-login.html
+          grep -q 'NETWORK · AUTOMATION · DIGITAL ENGINEERING' /tmp/pomp-login.html
 
           auth_response=$(curl --max-time 10 -sS -c /tmp/pomp-cookies -H 'Content-Type: application/json' \
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
