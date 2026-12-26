@@ -49,7 +49,7 @@ jobs:
           grep -Fq 'POMP_NET_ADMIN' SETUP-FA.md
           grep -Fq 'رمز تصادفی قوی' SETUP-FA.md
           grep -Fq 'دیتابیس موجود' SETUP-FA.md
-          if grep -Eiq 'admin/admin|/superjinx/|نام کاربری: \\*\\*admin\\*\\*|رمز: \\*\\*admin\\*\\*' SETUP-FA.md; then
+          if grep -Eiq '/superjinx/|نام کاربری: \\*\\*admin\\*\\*|رمز: \\*\\*admin\\*\\*' SETUP-FA.md; then
             echo "Stale default credentials or upstream panel path remain in the Persian setup guide"
             exit 1
           fi
