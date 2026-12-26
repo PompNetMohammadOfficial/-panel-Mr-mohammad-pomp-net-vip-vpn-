@@ -14,6 +14,7 @@ on:
       - ".github/workflows/docker-build.yml"
       - "README.md"
       - "UPSTREAM-SOURCE.md"
+      - "SETUP-FA.md"
   push:
     branches: [main]
   workflow_dispatch:
@@ -45,6 +46,13 @@ jobs:
           grep -Fq 'pomp-dashboard-heartbeat' index.html
           grep -Fq 'pomp-dashboard-trace' index.html
           grep -Fq 'animation:pomp-ecg' login.html
+          grep -Fq 'POMP_NET_ADMIN' SETUP-FA.md
+          grep -Fq 'رمز تصادفی قوی' SETUP-FA.md
+          grep -Fq 'دیتابیس موجود' SETUP-FA.md
+          if grep -Eiq 'admin/admin|/superjinx/|نام کاربری: \\*\\*admin\\*\\*|رمز: \\*\\*admin\\*\\*' SETUP-FA.md; then
+            echo "Stale default credentials or upstream panel path remain in the Persian setup guide"
+            exit 1
+          fi
           python3 - <<'PY'
           from pathlib import Path
           html = Path("login.html").read_text()
