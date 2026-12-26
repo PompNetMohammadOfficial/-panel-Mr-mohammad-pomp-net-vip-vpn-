@@ -167,9 +167,25 @@ jobs:
             docker logs --tail 250 pomp-smoke || true
             exit 1
           fi
-          grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html
-          grep -q 'pomp-dashboard-heartbeat' /tmp/pomp-dashboard.html
-          grep -q 'pomp-dashboard-trace' /tmp/pomp-dashboard.html
+          echo "Dashboard HTTP status: $dashboard_code"
+          echo "Session cookie names: $(printf '%s' "$cookie_header" | sed -E 's/=([^;]*)(; |$)/=<redacted>\\2/g')"
+          if ! grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html; then
+            echo "Dashboard response lacks POMP NET branding; response preview:"
+            head -c 1200 /tmp/pomp-dashboard.html || true
+            echo
+            exit 1
+          fi
+          if ! grep -q 'pomp-dashboard-heartbeat' /tmp/pomp-dashboard.html || ! grep -q 'pomp-dashboard-trace' /tmp/pomp-dashboard.html; then
+            echo "Dashboard returned HTTP 200 but did not render the expected dashboard template"
+            echo "Response title and first 1800 bytes:"
+            grep -oE '<title>[^<]*</title>' /tmp/pomp-dashboard.html | head -n 1 || true
+            head -c 1800 /tmp/pomp-dashboard.html || true
+            echo
+            echo "Direct backend response with the same session:"
+            docker exec -e CI_COOKIE="$cookie_header" pomp-smoke sh -lc 'curl -sS --max-time 12 -H "Cookie: $CI_COOKIE" -o /tmp/direct-dashboard.html -w "direct_backend_http=%{http_code}\\n" http://127.0.0.1:2053/ci-panel/panel/ || true; head -c 800 /tmp/direct-dashboard.html 2>/dev/null || true' || true
+            docker logs --tail 200 pomp-smoke || true
+            exit 1
+          fi
 
           status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
