@@ -6,7 +6,7 @@
 
 
 <style>
-:root{--pomp-accent:var(--primary-color,#dc143c)}
+:root{--pomp-accent:#dc143c;--pomp-brand-bg:#10070b;--pomp-brand-surface:#170a12;--pomp-brand-glow:rgba(220,20,60,.32)}
 .login-app{min-height:100vh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--pomp-accent) 15%,transparent),transparent 43%),radial-gradient(ellipse at 10% 70%,rgba(75,35,90,.16),transparent 40%),var(--background-color,#08090d)}
 .login-app:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
 .login-app .waves-header{position:absolute;inset:0 0 auto;height:310px;pointer-events:none;opacity:.35}
@@ -63,6 +63,40 @@
 @keyframes pomp-social-float{0%,100%{translate:0 0}50%{translate:0 -3px}}
 @media(max-width:380px){.pomp-login-heart{padding:3px 0}.pomp-heart-live{height:86px}.pomp-auth-shell{padding:20px 12px 16px}.pomp-social-links{gap:5px}.pomp-social-links a{padding:9px 3px}.pomp-social-links b{font-size:10px}.pomp-social-links small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.pomp-heart-trace,.pomp-heart-core,.pomp-social-links a{animation:none!important}}
+
+/* Match the POMP NET dashboard identity exactly: obsidian + crimson ECG. */
+.login-app{
+  --pomp-accent:#dc143c;
+  --primary-color:#dc143c;
+  --pomp-brand-bg:#10070b;
+  --pomp-brand-surface:#170a12;
+  background:
+    radial-gradient(ellipse at 50% 12%,rgba(220,20,60,.19),transparent 44%),
+    radial-gradient(ellipse at 10% 70%,rgba(75,35,90,.16),transparent 40%),
+    #08090d;
+}
+.login-app .waves-inner-header{
+  background:radial-gradient(ellipse at 50% 30%,rgba(220,20,60,.22),transparent 68%);
+}
+.login-app .pomp-auth-shell{
+  border-color:rgba(220,20,60,.72);
+  background:linear-gradient(155deg,#170a12,#0b090d 78%);
+  box-shadow:0 0 0 1px rgba(220,20,60,.18),0 12px 34px rgba(0,0,0,.32),inset 0 0 24px rgba(220,20,60,.08);
+}
+.login-app #login input.ant-input:focus{
+  border-color:#ff3157!important;
+  box-shadow:0 0 0 2px rgba(220,20,60,.22)!important;
+}
+.login-app #login .ant-btn-primary-login{
+  background:linear-gradient(135deg,#dc143c,#a90d2e)!important;
+  border-color:#dc143c!important;
+  box-shadow:0 0 18px rgba(220,20,60,.42);
+}
+.login-app .pomp-heart-trace{stroke:#ff3157;filter:drop-shadow(0 0 7px rgba(255,49,87,.95))}
+.login-app .pomp-heart-core{fill:#dc143c;filter:drop-shadow(0 0 12px rgba(255,49,87,.85))}
+.login-app .pomp-shield-outline{stroke:#ff3157;filter:drop-shadow(0 0 9px rgba(255,49,87,.9))}
+.login-app .pomp-greeting-brand{color:#ff526f;text-shadow:0 0 12px rgba(220,20,60,.5)}
+.login-app .pomp-credit-line{background:#dc143c;box-shadow:0 0 10px rgba(220,20,60,.8)}
 </style>
 
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' login-app'">
