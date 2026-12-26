@@ -169,7 +169,7 @@ def check_db():
         if restore_backup():
             subprocess.run(["s6-svc", "-u", os.path.join(SVC, "x-ui")], check=False)
         else:
-            subprocess.run(["s6-svc", "-u", os.path.join(SVC, "x-ui")], check=False)
+            log("FATAL: no verified database backup; x-ui remains stopped and the original database is preserved")
         return
     backup()
 
