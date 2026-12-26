@@ -46,8 +46,11 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("login.html").read_text()
+          start = html.index('<section class="pomp-welcome"')
+          end = html.index("</section>", start)
+          welcome = html[start:end]
           words = ["سلام", "به پنل اختصاصی", "💎 POMP NET MOHAMMAD ⚡", "خوش آمدید"]
-          positions = [html.find(word) for word in words]
+          positions = [welcome.find(word) for word in words]
           assert all(p >= 0 for p in positions) and positions == sorted(positions), positions
           PY
           if grep -Fq 'به پنل اختصاصی POMP NET MOHAMMAD خوش آمدید' login.html; then
