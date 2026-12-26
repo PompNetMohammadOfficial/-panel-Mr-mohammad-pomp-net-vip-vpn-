@@ -79,10 +79,10 @@ http {
 @@LISTEN6@@@@LISTENX@@        server_name _;
 
         # ---------- health (Railway healthcheck) ----------
-        location = /jx-check { alias /opt/pompnet/jx-check.html; default_type text/html; charset utf-8; add_header Cache-Control "no-store" always; }
-        location = /jx-health { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
+        location = /pompnet-check { alias /opt/pompnet/pompnet-check.html; default_type text/html; charset utf-8; add_header Cache-Control "no-store" always; }
+        location = /pompnet-health { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
         location = /healthz { proxy_pass http://jx_help/health; proxy_set_header Connection ""; }
-        location = /jx-status { proxy_pass http://jx_help/status; proxy_set_header Connection ""; default_type text/plain; }
+        location = /pompnet-status { proxy_pass http://jx_help/status; proxy_set_header Connection ""; default_type text/plain; }
 
         # ---------- VLESS over WebSocket ----------
         location = @@WS@@ {
@@ -117,7 +117,7 @@ http {
 
         # ---------- subscription ----------
         location ^~ @@SUBPATH@@/ {
-            if ($jx_html) { rewrite ^ /__jx_subpage last; }
+            if ($jx_html) { rewrite ^ /__pompnet_subpage last; }
             gzip off;
             # through the helper (tunes links for speed); if it is ever down, straight to the sub server
             proxy_pass http://jx_help;
@@ -132,7 +132,7 @@ http {
             add_header Cache-Control "no-store" always;
             add_header Access-Control-Expose-Headers "Subscription-Userinfo, Profile-Title, Profile-Update-Interval, Support-Url, Announce" always;
         }
-        location = /__jx_subpage {
+        location = /__pompnet_subpage {
             internal;
             root /opt/pompnet;
             try_files /sub.html @sub_native;
@@ -159,9 +159,9 @@ http {
             proxy_set_header X-Forwarded-Proto $fwd_proto;
             proxy_set_header Connection "";
         }
-        location = /jx-qr { proxy_pass http://jx_help/qr$is_args$args; proxy_set_header Connection ""; expires 1h; }
-        location = /__jx/lock.js { alias /opt/pompnet/lock.js; default_type application/javascript; charset utf-8; expires 1h; }
-        location = /__jx_seen { proxy_pass http://jx_help/seen?h=$host; proxy_set_header Connection ""; }
+        location = /pompnet-qr { proxy_pass http://jx_help/qr$is_args$args; proxy_set_header Connection ""; expires 1h; }
+        location = /__pompnet/lock.js { alias /opt/pompnet/lock.js; default_type application/javascript; charset utf-8; expires 1h; }
+        location = /__pompnet_seen { proxy_pass http://jx_help/seen?h=$host; proxy_set_header Connection ""; }
 
         # ---------- panel ----------
         location ~ ^@@BASE_RE@@panel/(api/)?inbounds?/(del|update|setEnable)/@@IID@@/?$ {
