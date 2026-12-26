@@ -71,6 +71,7 @@ http {
     upstream jx_panel { server 127.0.0.1:@@PANEL@@; keepalive 16; }
     upstream jx_sub   { server 127.0.0.1:@@SUB@@;   keepalive 16; }
     upstream jx_xray  { server 127.0.0.1:@@WSPORT@@; keepalive 64; }
+    upstream jx_xhttp { server 127.0.0.1:@@XHTTPPORT@@; keepalive 64; }
     upstream jx_help  { server 127.0.0.1:@@HELPER@@; keepalive 4; }
 
     server {
@@ -96,6 +97,21 @@ http {
             proxy_read_timeout 1d;
             proxy_send_timeout 1d;
             @@TURBO_WS@@
+        }
+
+        # ---------- VLESS over XHTTP ----------
+        location ^~ @@XHTTP@@ {
+            proxy_pass http://jx_xhttp;
+            proxy_http_version 1.1;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto $fwd_proto;
+            proxy_set_header Connection "";
+            proxy_buffering off;
+            proxy_request_buffering off;
+            proxy_read_timeout 1d;
+            proxy_send_timeout 1d;
         }
 
         # ---------- subscription ----------
