@@ -52,7 +52,7 @@
   function run() {
     out.innerHTML = ''; problems = []; sum.className = 'sum'; sum.textContent = 'در حال تست...';
     row('browser', 'wait', navigator.userAgent.slice(0, 70));
-    get('/jx-status').then(function (s) {
+    get('/pompnet-status').then(function (s) {
       var txt = s.buf ? new TextDecoder().decode(s.buf) : '';
       var bld = (txt.match(/build\s+(\S+)/) || [])[1] || '?';
       row('server status', s.r && s.r.ok ? 'ok' : 'bad', (s.r ? s.r.status : s.err) + ' | build ' + bld + ' | ' + s.time);
@@ -104,14 +104,14 @@
         done = true; cell.className = 'bad';
         var miss = [];
         if (w) { ['Vue', 'antd', 'axios', 'moment', 'Qs'].forEach(function (k) { if (typeof w[k] === 'undefined') miss.push(k); }); }
-        cell.textContent = 'blank after 30s' + (miss.length ? ' | missing: ' + miss.join(',') : '') + (w && w.__jxErr ? ' | ' + w.__jxErr : '');
+        cell.textContent = 'blank after 30s' + (miss.length ? ' | missing: ' + miss.join(',') : '') + (w && w.__pompnetErr ? ' | ' + w.__pompnetErr : '');
         problems.push('render');
         return report(true);
       }
       setTimeout(check, 500);
     }
     fr.onload = function () {
-      try { fr.contentWindow.addEventListener('error', function (e) { fr.contentWindow.__jxErr = (e.message || 'error') + ' @ ' + String(e.filename || '').split('/').pop(); }, true); } catch (e) {}
+      try { fr.contentWindow.addEventListener('error', function (e) { fr.contentWindow.__pompnetErr = (e.message || 'error') + ' @ ' + String(e.filename || '').split('/').pop(); }, true); } catch (e) {}
       setTimeout(check, 300);
     };
     fr.src = base + '?jxcheck=' + Date.now();
