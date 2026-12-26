@@ -39,7 +39,7 @@
 - endpointهای اشتراک، JSON و Clash هستهٔ پنل.
 - صفحهٔ اشتراک اختصاصی POMP NET، QR واقعی و بهینه‌سازی لینک‌های VLESS.
 - نگهبان خودکار برای پنل، اشتراک، WebSocket، XHTTP، فایل‌های رابط، حافظه و سلامت دیتابیس.
-- مسیرهای واقعی VLESS WebSocket و XHTTP با بررسی handshake و پایش پورت‌ها.
+- مسیر واقعی VLESS WebSocket با آزمون handshake؛ مسیر و پورت XHTTP نیز پیکربندی و پایش می‌شود، اما handshake واقعی XHTTP از اینترنت هنوز تأیید نشده است.
 - ایجاد اینباندهای اولیهٔ مدیریت‌شده با نام‌های:
   - 💎 **POMP NET MOHAMMAD | VIP · VLESS WS**
   - ⚡ **POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP**
