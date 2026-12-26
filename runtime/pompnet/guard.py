@@ -180,9 +180,7 @@ def check_db():
 
 
 def prune():
-    for f in glob.glob(DB + ".broken*")[:-2]:
-        try: os.remove(f)
-        except OSError: pass
+    # Never prune damaged database copies automatically; they may be needed for recovery.
     for f in glob.glob("/var/log/x-ui/*"):
         try:
             if os.path.getsize(f) > 20 * 1024 * 1024:
