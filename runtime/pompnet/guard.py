@@ -153,10 +153,11 @@ def check_config():
         st["xhttp_inbound_id"] = xhttp_id
         st["xhttp_path"] = xhttp_path
         old = st.get("inbound_id")
+        old_xhttp_path = st.get("xhttp_path")
         st["inbound_id"] = iid
         save_state(st)
-        if iid != old:
-            render.nginx(st); restart("nginx", "inbound id changed")
+        if iid != old or xhttp_path != old_xhttp_path:
+            render.nginx(st); restart("nginx", "managed transport route changed")
     if ch1:
         log("repair: panel settings restored -> reload web + sub")
         svc_signal("x-ui", "-h")
