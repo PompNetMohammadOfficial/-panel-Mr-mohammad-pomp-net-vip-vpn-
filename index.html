@@ -40,6 +40,10 @@
 }
 @keyframes pomp-dashboard-pulse{0%,100%{opacity:.55;transform:scaleX(.82)}50%{opacity:1;transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.index-page #content-layout > .ant-layout-content::after{animation:none}}
+  .pomp-dashboard-credit{margin:18px 14px 12px;padding:13px 10px 8px;text-align:center;border-top:1px solid rgba(220,20,60,.32);color:var(--text-color-secondary,#999);font-size:12px;line-height:1.9}
+  .pomp-dashboard-credit strong{display:block;color:var(--text-color-primary,#ddd);font-weight:800}
+  .pomp-dashboard-credit small{display:block;direction:ltr;font-size:9px;letter-spacing:1px;opacity:.7}
+  @media(prefers-reduced-motion:reduce){.pomp-dashboard-credit *{animation:none!important}}
 </style>
 
 {{template "component/sjTelegramStyle" .}}
@@ -586,6 +590,10 @@
         (total [[ cpuHistoryLong.length ]] points)</div>
     </div>
   </a-modal>
+  <footer class="pomp-dashboard-credit" dir="rtl">
+    <strong>✦ کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD ✦</strong>
+    <small>💎 NETWORK · AUTOMATION · DIGITAL ENGINEERING</small>
+  </footer>
 </a-layout>
 {{template "page/body_scripts" .}}
 {{template "component/aSidebar" .}}
