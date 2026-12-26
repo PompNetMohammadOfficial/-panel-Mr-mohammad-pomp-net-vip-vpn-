@@ -4,7 +4,7 @@ Runs before every start. Idempotent: safe to run any number of times."""
 import os, sys, secrets, string, subprocess, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
-import settings as S, inbound as IB, render, xraytpl as XT
+import settings as S, inbound as IB, render, xraytpl as XT, xhttp as XH
 
 
 def rnd(n):
@@ -100,11 +100,14 @@ def main():
         S.ensure(c, base, dom)
         XT.ensure(c, fast)
         iid, _ = IB.ensure(c, dom, ws, fast, st.get("clients"))
+        xhttp_id, xhttp_path, _ = XH.ensure(c, dom, st.get("xhttp_path") or "/pomp-xhttp")
         sub_path = get_setting(c, "subPath", "/sub/") or "/sub/"
         snap = IB.snapshot(c, iid)
         if snap: st["clients"] = snap
     c.close()
     st["inbound_id"] = iid
+    st["xhttp_inbound_id"] = xhttp_id
+    st["xhttp_path"] = xhttp_path
     st["sub_path"] = sub_path
     save_state(st)
 
