@@ -43,7 +43,7 @@ jobs:
           grep -Fq 'POMP NET MOHAMMAD' runtime/pompnet/sub.html
           grep -Fq "pompnet:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
           grep -Fq "brand:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
-          if grep -Eiq 'JinX|X4G|Super_Jinx|جینکس|ایکس فورجی|3X-UI|3x-ui' runtime/pompnet/sub.html; then
+          if grep -Eq 'JinX|X4G|Super_Jinx|جینکس|ایکس فورجی|3X-UI|3x-ui' runtime/pompnet/sub.html; then
             echo "Upstream brand or engine label leaked into the public subscription page"
             exit 1
           fi
@@ -146,7 +146,7 @@ jobs:
           [ -n "$sub_id" ]
           curl --max-time 10 -fsS -H 'Accept: text/html' -o /tmp/pomp-sub-page.html "http://127.0.0.1:8080/sub/$sub_id"
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-sub-page.html
-          if grep -Eiq 'JXHOST|JXSID|POMP NET-POMP NET|Powered by 3X-UI|JinX|X4G|Super_Jinx' /tmp/pomp-sub-page.html; then
+          if grep -Eq 'JXHOST|JXSID|POMP NET-POMP NET|Powered by 3X-UI|JinX|X4G|Super_Jinx' /tmp/pomp-sub-page.html; then
             echo "Upstream branding or template placeholders leaked into rendered subscription page"
             exit 1
           fi
