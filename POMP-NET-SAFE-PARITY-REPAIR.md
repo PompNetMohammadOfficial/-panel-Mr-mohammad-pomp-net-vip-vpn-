@@ -30,4 +30,4 @@ The POMP NET implementation provides equivalent branded paths and startup behavi
 7. A real subscription is imported into V2RayNG and the connection is tested from an external network.
 
 ## Safety
-Do not merge or deploy to production while any required CI check fails. Do not alter the user's production volume or credentials as part of CI. Keep all required upstream LICENSE and NOTICE attributions.
+Do not merge or deploy to production while any required CI check fails. Do not alter the user's production volume or credentials as part of CI. If either managed transport port is occupied by an unrelated enabled inbound, abort safely; never disable or overwrite that inbound. Keep all required upstream LICENSE and NOTICE attributions.
