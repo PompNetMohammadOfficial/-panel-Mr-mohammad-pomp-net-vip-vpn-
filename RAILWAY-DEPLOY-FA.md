@@ -43,11 +43,8 @@
   - `⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP`
 
 ## Secrets مربوط به GitHub Actions
-Workflow دستی Railway به این چهار GitHub Actions Secret نیاز دارد و علاوه بر آن باید ورودی `confirm_production=yes` را صریحاً انتخاب کنید. Merge یا Push به `main` Deploy را اجرا نمی‌کند:
-- `RAILWAY_TOKEN`
-- `RAILWAY_PROJECT_ID`
-- `RAILWAY_ENVIRONMENT_ID`
-- `RAILWAY_SERVICE_ID`
+Workflow دستی Railway به این GitHub Actions Secret نیاز دارد و علاوه بر آن باید ورودی `confirm_production=yes` را صریحاً انتخاب کنید. Merge یا Push به `main` Deploy را اجرا نمی‌کند:
+- `RAILWAY_TOKEN` (شناسه‌های Project، Environment و Service در Workflow اختصاصی مالک مخزن ثابت هستند.)
 
 توکن را در چت یا Commit قرار ندهید. مقادیر Secret فقط در تنظیمات GitHub Actions ثبت شوند. پیش از اجرای دستی Workflow، باید Volume فعلی را در Railway بررسی کنید، بکاپ دیتابیس را به‌صورت امن تهیه و صحت آن را تأیید کنید و مسیر Rollback را آماده داشته باشید.
 
