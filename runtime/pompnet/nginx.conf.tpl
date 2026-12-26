@@ -160,6 +160,8 @@ http {
             proxy_set_header Connection "";
         }
         location = /pompnet-qr { proxy_pass http://jx_help/qr$is_args$args; proxy_set_header Connection ""; expires 1h; }
+        # Legacy path still used by the upstream subscription template.
+        location = /jx-qr { proxy_pass http://jx_help/qr$is_args$args; proxy_set_header Connection ""; expires 1h; }
         location = /__pompnet/lock.js { alias /opt/pompnet/lock.js; default_type application/javascript; charset utf-8; expires 1h; }
         location = /__pompnet_seen { proxy_pass http://jx_help/seen?h=$host; proxy_set_header Connection ""; }
 
