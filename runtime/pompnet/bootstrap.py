@@ -63,7 +63,7 @@ def main():
     base = "/" + base.strip("/") + "/"
     path_re = re.compile(r"^/(?:[A-Za-z0-9._~-]+/)+$")
     transport_re = re.compile(r"^/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+$")
-    host_re = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)*[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
+    host_re = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)*[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
     if not path_re.fullmatch(base):
         log("FATAL: unsafe panel base path; refusing to start")
         sys.exit(1)
