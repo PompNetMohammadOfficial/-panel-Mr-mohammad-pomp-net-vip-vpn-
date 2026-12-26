@@ -71,7 +71,7 @@ def nginx(st, safe=None):
     t = open(TPL, encoding="utf-8").read()
     rep = {
         "@@PORT@@": str(PUBLIC_PORT), "@@PANEL@@": str(PANEL_PORT), "@@SUB@@": str(SUB_PORT),
-        "@@WSPORT@@": str(WS_PORT), "@@HELPER@@": str(HELPER_PORT), "@@WS@@": st["ws"],
+        "@@WSPORT@@": str(WS_PORT), "@@HELPER@@": str(HELPER_PORT), "@@WS@@": st["ws"], "@@SUBPATH@@": (st.get("sub_path") or "/sub/").rstrip("/"),
         "@@BASE@@": base, "@@BASE_NOSLASH@@": base.rstrip("/"), "@@BASE_RE@@": re.escape(base),
         "@@IID@@": str(int(st.get("inbound_id") or 0)),
         "@@LISTENX@@": ("        listen 0.0.0.0:%d;\n" % _extra_port()) if _extra_port() else "",
