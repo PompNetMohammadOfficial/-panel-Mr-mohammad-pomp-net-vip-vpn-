@@ -4,22 +4,67 @@ from common import *
 
 REMARK = "⚡ POMP NET MOHAMMAD | PREMIUM · VLESS XHTTP"
 TAG = "inbound-pompnet-xhttp"
-PORT = 10002
+PORT = XHTTP_PORT
 DEFAULT_PATH = "/pomp-xhttp"
 
 def ensure(c, dom, preferred_path=DEFAULT_PATH):
     row = c.execute(
-        "SELECT id,stream_settings FROM inbounds WHERE tag IN (?, 'inbound-jinx-xhttp') OR remark=? ORDER BY id LIMIT 1",
+        "SELECT id,stream_settings,remark,tag,listen,port,protocol FROM inbounds "
+        "WHERE tag IN (?, 'inbound-jinx-xhttp') OR remark=? ORDER BY id LIMIT 1",
         (TAG, REMARK)
     ).fetchone()
     if row:
-        path = DEFAULT_PATH
+        iid = row[0]
         try:
             ss = json.loads(row[1] or "{}")
-            path = (ss.get("xhttpSettings") or {}).get("path") or DEFAULT_PATH
-        except Exception:
-            pass
-        return row[0], path, False
+            if not isinstance(ss, dict):
+                raise ValueError("stream_settings is not an object")
+        except Exception as exc:
+            raise RuntimeError("Managed XHTTP settings are unreadable; preserving the database and stopping safely") from exc
+        xset = ss.get("xhttpSettings")
+        if not isinstance(xset, dict):
+            xset = {}
+            ss["xhttpSettings"] = xset
+        path = xset.get("path") or preferred_path or DEFAULT_PATH
+        if not xset.get("path"):
+            xset["path"] = path
+        ss["network"] = "xhttp"
+        ss.setdefault("security", "none")
+        if dom:
+            external = ss.get("externalProxy")
+            if not isinstance(external, list):
+                external = []
+            if not external:
+                external = [{"forceTls": "tls", "dest": dom, "port": 443, "remark": ""}]
+            else:
+                for item in external:
+                    if isinstance(item, dict) and (item.get("port") == 443 or item.get("forceTls") == "tls"):
+                        item["dest"] = dom
+            ss["externalProxy"] = external
+        fix = {}
+        if row[2] != REMARK: fix["remark"] = REMARK
+        if row[3] != TAG: fix["tag"] = TAG
+        if (row[4] or "") != "127.0.0.1": fix["listen"] = "127.0.0.1"
+        if int(row[5] or 0) != PORT: fix["port"] = PORT
+        if row[6] != "vless": fix["protocol"] = "vless"
+        encoded = json.dumps(ss, ensure_ascii=False)
+        if encoded != (row[1] or ""): fix["stream_settings"] = encoded
+        if fix:
+            cols = set(columns(c, "inbounds"))
+            fix = {k:v for k,v in fix.items() if k in cols}
+            if fix:
+                c.execute("UPDATE inbounds SET %s WHERE id=?" %
+                          ",".join("%s=?" % k for k in fix), list(fix.values()) + [iid])
+                log("managed XHTTP inbound repaired:", ", ".join(fix))
+        return iid, path, bool(fix)
+
+    conflict = c.execute(
+        "SELECT id,remark FROM inbounds WHERE port=? AND listen IN ('127.0.0.1','','0.0.0.0') AND enable=1 LIMIT 1",
+        (PORT,)
+    ).fetchone()
+    if conflict:
+        raise RuntimeError("POMP NET XHTTP port %s is already used by inbound %s; preserving it and stopping safely" %
+                           (PORT, conflict[0]))
 
     client_id = str(uuid.uuid4())
     sub_id = secrets.token_hex(16)
