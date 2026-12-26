@@ -41,26 +41,17 @@ jobs:
       - name: Checkout POMP NET source
         uses: actions/checkout@v4
 
-      - name: Require Railway deployment credentials
+      - name: Require Railway project token
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
         shell: bash
         run: |
           set -euo pipefail
-          missing=""
-          for name in RAILWAY_TOKEN RAILWAY_PROJECT_ID RAILWAY_ENVIRONMENT_ID RAILWAY_SERVICE_ID; do
-            if [ -z "${!name:-}" ]; then
-              missing="$missing $name"
-            fi
-          done
-          if [ -n "$missing" ]; then
-            echo "::error::Deployment NOT started. Configure these GitHub Actions secrets:$missing"
+          if [ -z "${RAILWAY_TOKEN:-}" ]; then
+            echo "::error::Deployment NOT started. Add one Railway Project Token as the GitHub Actions secret RAILWAY_TOKEN."
             exit 1
           fi
-          echo "Required Railway credentials are present; secret values are not printed."
+          echo "Railway project token is present; its value is not printed."
 
       - name: Install Railway CLI
         run: |
@@ -71,9 +62,9 @@ jobs:
       - name: Link the exact production project, environment and service
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+          RAILWAY_PROJECT_ID: f2b51337-0367-4dc3-b001-f6616d8f50b9
+          RAILWAY_ENVIRONMENT_ID: 4a06e4b6-d404-43b6-afab-44cee4d25a6d
+          RAILWAY_SERVICE_ID: b0263f56-f32e-4db8-a1dc-0e719881933c
         run: |
           set -euo pipefail
           railway link \
@@ -86,8 +77,8 @@ jobs:
         id: previous
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+          RAILWAY_SERVICE_ID: b0263f56-f32e-4db8-a1dc-0e719881933c
+          RAILWAY_ENVIRONMENT_ID: 4a06e4b6-d404-43b6-afab-44cee4d25a6d
         shell: bash
         run: |
           set -euo pipefail
@@ -103,9 +94,9 @@ jobs:
       - name: Build and submit this GitHub revision to Railway
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
+          RAILWAY_PROJECT_ID: f2b51337-0367-4dc3-b001-f6616d8f50b9
+          RAILWAY_ENVIRONMENT_ID: 4a06e4b6-d404-43b6-afab-44cee4d25a6d
+          RAILWAY_SERVICE_ID: b0263f56-f32e-4db8-a1dc-0e719881933c
         shell: bash
         run: |
           set -euo pipefail
@@ -118,8 +109,8 @@ jobs:
       - name: Wait for the NEW deployment to reach SUCCESS
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
-          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+          RAILWAY_SERVICE_ID: b0263f56-f32e-4db8-a1dc-0e719881933c
+          RAILWAY_ENVIRONMENT_ID: 4a06e4b6-d404-43b6-afab-44cee4d25a6d
           PREVIOUS_DEPLOYMENT_ID: ${{ steps.previous.outputs.deployment_id }}
         shell: bash
         run: |
