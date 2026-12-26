@@ -48,6 +48,8 @@ jobs:
             exit 1
           fi
           grep -Fq 'XHTTP' runtime/pompnet/nginx.conf.tpl
+          grep -Fq 'alias /opt/pompnet/jx-check.html' runtime/pompnet/nginx.conf.tpl
+          grep -Fq 'location = /jx-status' runtime/pompnet/nginx.conf.tpl
           grep -Fq 'xhttp as XH' runtime/pompnet/bootstrap.py
           grep -Fq '4c499ee90766e681d73dcdf968d800ec843ce335' UPSTREAM-SOURCE.md
           if grep -Eiq 'JinX|X4G|Super_Jinx' login.html index.html subpage.html runtime/pompnet/jx-check.html; then
@@ -112,6 +114,14 @@ jobs:
 
           status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
+          for path in /pompnet-check /jx-check; do
+            check_code=$(curl --max-time 10 -sS -o /tmp/pomp-check.html -w '%{http_code}' "http://127.0.0.1:8080$path")
+            [ "$check_code" = "200" ]
+            grep -q 'عیب‌یابی پنل POMP NET MOHAMMAD' /tmp/pomp-check.html
+          done
+          legacy_status_code=$(curl --max-time 10 -sS -o /tmp/pomp-status.txt -w '%{http_code}' 'http://127.0.0.1:8080/jx-status?deep=1')
+          [ "$legacy_status_code" = "200" ]
+          grep -q 'POMP NET MOHAMMAD status' /tmp/pomp-status.txt
           qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr.png -w '%{http_code}' \
             'http://127.0.0.1:8080/pompnet-qr?d=vless%3A%2F%2Fci-test')
           [ "$qr_code" = "200" ]
