@@ -85,16 +85,13 @@
 
 ### GitHub Actions Secrets
 
-Workflow استقرار به این چهار Secret نیاز دارد:
+Workflow اختصاصی Production فقط به یک Secret نیاز دارد:
 
 - `RAILWAY_TOKEN`
-- `RAILWAY_PROJECT_ID`
-- `RAILWAY_ENVIRONMENT_ID`
-- `RAILWAY_SERVICE_ID`
 
 مقادیر محرمانه را در چت، README یا commit قرار ندهید. توکنی که قبلاً افشا شده باید لغو و با توکن تازه جایگزین شود.
 
-**وضعیت استقرار:** Workflow فقط دستی اجرا می‌شود و ورودی `confirm_production=yes` می‌خواهد؛ Merge یا Push به `main` به‌تنهایی Deploy ایجاد نمی‌کند. اجرای آن علاوه بر چهار Secret بالا، مستلزم بررسی دستی Volume واقعی در مسیر `/etc/x-ui`، بکاپ قابل‌بازیابی دیتابیس و برنامهٔ Rollback است. در زمان بررسی فعلی، دسترسی متصل Railway نقش `Viewer` دارد و بررسی Volume/تنظیمات Production از طریق اتصال موجود مجاز نیست؛ بنابراین Volume تولیدی تأیید نشده و Deploy Production انجام نشده است. وجود فایل Workflow یا تست موفق Docker به معنی Deploy زنده نیست و تا زمان تأیید Deployment، Health، ورود، اشتراک و تست بیرونی V2RayNG هیچ URL عملیاتی یا اتصال تأییدشده‌ای اعلام نمی‌شود.
+**وضعیت استقرار:** Workflow فقط دستی اجرا می‌شود و ورودی `confirm_production=yes` می‌خواهد؛ Merge یا Push به `main` به‌تنهایی Deploy ایجاد نمی‌کند. اجرای آن علاوه بر Secret بالا، مستلزم بررسی دستی Volume واقعی در مسیر `/etc/x-ui`، بکاپ قابل‌بازیابی دیتابیس و برنامهٔ Rollback است. در زمان بررسی فعلی، دسترسی متصل Railway نقش `Viewer` دارد و بررسی Volume/تنظیمات Production از طریق اتصال موجود مجاز نیست؛ بنابراین Volume تولیدی تأیید نشده و Deploy Production انجام نشده است. وجود فایل Workflow یا تست موفق Docker به معنی Deploy زنده نیست و تا زمان تأیید Deployment، Health، ورود، اشتراک و تست بیرونی V2RayNG هیچ URL عملیاتی یا اتصال تأییدشده‌ای اعلام نمی‌شود.
 
 
 ## استقرار مستقل برای همه
