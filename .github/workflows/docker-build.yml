@@ -51,7 +51,7 @@ jobs:
           grep -Fq 'this.loadingStates.fetched = true' login.html
           grep -Fq 'loginError' login.html
           grep -Fq 'loginNotice' login.html
-          grep -Fq '--pomp-accent:#dc143c' login.html
+          grep -Fq -- '--pomp-accent:#dc143c' login.html
           grep -Fq 'class="pomp-heart-trace"' login.html
           grep -Fq 'animation:pomp-ecg 2.1s linear infinite' login.html
           grep -Fq 'animation:pomp-heart-beat 1.05s ease-in-out infinite' login.html
