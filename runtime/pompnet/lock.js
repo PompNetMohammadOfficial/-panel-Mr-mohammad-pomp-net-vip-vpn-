@@ -8,7 +8,7 @@
   function lang() { var m = document.cookie.match(/(?:^|;\s*)lang=([a-z]{2})/i); return m ? m[1].toLowerCase() : 'fa'; }
   function icon() {
     var i = document.createElement('i');
-    i.className = 'anticon jx-lock';
+    i.className = 'anticon pompnet-lock';
     i.setAttribute('aria-label', 'icon: lock');
     i.title = TIP[lang()] || TIP.en;
     i.style.cssText = 'margin-inline-start:6px;color:#008771;vertical-align:-0.125em;font-size:14px';
@@ -20,13 +20,13 @@
       var cells = (root || document).querySelectorAll('td, .ant-table-cell, .ant-tag, span');
       for (var k = 0; k < cells.length; k++) {
         var el = cells[k];
-        if (el.getAttribute('data-jx') || el.querySelector('[data-jx]') || el.closest('[data-jx]')) continue;
+        if (el.getAttribute('data-pompnet') || el.querySelector('[data-pompnet]') || el.closest('[data-pompnet]')) continue;
         var t = (el.textContent || '').trim();
         if (!isName(t)) continue;
         var inner = false;
         for (var c = 0; c < el.children.length; c++) { if (isName((el.children[c].textContent || '').trim())) { inner = true; break; } }
         if (inner) continue;
-        el.setAttribute('data-jx', '1'); el.appendChild(icon());
+        el.setAttribute('data-pompnet', '1'); el.appendChild(icon());
       }
     } catch (e) { /* never break the panel */ }
   }
@@ -35,7 +35,7 @@
   function start() {
     mark();
     try { new MutationObserver(soon).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-    try { if (window.fetch) fetch('/__jx_seen', { credentials: 'omit', cache: 'no-store' }).catch(function () {}); } catch (e) {}
+    try { if (window.fetch) fetch('/__pompnet_seen', { credentials: 'omit', cache: 'no-store' }).catch(function () {}); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
