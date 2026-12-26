@@ -33,6 +33,15 @@ def ensure(c, base, dom):
     # one-time upgrade of values that were our own earlier defaults (admin choices stay untouched)
     if get_setting(c, "subTitle") in OLD_REMARKS:
         set_setting(c, "subTitle", INBOUND_REMARK)
+    legacy_support = {"https://t.me/Super_Jinx", "https://t.me/SuperJinx"}
+    for key in ("subSupportUrl", "subProfileUrl"):
+        if get_setting(c, key) in legacy_support:
+            set_setting(c, key, SUPPORT_URL)
+            changed.append(key)
+    legacy_announce = "ارائه شده توسط جینکس • با حمایت آقای ایکس فورجی"
+    if get_setting(c, "subAnnounce") == legacy_announce:
+        set_setting(c, "subAnnounce", ANNOUNCE)
+        changed.append("subAnnounce")
     if get_setting(c, "remarkModel") == "-ieo":
         set_setting(c, "remarkModel", "-i")      # config name = exactly the inbound name
         changed.append("remarkModel")
