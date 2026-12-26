@@ -7,6 +7,22 @@
 
 <style>
 :root{--pomp-accent:var(--primary-color,#dc143c)}
+.login-app{min-height:100vh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--pomp-accent) 15%,transparent),transparent 43%),radial-gradient(ellipse at 10% 70%,rgba(75,35,90,.16),transparent 40%),var(--background-color,#08090d)}
+.login-app:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.34;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,#000,transparent 85%)}
+.login-app .waves-header{position:absolute;inset:0 0 auto;height:310px;pointer-events:none;opacity:.35}
+.login-app .waves-inner-header{height:100%;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--pomp-accent) 18%,transparent),transparent 68%)}
+.login-app .waves{display:none}
+.login-app #login{width:min(100%,560px);max-width:560px;flex:0 0 min(100%,560px);padding:0 12px}
+.login-app .h-100{min-height:100vh;height:auto!important;padding:26px 0 20px}
+.pomp-login-heart{max-width:560px;padding:4px 0 0;margin:0 auto 2px}
+.pomp-heart-live{height:118px;width:min(100%,540px)}
+.pomp-login-brand{font-size:clamp(23px,5vw,32px);letter-spacing:.8px;margin-bottom:12px}
+.pomp-auth-shell{max-width:480px}
+.pomp-social-links{max-width:480px}
+.pomp-credit{max-width:480px;margin:12px auto 4px;padding:12px 8px 4px;text-align:center;border-top:1px solid color-mix(in srgb,var(--pomp-accent) 35%,transparent);color:var(--text-color-secondary,#aaa);font-size:12px;line-height:1.9}
+.pomp-credit strong{display:block;color:var(--text-color,#eee);font-weight:800}
+.pomp-credit small{display:block;font-size:9px;letter-spacing:1.2px;direction:ltr;opacity:.72}
+.pomp-credit-line{display:block;width:52px;height:2px;margin:0 auto 8px;background:var(--pomp-accent);box-shadow:0 0 10px var(--pomp-accent)}
 .pomp-login-heart{direction:rtl;margin:0 auto 8px;padding:5px 2px;width:100%;max-width:520px;overflow:hidden}
 .pomp-heart-head{text-align:center}
 .pomp-heart-live{display:block;width:min(100%,460px);height:76px;margin:0 auto;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--pomp-accent) 80%,transparent))}
@@ -41,12 +57,12 @@
 .pomp-social-links a>span{font-size:16px;color:var(--primary-color,#dc143c);line-height:1.1}
 .pomp-social-links b{font-size:10px;white-space:nowrap}
 .pomp-social-links small{font-size:8px;opacity:.72;direction:ltr;unicode-bidi:isolate;max-width:100%;overflow-wrap:anywhere;text-align:center}
-@keyframes pomp-ecg{0%{stroke-dashoffset:420}100%{stroke-dashoffset:-420}}@keyframes pomp-heart-ring-pulse{0%{transform:scale(.88);opacity:.85}100%{transform:scale(1.16);opacity:0}}
+
 @keyframes pomp-heart-beat{0%,100%{transform:scale(1)}14%{transform:scale(1.2)}28%{transform:scale(1)}42%{transform:scale(1.12)}56%{transform:scale(1)}}
-@keyframes pomp-heart-shine{0%,65%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
 @keyframes pomp-social-float{0%,100%{translate:0 0}50%{translate:0 -3px}}
-@media(max-width:380px){.pomp-login-heart{padding:13px 9px}.pomp-social-links{gap:5px}.pomp-social-links a{padding:9px 3px}.pomp-social-links b{font-size:10px}.pomp-social-links small{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.pomp-heart-trace,.pomp-heart-core,.pomp-login-heart:before,.pomp-social-links a{animation:none!important}}
+@media(max-width:380px){.pomp-login-heart{padding:3px 0}.pomp-heart-live{height:86px}.pomp-auth-shell{padding:20px 12px 16px}.pomp-social-links{gap:5px}.pomp-social-links a{padding:9px 3px}.pomp-social-links b{font-size:10px}.pomp-social-links small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.pomp-heart-trace,.pomp-heart-core,.pomp-social-links a{animation:none!important}}
 </style>
 
 <a-layout id="app" v-cloak :class="themeSwitcher.currentTheme + ' login-app'">
@@ -78,11 +94,25 @@
             <section class="pomp-login-heart" aria-label="POMP NET MOHAMMAD">
               <div class="pomp-heart-head">
                 <span class="pomp-heart-live" aria-hidden="true">
-                  <svg viewBox="0 0 460 100" role="img" aria-label="ضربان قلب متحرک POMP NET">
-                    <path class="pomp-heart-trace" d="M4 51 H92 L108 51 L124 34 L139 69 L158 13 L178 86 L198 51 H205"/>
-                    <path class="pomp-shield-outline" d="M230 7 L263 20 V45 C263 66 247 82 230 92 C213 82 197 66 197 45 V20Z"/>
-                    <path class="pomp-heart-core" d="M230 66 C221 57 211 50 211 40 C211 29 225 27 230 38 C235 27 249 29 249 40 C249 50 239 57 230 66Z"/>
-                    <path class="pomp-heart-trace" d="M255 51 H262 L282 51 L298 34 L313 69 L332 13 L352 86 L372 51 H456"/>
+                  <svg viewBox="0 0 560 150" role="img" aria-label="نشان امنیت و شبکه POMP NET" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="pomp-globe" cx="50%" cy="35%" r="65%"><stop stop-color="var(--pomp-accent)" stop-opacity=".32"/><stop offset="1" stop-color="var(--pomp-accent)" stop-opacity="0"/></radialGradient>
+                      <linearGradient id="pomp-metal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--text-color,#fff)" stop-opacity=".85"/><stop offset="1" stop-color="var(--pomp-accent)" stop-opacity=".7"/></linearGradient>
+                    </defs>
+                    <circle cx="280" cy="68" r="68" fill="url(#pomp-globe)" stroke="var(--pomp-accent)" stroke-opacity=".35"/>
+                    <ellipse cx="280" cy="68" rx="38" ry="68" fill="none" stroke="var(--pomp-accent)" stroke-opacity=".35"/>
+                    <ellipse cx="280" cy="68" rx="67" ry="24" fill="none" stroke="var(--pomp-accent)" stroke-opacity=".3"/>
+                    <path d="M214 68H346M280 1V135" stroke="var(--pomp-accent)" stroke-opacity=".2"/>
+                    <g fill="none" stroke="var(--pomp-accent)" stroke-width="2" opacity=".8">
+                      <path d="M10 24h48v102H10zM20 36h28M20 48h28M20 60h18M20 82h28M20 94h18"/>
+                      <path d="M502 24h48v102h-48zM512 36h28M512 48h28M512 60h18M512 82h28M512 94h18"/>
+                      <path d="M58 76H190l15-13 12 27 14-50 17 70 14-34h18M370 76h18l14-13 12 27 14-50 17 70 14-34h103"/>
+                    </g>
+                    <path class="pomp-shield-outline" d="M280 24l34 13v29c0 25-16 42-34 53-18-11-34-28-34-53V37z"/>
+                    <path d="M267 64v-8a13 13 0 0 1 26 0v8" fill="none" stroke="var(--text-color,#fff)" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="263" y="62" width="34" height="27" rx="6" fill="var(--pomp-accent)" stroke="var(--text-color,#fff)" stroke-opacity=".8"/>
+                    <circle cx="280" cy="74" r="3" fill="#fff"/><path d="M280 77v5" stroke="#fff" stroke-width="2"/>
+                    <path class="pomp-heart-trace" d="M4 130H140l15-8 12 16 15-30 17 42 15-20h40M320 130h40l15-8 12 16 15-30 17 42 15-20h126"/>
                   </svg>
                 </span>
               </div>
@@ -159,6 +189,11 @@
               <a href="https://instagram.com/mohammad_panel_pomp_net" target="_blank" rel="noopener noreferrer"><span>◎</span><b>اینستاگرام</b><small dir="ltr">@mohammad_panel_pomp_net</small></a>
               <a href="https://youtube.com/@pompnetmohammad_m" target="_blank" rel="noopener noreferrer"><span>▶</span><b>یوتیوب</b><small dir="ltr">@pompnetmohammad_m</small></a>
             </section>
+            <footer class="pomp-credit" dir="rtl">
+              <span class="pomp-credit-line"></span>
+              <strong>✦ کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD ✦</strong>
+              <small>💎 NETWORK · AUTOMATION · DIGITAL ENGINEERING</small>
+            </footer>
           </template>
         </a-col>
       </a-row>
