@@ -14,8 +14,13 @@ def rnd(n):
 
 def create_db(base):
     log("creating panel database (first run)")
-    u = os.environ.get("JX_ADMIN_USER", "admin") or "admin"
-    p = os.environ.get("JX_ADMIN_PASS", "admin") or "admin"
+    u = os.environ.get("XUI_USERNAME", "POMP_NET_ADMIN") or "POMP_NET_ADMIN"
+    p = os.environ.get("XUI_PASSWORD", "")
+    generated = not bool(p)
+    if generated:
+        p = secrets.token_urlsafe(36)
+    elif len(p) < 16:
+        raise SystemExit("ERROR: XUI_PASSWORD must be at least 16 characters on first install.")
     try:
         subprocess.run([XUI_BIN, "setting", "-username", u, "-password", p, "-port", str(PANEL_PORT),
                         "-webBasePath", base, "-listenIP", "127.0.0.1"], cwd=os.path.dirname(XUI_BIN) or "/",
@@ -34,6 +39,9 @@ def create_db(base):
         except Exception: pr.kill()
         subprocess.run([XUI_BIN, "setting", "-username", u, "-password", p], cwd=os.path.dirname(XUI_BIN) or "/",
                        timeout=120, check=False)
+    if generated:
+        log("Initial admin username (shown once):", u)
+        log("Initial admin password (shown once):", p)
 
 
 def main():
@@ -43,21 +51,44 @@ def main():
     st = load_state()
 
     # 1) stable secrets (survive redeploys because they live on the volume)
-    base = os.environ.get("JX_PANEL_PATH") or st.get("base") or ("/jx-" + rnd(10) + "/")
+    existing_base = ""
+    if os.path.exists(DB) and integrity_ok():
+        try:
+            c0 = db()
+            existing_base = get_setting(c0, "webBasePath", "") or ""
+            c0.close()
+        except Exception:
+            existing_base = ""
+    base = os.environ.get("XUI_PANEL_PATH") or os.environ.get("JX_PANEL_PATH") or st.get("base") or existing_base or "/pompnet/"
     base = "/" + base.strip("/") + "/"
+    # Back up a healthy existing database BEFORE any setting or inbound mutation.
+    if os.path.exists(DB) and integrity_ok():
+        if not backup():
+            log("FATAL: could not create a verified pre-migration database backup")
+            sys.exit(1)
     # 2) database health
     if os.path.exists(DB) and not integrity_ok():
         log("database damaged -> restoring last good backup")
         if not restore_backup():
-            log("no good backup; keeping damaged copy aside and starting fresh")
-            os.replace(DB, DB + ".broken-%d" % int(time.time()))
+            log("FATAL: database is damaged and no verified backup exists; preserving the original file and stopping")
+            sys.exit(1)
     if not os.path.exists(DB):
         if not restore_backup():
             create_db(base)
     if not integrity_ok():
         log("FATAL: panel database could not be prepared"); sys.exit(1)
 
-    ws = st.get("ws") or ("/jx-" + rnd(14))
+    existing_ws = ""
+    try:
+        c0 = db()
+        row = c0.execute("SELECT stream_settings FROM inbounds WHERE remark=? OR tag=? ORDER BY id LIMIT 1",
+                         (INBOUND_REMARK, INBOUND_TAG)).fetchone()
+        c0.close()
+        if row and row[0]:
+            existing_ws = (json.loads(row[0]).get("wsSettings") or {}).get("path", "")
+    except Exception:
+        existing_ws = ""
+    ws = st.get("ws") or existing_ws or "/pomp-ws"
     dom = domain(st)
     fast = turbo()
     st.update({"base": base, "ws": ws, "domain": dom, "region": region(), "turbo": fast, "nginx_safe": False})
@@ -84,7 +115,8 @@ def main():
     log(bar)
     log("POMP NET MOHAMMAD is ready")
     log("Panel   :", url)
-    log("Login   : admin / admin  (default; change it after first login)")
+    log("Login   :", os.environ.get("XUI_USERNAME", "POMP_NET_ADMIN"))
+
     log("Region  :", region() or "unknown", "| turbo:", "ON" if fast else "off")
     if not dom:
         log("NOTE: no public domain yet. Generate a domain (port 8080) in Railway > Networking;")
