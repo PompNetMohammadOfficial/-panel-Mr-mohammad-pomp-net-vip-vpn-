@@ -151,7 +151,15 @@ jobs:
           if [ "$dashboard_code" != "200" ]; then
             echo "Dashboard request failed after retries (HTTP ${dashboard_code:-no-response})"
             cat /tmp/pomp-dashboard-curl.err || true
-            docker logs pomp-smoke || true
+            echo "---- container state ----"
+            docker inspect -f 'running={{.State.Running}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' pomp-smoke || true
+            echo "---- direct x-ui dashboard request ----"
+            docker cp /tmp/pomp-cookies pomp-smoke:/tmp/ci-cookies || true
+            docker exec pomp-smoke sh -lc 'curl -v --max-time 12 -b /tmp/ci-cookies -o /tmp/direct-dashboard.html -w "direct_backend_http=%{http_code}\\n" http://127.0.0.1:2053/ci-panel/panel/ 2>&1 || true' || true
+            echo "---- nginx error log ----"
+            docker exec pomp-smoke sh -lc 'tail -n 120 /dev/stdout 2>/dev/null || true; tail -n 120 /var/log/nginx/error.log 2>/dev/null || true' || true
+            echo "---- all service logs ----"
+            docker logs --tail 250 pomp-smoke || true
             exit 1
           fi
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html
