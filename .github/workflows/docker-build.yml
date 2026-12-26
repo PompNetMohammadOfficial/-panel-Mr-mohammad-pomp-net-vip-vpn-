@@ -79,8 +79,6 @@ jobs:
             -e XUI_PANEL_PATH=ci-panel -e XUI_USERNAME=ci-admin \
             -e XUI_PASSWORD='CI-only-NotARealSecret-93841' -e JX_TURBO=off \
             pomp-net-mohammad:ci
-          cleanup() { docker logs pomp-smoke || true; docker rm -f pomp-smoke >/dev/null 2>&1 || true; }
-          trap cleanup EXIT
           wait_health() {
             for i in $(seq 1 90); do
               code=$(curl --max-time 3 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
@@ -169,3 +167,10 @@ jobs:
           integrity=$(docker exec pomp-smoke sqlite3 "$latest" "PRAGMA integrity_check;")
           [ "$integrity" = "ok" ]
           echo "PASS: admin, inbounds, client UUID/subId, paths and verified SQLite backups survived restart."
+
+      - name: Cleanup smoke container and volume
+        if: always()
+        run: |
+          docker logs pomp-smoke || true
+          docker rm -f pomp-smoke >/dev/null 2>&1 || true
+          docker volume rm pomp-smoke-data >/dev/null 2>&1 || true
