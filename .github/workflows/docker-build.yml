@@ -110,7 +110,7 @@ jobs:
             'http://127.0.0.1:8080/pompnet-qr?d=vless%3A%2F%2Fci-test')
           [ "$qr_code" = "200" ]
           file /tmp/pomp-qr.png | grep -qi 'PNG image'
-          legacy_qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr-legacy.png -w '%{http_code}' \
+          legacy_qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr-legacy.png -w '%{http_code}' \\
             'http://127.0.0.1:8080/jx-qr?d=vless%3A%2F%2Fci-test')
           [ "$legacy_qr_code" = "200" ]
           file /tmp/pomp-qr-legacy.png | grep -qi 'PNG image'
