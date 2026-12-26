@@ -266,7 +266,7 @@ jobs:
           # JXHOST/JXSID are intentional runtime placeholders in the static template.
           # The page JavaScript replaces them with the current origin and real subscription ID.
           grep -q "var TS='https://JXHOST/sub/JXSID'" /tmp/pomp-sub-page.html
-          grep -q "if(tx.indexOf('JXHOST')>-1)bx[j].textContent=S" /tmp/pomp-sub-page.html
+          grep -Fq "if(tx.indexOf('JXHOST')>-1)bx[j].textContent=S" /tmp/pomp-sub-page.html
           if grep -Eq 'POMP NET-POMP NET|Powered by 3X-UI|JinX|X4G|Super_Jinx' /tmp/pomp-sub-page.html; then
             echo "Upstream product branding leaked into subscription page"
             exit 1
