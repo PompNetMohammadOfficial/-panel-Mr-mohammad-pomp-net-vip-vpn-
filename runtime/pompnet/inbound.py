@@ -94,7 +94,15 @@ def ensure(c, dom, ws_path, fast, snapshot=None):
     if cur[0] != w["remark"]: fix["remark"] = w["remark"]
     if int(cur[1] or 0) != 1: fix["enable"] = 1
     if (cur[2] or "") != w["listen"]: fix["listen"] = w["listen"]
-    if int(cur[3] or 0) != w["port"]: fix["port"] = w["port"]
+    if int(cur[3] or 0) != w["port"]:
+        conflict = c.execute(
+            "SELECT id FROM inbounds WHERE port=? AND id<>? AND enable=1 AND listen IN ('127.0.0.1','','0.0.0.0') LIMIT 1",
+            (w["port"], iid)
+        ).fetchone()
+        if conflict:
+            raise RuntimeError("POMP NET WS port %s conflicts with inbound %s; preserving both database rows" %
+                               (w["port"], conflict[0]))
+        fix["port"] = w["port"]
     if cur[4] != w["protocol"]: fix["protocol"] = w["protocol"]
     if cur[5] != w["tag"]: fix["tag"] = w["tag"]
     if _key(cur[6]) != _key(w["stream_settings"]): fix["stream_settings"] = ss
