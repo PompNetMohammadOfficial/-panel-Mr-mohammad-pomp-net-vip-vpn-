@@ -106,10 +106,10 @@ jobs:
           [ "$dashboard_code" = "200" ]
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html
 
-          status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/jx-status)
+          status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
           qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr.png -w '%{http_code}' \
-            'http://127.0.0.1:8080/jx-qr?d=vless%3A%2F%2Fci-test')
+            'http://127.0.0.1:8080/pompnet-qr?d=vless%3A%2F%2Fci-test')
           [ "$qr_code" = "200" ]
           file /tmp/pomp-qr.png | grep -qi 'PNG image'
 
