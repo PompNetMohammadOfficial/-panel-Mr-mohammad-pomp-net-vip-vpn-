@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """POMP NET MOHAMMAD first-stage init: prepare DB, settings, locked inbound and nginx config.
 Runs before every start. Idempotent: safe to run any number of times."""
-import os, sys, secrets, string, subprocess, json
+import os, sys, secrets, string, subprocess, json, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import *
 import settings as S, inbound as IB, render, xraytpl as XT, xhttp as XH
@@ -61,6 +61,12 @@ def main():
             existing_base = ""
     base = os.environ.get("XUI_PANEL_PATH") or os.environ.get("JX_PANEL_PATH") or st.get("base") or existing_base or "/pompnet/"
     base = "/" + base.strip("/") + "/"
+    path_re = re.compile(r"^/(?:[A-Za-z0-9._~-]+/)+$")
+    transport_re = re.compile(r"^/(?:[A-Za-z0-9._~-]+/)*[A-Za-z0-9._~-]+$")
+    host_re = re.compile(r"^([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\\.)*[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$")
+    if not path_re.fullmatch(base):
+        log("FATAL: unsafe panel base path; refusing to start")
+        sys.exit(1)
     # Back up a healthy existing database BEFORE any setting or inbound mutation.
     if os.path.exists(DB) and integrity_ok():
         if not backup():
@@ -90,6 +96,9 @@ def main():
         existing_ws = ""
     ws = st.get("ws") or existing_ws or "/pomp-ws"
     dom = domain(st)
+    if dom and not host_re.fullmatch(dom):
+        log("FATAL: invalid public domain; refusing to render proxy configuration")
+        sys.exit(1)
     fast = turbo()
     st.update({"base": base, "ws": ws, "domain": dom, "region": region(), "turbo": fast, "nginx_safe": False})
 
@@ -102,6 +111,10 @@ def main():
         iid, _ = IB.ensure(c, dom, ws, fast, st.get("clients"))
         xhttp_id, xhttp_path, _ = XH.ensure(c, dom, st.get("xhttp_path") or "/pomp-xhttp")
         sub_path = get_setting(c, "subPath", "/sub/") or "/sub/"
+        sub_path = "/" + sub_path.strip("/") + "/"
+        if not transport_re.fullmatch(ws) or not transport_re.fullmatch(xhttp_path) or not path_re.fullmatch(sub_path):
+            log("FATAL: unsafe transport or subscription path in database; refusing to render proxy configuration")
+            sys.exit(1)
         snap = IB.snapshot(c, iid)
         if snap: st["clients"] = snap
     c.close()
