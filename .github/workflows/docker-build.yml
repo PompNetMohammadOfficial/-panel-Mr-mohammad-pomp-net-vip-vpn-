@@ -46,6 +46,11 @@ jobs:
           grep -Fq 'pomp-dashboard-heartbeat' index.html
           grep -Fq 'pomp-dashboard-trace' index.html
           grep -Fq 'animation:pomp-ecg' login.html
+          grep -Fq 'finally {' login.html
+          grep -Fq 'catch (error)' login.html
+          grep -Fq 'this.loadingStates.fetched = true' login.html
+          grep -Fq 'loginError' login.html
+          grep -Fq 'loginNotice' login.html
           grep -Fq 'POMP_NET_ADMIN' SETUP-FA.md
           grep -Fq 'رمز تصادفی قوی' SETUP-FA.md
           grep -Fq 'دیتابیس موجود' SETUP-FA.md
