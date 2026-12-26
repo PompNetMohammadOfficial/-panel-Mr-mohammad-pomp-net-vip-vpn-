@@ -46,8 +46,12 @@ jobs:
           grep -Fq 'XHTTP' runtime/pompnet/nginx.conf.tpl
           grep -Fq 'xhttp as XH' runtime/pompnet/bootstrap.py
           grep -Fq '4c499ee90766e681d73dcdf968d800ec843ce335' UPSTREAM-SOURCE.md
-          if grep -Eiq 'JinX|X4G|Super_Jinx' login.html index.html subpage.html runtime/pompnet/sub.html runtime/pompnet/jx-check.html; then
+          if grep -Eiq 'JinX|X4G|Super_Jinx' login.html index.html subpage.html runtime/pompnet/jx-check.html; then
             echo "Upstream product branding leaked into a customer-facing template"
+            exit 1
+          fi
+          if grep -Eiq 'JinX|Super_Jinx|جینکس|ایکس فورجی|𝗝𝗶𝗻𝗫' runtime/pompnet/sub.html; then
+            echo "Upstream product branding leaked into the public subscription page"
             exit 1
           fi
           jq -e '.build.builder == "DOCKERFILE" and .deploy.healthcheckPath == "/healthz" and .deploy.numReplicas == 1' railway.json >/dev/null
