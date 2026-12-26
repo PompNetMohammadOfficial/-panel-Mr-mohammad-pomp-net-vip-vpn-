@@ -1,18 +1,17 @@
 name: POMP NET MOHAMMAD — Railway deployment
 
 on:
+  # Production deploys are intentionally manual-only. Merging to main must never deploy.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "Dockerfile"
-      - "runtime/pompnet/**"
-      - "railway.json"
-      - "login.html"
-      - "index.html"
-      - "subpage.html"
-      - "sjTelegram.html"
-      - ".github/workflows/railway-deploy.yml"
+    inputs:
+      confirm_production:
+        description: "Type yes to authorize a production deployment after backup and volume checks"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
 
 permissions:
   contents: read
@@ -25,12 +24,24 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: production
+    timeout-minutes: 45
     steps:
+      - name: Require explicit production confirmation
+        env:
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${CONFIRM_PRODUCTION:-no}" != "yes" ]; then
+            echo "::error::Production deployment blocked. Select confirm_production=yes only after backup, persistent-volume and rollback checks."
+            exit 1
+          fi
+          echo "Explicit production confirmation received."
+
       - name: Checkout POMP NET source
         uses: actions/checkout@v4
 
-      - name: Check Railway deployment credentials
-        id: railway_credentials
+      - name: Require Railway deployment credentials
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
@@ -46,22 +57,18 @@ jobs:
             fi
           done
           if [ -n "$missing" ]; then
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Railway deployment skipped. Add these GitHub Actions secrets to enable automatic deployment:$missing"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-            echo "Railway deployment credentials are present (values are not printed)."
+            echo "::error::Railway production deployment was NOT performed. Configure these GitHub Actions secrets:$missing"
+            exit 1
           fi
+          echo "All required Railway deployment credentials are present; values are not printed."
 
       - name: Install Railway CLI
-        if: steps.railway_credentials.outputs.ready == 'true'
         run: |
           set -euo pipefail
           npm install --global @railway/cli
           railway --version
 
       - name: Deploy POMP NET MOHAMMAD panel
-        if: steps.railway_credentials.outputs.ready == 'true'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
@@ -76,14 +83,54 @@ jobs:
             --service "$RAILWAY_SERVICE_ID" \
             -m "Deploy POMP NET MOHAMMAD panel"
 
-      - name: Deployment result
-        if: always()
+      - name: Verify terminal Railway deployment status
         env:
-          RAILWAY_READY: ${{ steps.railway_credentials.outputs.ready }}
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
+          RAILWAY_ENVIRONMENT_ID: ${{ secrets.RAILWAY_ENVIRONMENT_ID }}
+          RAILWAY_SERVICE_ID: ${{ secrets.RAILWAY_SERVICE_ID }}
         shell: bash
         run: |
-          if [ "$RAILWAY_READY" = "true" ]; then
-            echo "Railway CLI completed. Verify health, persistent volume, domain and V2Ray client connectivity before production handoff."
-          else
-            echo "No Railway deployment was performed. Add the four documented GitHub Actions secrets to enable it."
-          fi
+          set -euo pipefail
+          for attempt in $(seq 1 12); do
+            deployments="$(railway deployment list \
+              --project "$RAILWAY_PROJECT_ID" \
+              --environment "$RAILWAY_ENVIRONMENT_ID" \
+              --service "$RAILWAY_SERVICE_ID" \
+              --limit 5 --json)"
+            status="$(DEPLOYMENTS_JSON="$deployments" python3 - <<'PY'
+          import json, os
+          raw = os.environ.get("DEPLOYMENTS_JSON", "")
+          try:
+              data = json.loads(raw)
+          except Exception:
+              print("UNKNOWN")
+              raise SystemExit(0)
+          if isinstance(data, dict):
+              rows = data.get("deployments") or data.get("data") or data.get("items") or []
+              if not rows and "status" in data:
+                  rows = [data]
+          elif isinstance(data, list):
+              rows = data
+          else:
+              rows = []
+          print(str(rows[0].get("status", "UNKNOWN")).upper() if rows else "NOT_FOUND")
+          PY
+          )"
+            echo "Railway deployment status (attempt $attempt): $status"
+            case "$status" in
+              SUCCESS) exit 0 ;;
+              FAILED|CRASHED|NEEDS_APPROVAL|SLEEPING|SKIPPED|REMOVED|REMOVING)
+                echo "::error::Railway deployment ended in state $status"
+                exit 1
+                ;;
+              *) sleep 10 ;;
+            esac
+          done
+          echo "::error::Could not confirm a terminal SUCCESS deployment state."
+          exit 1
+
+      - name: Production handoff notice
+        if: success()
+        run: |
+          echo "Railway reports terminal SUCCESS. This does not replace the required persistent-volume, login, dashboard, subscription, health and external V2RayNG checks."

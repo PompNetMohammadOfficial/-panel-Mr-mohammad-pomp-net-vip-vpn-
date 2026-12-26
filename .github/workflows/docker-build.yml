@@ -12,6 +12,7 @@ on:
       - "subpage.html"
       - "sjTelegram.html"
       - ".github/workflows/docker-build.yml"
+      - ".github/workflows/railway-deploy.yml"
       - "README.md"
       - "UPSTREAM-SOURCE.md"
       - "SETUP-FA.md"
