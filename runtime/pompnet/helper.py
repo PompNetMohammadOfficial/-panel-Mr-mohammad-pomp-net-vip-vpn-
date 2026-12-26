@@ -52,7 +52,7 @@ def selftest(st):
     if code != 200:
         return out
     html = body.decode("utf-8", "ignore")
-    out.append("lock addon    %s" % ("OK" if "/__jx/lock.js" in html else "not injected"))
+    out.append("lock addon    %s" % ("OK" if "/__pompnet/lock.js" in html else "not injected"))
     refs = re.findall(r'(?:src|href)="([^"]+\.(?:js|css)[^"]*)"', html)
     bad, n = [], 0
     for ref in refs[:40]:
