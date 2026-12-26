@@ -44,6 +44,19 @@
   .pomp-dashboard-credit strong{display:block;color:var(--text-color-primary,#ddd);font-weight:800}
   .pomp-dashboard-credit small{display:block;direction:ltr;font-size:9px;letter-spacing:1px;opacity:.7}
   @media(prefers-reduced-motion:reduce){.pomp-dashboard-credit *{animation:none!important}}
+
+/* POMP NET dashboard heartbeat: a visual signature, never a fake server status. */
+.pomp-dashboard-heartbeat{width:min(100% - 24px,720px);margin:0 auto 14px;padding:10px 14px 8px;overflow:hidden;border:1px solid rgba(220,20,60,.35);border-radius:16px;background:radial-gradient(ellipse at 50% 50%,rgba(220,20,60,.13),transparent 72%),linear-gradient(135deg,#10070b,#09090d);box-shadow:0 8px 26px rgba(90,0,20,.16),inset 0 1px rgba(255,255,255,.06)}
+.pomp-dashboard-heartbeat svg{display:block;width:100%;height:auto;max-height:92px;overflow:visible}
+.pomp-dashboard-heartbeat .pomp-dashboard-trace{fill:none;stroke:#ff3157;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:125 1120;animation:pomp-dashboard-ecg 2.8s linear infinite;filter:drop-shadow(0 0 5px rgba(255,35,80,.9))}
+.pomp-dashboard-heartbeat .pomp-dashboard-heart{transform-box:fill-box;transform-origin:center;animation:pomp-dashboard-heartbeat 1.15s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,35,80,.85))}
+.pomp-dashboard-heartbeat-caption{margin-top:2px;text-align:center;color:#e8c4d0;font:700 9px/1.6 system-ui,sans-serif;letter-spacing:2.2px;direction:ltr;opacity:.82}
+.pomp-dashboard-heartbeat-note{display:block;text-align:center;color:var(--text-color-secondary,#999);font-size:10px;line-height:1.6}
+@keyframes pomp-dashboard-ecg{to{stroke-dashoffset:-1245}}
+@keyframes pomp-dashboard-heartbeat{0%,100%{transform:scale(1);opacity:.85}13%{transform:scale(1.16);opacity:1}26%{transform:scale(1)}39%{transform:scale(1.09)}52%{transform:scale(1)}}
+@media(max-width:480px){.pomp-dashboard-heartbeat{width:calc(100% - 16px);padding:8px 8px 6px}.pomp-dashboard-heartbeat svg{max-height:72px}.pomp-dashboard-heartbeat-caption{font-size:8px;letter-spacing:1.4px}}
+@media(prefers-reduced-motion:reduce){.pomp-dashboard-heartbeat .pomp-dashboard-trace,.pomp-dashboard-heartbeat .pomp-dashboard-heart{animation:none!important}.pomp-dashboard-heartbeat .pomp-dashboard-trace{stroke-dasharray:none}}
+
 </style>
 
 {{template "component/sjTelegramStyle" .}}
@@ -51,6 +64,18 @@
   <a-sidebar></a-sidebar>
   <a-layout id="content-layout">
     <a-layout-content>
+      <section class="pomp-dashboard-heartbeat" aria-label="امضای ضربان قلب POMP NET MOHAMMAD">
+        <svg viewBox="0 0 1000 112" role="img" aria-labelledby="pomp-dashboard-heart-title">
+          <title id="pomp-dashboard-heart-title">POMP NET MOHAMMAD heartbeat visual signature</title>
+          <path d="M18 58H250l22 0 18-11 19 24 24-49 27 68 25-32H620l20 0 18-11 19 24 24-49 27 68 25-32H840" fill="none" stroke="#8f1835" stroke-width="2" opacity=".55"/>
+          <path class="pomp-dashboard-trace" d="M18 58H250l22 0 18-11 19 24 24-49 27 68 25-32H620l20 0 18-11 19 24 24-49 27 68 25-32H840"/>
+          <g class="pomp-dashboard-heart" transform="translate(900 56)">
+            <path d="M0 25C-9 16-28 3-28-10c0-19 24-21 28-2 4-19 28-17 28 2 0 13-19 26-28 35Z" fill="#d90429" stroke="#ff9aa8" stroke-width="2"/>
+          </g>
+        </svg>
+        <div class="pomp-dashboard-heartbeat-caption">💎 POMP NET MOHAMMAD · LIVE VISUAL SIGNATURE ⚡</div>
+        <span class="pomp-dashboard-heartbeat-note">امضای بصری اختصاصی؛ نه نشانگر اتصال یا سلامت زندهٔ سرور</span>
+      </section>
       <a-spin :spinning="loadingStates.spinning" :delay="200" :tip="loadingTip" size="large">
         {{template "component/sjTelegram" .}}
         <transition name="list" appear>

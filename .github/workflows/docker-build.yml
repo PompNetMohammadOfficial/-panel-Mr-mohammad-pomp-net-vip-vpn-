@@ -42,6 +42,8 @@ jobs:
           grep -Fq 'pomp-login-brand' login.html
           grep -Fq 'pomp-auth-shell' login.html
           grep -Fq 'pomp-heart-trace' login.html
+          grep -Fq 'pomp-dashboard-heartbeat' index.html
+          grep -Fq 'pomp-dashboard-trace' index.html
           grep -Fq 'animation:pomp-ecg' login.html
           python3 - <<'PY'
           from pathlib import Path
@@ -103,6 +105,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          set -x
           docker volume create pomp-smoke-data >/dev/null
           docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
             -e PORT=8080 -e PORT_INTERNAL=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
@@ -135,60 +138,145 @@ jobs:
           grep -q 'pomp-heart-trace' /tmp/pomp-login.html
           grep -q 'pomp-auth-shell' /tmp/pomp-login.html
 
-          auth_response=$(curl --max-time 10 -sS -c /tmp/pomp-cookies -H 'Content-Type: application/json' \
+          auth_response=$(curl --max-time 10 -sS -D /tmp/pomp-login-headers -H 'Content-Type: application/json' \
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
             http://127.0.0.1:8080/ci-panel/login)
           printf '%s\n' "$auth_response" | jq -e '.success == true' >/dev/null
-          dashboard_code=$(curl --max-time 10 -sS -b /tmp/pomp-cookies -o /tmp/pomp-dashboard.html -w '%{http_code}' \
-            http://127.0.0.1:8080/ci-panel/panel/)
-          [ "$dashboard_code" = "200" ]
-          grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html
+          echo "CHECKPOINT: login passed"
+          # The smoke test talks to the local HTTP listener while the reverse proxy
+          # correctly advertises HTTPS to x-ui. Extract Set-Cookie and send it explicitly
+          # so curl does not suppress a Secure cookie on this local HTTP-only test hop.
+          cookie_header=$(awk 'BEGIN{IGNORECASE=1} /^Set-Cookie:/ { sub(/\r$/, ""); sub(/^Set-Cookie:[[:space:]]*/, ""); sub(/;.*/, ""); if (out != "") out=out "; "; out=out $0 } END{ print out }' /tmp/pomp-login-headers)
+          [ -n "$cookie_header" ] || { echo "Login succeeded but no session cookie was issued"; cat /tmp/pomp-login-headers; exit 1; }
+          dashboard_code=""
+          for attempt in $(seq 1 8); do
+            dashboard_code=$(curl --connect-timeout 3 --max-time 15 -sS -H "Cookie: $cookie_header" -o /tmp/pomp-dashboard.html -w '%{http_code}' \
+              http://127.0.0.1:8080/ci-panel/panel/ 2>/tmp/pomp-dashboard-curl.err || true)
+            [ "$dashboard_code" = "200" ] && break
+            sleep 2
+          done
+          if [ "$dashboard_code" != "200" ]; then
+            echo "Dashboard request failed after retries (HTTP ${dashboard_code:-no-response})"
+            cat /tmp/pomp-dashboard-curl.err || true
+            echo "---- container state ----"
+            docker inspect -f 'running={{.State.Running}} exit={{.State.ExitCode}} oom={{.State.OOMKilled}} restarts={{.RestartCount}}' pomp-smoke || true
+            echo "---- direct x-ui dashboard request ----"
+            docker exec pomp-smoke sh -lc 'true' || true
+            docker exec -e CI_COOKIE="$cookie_header" pomp-smoke sh -lc 'curl -v --max-time 12 -H "Cookie: $CI_COOKIE" -o /tmp/direct-dashboard.html -w "direct_backend_http=%{http_code}\\n" http://127.0.0.1:2053/ci-panel/panel/ 2>&1 || true' || true
+            echo "---- nginx error log ----"
+            docker exec pomp-smoke sh -lc 'tail -n 120 /dev/stdout 2>/dev/null || true; tail -n 120 /var/log/nginx/error.log 2>/dev/null || true' || true
+            echo "---- all service logs ----"
+            docker logs --tail 250 pomp-smoke || true
+            exit 1
+          fi
+          echo "Dashboard HTTP status: $dashboard_code"
+          echo "Session cookie names: $(printf '%s' "$cookie_header" | sed -E 's/=([^;]*)(; |$)/=<redacted>\\2/g')"
+          if ! grep -q 'POMP NET MOHAMMAD' /tmp/pomp-dashboard.html; then
+            echo "Dashboard response lacks POMP NET branding; response preview:"
+            head -c 1200 /tmp/pomp-dashboard.html || true
+            echo
+            exit 1
+          fi
+          if ! grep -q 'pomp-dashboard-heartbeat' /tmp/pomp-dashboard.html || ! grep -q 'pomp-dashboard-trace' /tmp/pomp-dashboard.html; then
+            echo "Dashboard returned HTTP 200 but did not render the expected dashboard template"
+            echo "Response title and first 1800 bytes:"
+            grep -oE '<title>[^<]*</title>' /tmp/pomp-dashboard.html | head -n 1 || true
+            head -c 1800 /tmp/pomp-dashboard.html || true
+            echo
+            echo "Direct backend response with the same session:"
+            docker exec -e CI_COOKIE="$cookie_header" pomp-smoke sh -lc 'curl -sS --max-time 12 -H "Cookie: $CI_COOKIE" -o /tmp/direct-dashboard.html -w "direct_backend_http=%{http_code}\\n" http://127.0.0.1:2053/ci-panel/panel/ || true; head -c 800 /tmp/direct-dashboard.html 2>/dev/null || true' || true
+            docker logs --tail 200 pomp-smoke || true
+            exit 1
+          fi
+          echo "CHECKPOINT: dashboard passed"
 
-          status=$(curl --max-time 10 -fsS http://127.0.0.1:8080/pompnet-status)
+          status=""
+          status_code=""
+          for attempt in $(seq 1 8); do
+            status_code=$(curl --connect-timeout 3 --max-time 15 -sS -o /tmp/pomp-status.txt -w '%{http_code}' \
+              http://127.0.0.1:8080/pompnet-status 2>/tmp/pomp-status-curl.err || true)
+            if [ "$status_code" = "200" ] && grep -q 'POMP NET MOHAMMAD' /tmp/pomp-status.txt; then
+              status=$(cat /tmp/pomp-status.txt)
+              break
+            fi
+            echo "POMP status request attempt $attempt failed (HTTP ${status_code:-no-response})"
+            cat /tmp/pomp-status-curl.err || true
+            sleep 2
+          done
+          if [ -z "$status" ]; then
+            echo "POMP status endpoint did not return branded status after retries"
+            docker logs --tail 200 pomp-smoke || true
+            exit 1
+          fi
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
+          echo "CHECKPOINT: branded status passed"
+          echo "PASS: branded POMP status endpoint"
           for path in /pompnet-check /jx-check; do
             check_code=$(curl --max-time 10 -sS -o /tmp/pomp-check.html -w '%{http_code}' "http://127.0.0.1:8080$path")
             [ "$check_code" = "200" ]
             grep -q 'عیب‌یابی پنل POMP NET MOHAMMAD' /tmp/pomp-check.html
+            echo "PASS: diagnostic page $path"
           done
+          echo "CHECKPOINT: diagnostics pages passed"
           legacy_status_code=$(curl --max-time 10 -sS -o /tmp/pomp-status.txt -w '%{http_code}' 'http://127.0.0.1:8080/jx-status?deep=1')
           [ "$legacy_status_code" = "200" ]
           grep -q 'POMP NET MOHAMMAD status' /tmp/pomp-status.txt
+          echo "PASS: legacy deep status"
           qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr.png -w '%{http_code}' \
             'http://127.0.0.1:8080/pompnet-qr?d=vless%3A%2F%2Fci-test')
           [ "$qr_code" = "200" ]
           file /tmp/pomp-qr.png | grep -qi 'PNG image'
+          echo "PASS: POMP QR endpoint"
           legacy_qr_code=$(curl --max-time 10 -sS -o /tmp/pomp-qr-legacy.png -w '%{http_code}' \
             'http://127.0.0.1:8080/jx-qr?d=vless%3A%2F%2Fci-test')
           [ "$legacy_qr_code" = "200" ]
           file /tmp/pomp-qr-legacy.png | grep -qi 'PNG image'
+          echo "CHECKPOINT: QR passed"
+          echo "PASS: legacy QR endpoint"
 
           xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           ws_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS';")
+          echo "Smoke DB transport paths: ws=${ws_path:-<empty>} xhttp=${xhttp_path:-<empty>}"
+          docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id,tag,remark,stream_settings FROM inbounds;" | head -c 2500 || true
           [ "$ws_path" = "/pomp-ws" ]
           [ "$xhttp_path" = "/pomp-xhttp" ]
           sub_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(settings,'$.clients[0].subId') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ -n "$sub_id" ]
-          curl --max-time 10 -fsS -H 'Accept: text/html' -o /tmp/pomp-sub-page.html "http://127.0.0.1:8080/sub/$sub_id"
+          echo "CHECKPOINT: database inbound and subId passed"
+          fetch_subscription_with_retry() {
+            local accept="$1" output="$2" code=""
+            for attempt in $(seq 1 8); do
+              code=$(curl --connect-timeout 3 --max-time 12 -sS -H "Accept: $accept" \
+                -o "$output" -w '%{http_code}' "http://127.0.0.1:8080/sub/$sub_id" \
+                2>/tmp/pomp-sub-curl.err || true)
+              if [ "$code" = "200" ]; then return 0; fi
+              echo "Subscription request attempt $attempt failed (HTTP ${code:-no-response}); retrying"
+              cat /tmp/pomp-sub-curl.err || true
+              sleep 2
+            done
+            echo "Subscription endpoint did not return HTTP 200 after retries"
+            docker logs --tail 120 pomp-smoke || true
+            return 1
+          }
+          fetch_subscription_with_retry 'text/html' /tmp/pomp-sub-page.html
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-sub-page.html
           # JXHOST/JXSID are intentional runtime placeholders in the static template.
           # The page JavaScript replaces them with the current origin and real subscription ID.
           grep -q "var TS='https://JXHOST/sub/JXSID'" /tmp/pomp-sub-page.html
-          grep -q "if(tx.indexOf('JXHOST')>-1)bx[j].textContent=S" /tmp/pomp-sub-page.html
+          grep -Fq "if(tx.indexOf('JXHOST')>-1)bx[j].textContent=S" /tmp/pomp-sub-page.html
           if grep -Eq 'POMP NET-POMP NET|Powered by 3X-UI|JinX|X4G|Super_Jinx' /tmp/pomp-sub-page.html; then
             echo "Upstream product branding leaked into subscription page"
             exit 1
           fi
-          sub_code=$(curl --max-time 10 -sS -o /tmp/pomp-sub.txt -w '%{http_code}' \
-            -H 'Accept: text/plain' "http://127.0.0.1:8080/sub/$sub_id")
-          [ "$sub_code" = "200" ]
+          fetch_subscription_with_retry 'text/plain' /tmp/pomp-sub.txt
           if ! grep -q 'vless://' /tmp/pomp-sub.txt; then
             base64 -d /tmp/pomp-sub.txt > /tmp/pomp-sub-decoded.txt
             grep -q 'vless://' /tmp/pomp-sub-decoded.txt
           fi
+          echo "CHECKPOINT: public subscription passed"
 
           docker exec -e PYTHONPATH=/opt/pompnet -e PORT_INTERNAL=8080 -e JX_DOMAIN=ci.example pomp-smoke \
             python3 -c "from speed import ws_handshake; assert ws_handshake(8080, '/pomp-ws', 'ci.example') is not None"
