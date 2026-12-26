@@ -41,6 +41,12 @@ jobs:
           grep -Fq 'POMP NET MOHAMMAD' login.html
           grep -Fq 'POMP NET MOHAMMAD' index.html
           grep -Fq 'POMP NET MOHAMMAD' runtime/pompnet/sub.html
+          grep -Fq "pompnet:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
+          grep -Fq "x4g:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
+          if grep -Fq 'POMP NET-POMP NET' runtime/pompnet/sub.html; then
+            echo "Duplicated upstream subscription branding remains"
+            exit 1
+          fi
           grep -Fq 'XHTTP' runtime/pompnet/nginx.conf.tpl
           grep -Fq 'xhttp as XH' runtime/pompnet/bootstrap.py
           grep -Fq '4c499ee90766e681d73dcdf968d800ec843ce335' UPSTREAM-SOURCE.md
@@ -126,6 +132,10 @@ jobs:
           [ -n "$sub_id" ]
           curl --max-time 10 -fsS -H 'Accept: text/html' -o /tmp/pomp-sub-page.html "http://127.0.0.1:8080/sub/$sub_id"
           grep -q 'POMP NET MOHAMMAD' /tmp/pomp-sub-page.html
+          if grep -Eq 'JXHOST|JXSID|POMP NET-POMP NET' /tmp/pomp-sub-page.html; then
+            echo "Subscription template placeholders or duplicated branding leaked"
+            exit 1
+          fi
           sub_code=$(curl --max-time 10 -sS -o /tmp/pomp-sub.txt -w '%{http_code}' \
             -H 'Accept: text/plain' "http://127.0.0.1:8080/sub/$sub_id")
           [ "$sub_code" = "200" ]
