@@ -47,7 +47,7 @@ RUN set -eux; \
     for s in jx-init x-ui nginx jx-helper jx-guard; do mkdir -p "$D/$s/dependencies.d"; touch "$D/$s/dependencies.d/base" "$D/user/contents.d/$s"; done; \
     echo oneshot > "$D/jx-init/type"; echo "/command/with-contenv /opt/pompnet/init.sh" > "$D/jx-init/up"; \
     for s in x-ui nginx jx-helper jx-guard; do echo longrun > "$D/$s/type"; touch "$D/$s/dependencies.d/jx-init"; done; \
-    touch "$D/jx-guard/dependencies.d/x-ui" "$D/jx-guard/dependencies.d/nginx"; \
+    touch "$D/jx-guard/dependencies.d/x-ui" "$D/jx-guard/dependencies.d/nginx" "$D/jx-guard/dependencies.d/jx-helper"; \
     printf '#!/command/with-contenv sh\nulimit -n "$(ulimit -Hn 2>/dev/null || echo 65535)" 2>/dev/null || true\ncd /app || exit 1\nexec /app/x-ui 2>&1\n' > "$D/x-ui/run"; \
     printf '#!/command/with-contenv sh\nulimit -n "$(ulimit -Hn 2>/dev/null || echo 65535)" 2>/dev/null || true\nexec nginx -c /run/jinx/nginx.conf -g "daemon off;" 2>&1\n' > "$D/nginx/run"; \
     printf '#!/command/with-contenv sh\nexec python3 /opt/pompnet/helper.py 2>&1\n' > "$D/jx-helper/run"; \
