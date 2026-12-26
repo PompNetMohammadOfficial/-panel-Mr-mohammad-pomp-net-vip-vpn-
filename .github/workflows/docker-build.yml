@@ -105,6 +105,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          set -x
           docker volume create pomp-smoke-data >/dev/null
           docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
             -e PORT=8080 -e PORT_INTERNAL=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
@@ -141,6 +142,7 @@ jobs:
             --data '{"username":"ci-admin","password":"CI-only-NotARealSecret-93841"}' \
             http://127.0.0.1:8080/ci-panel/login)
           printf '%s\n' "$auth_response" | jq -e '.success == true' >/dev/null
+          echo "CHECKPOINT: login passed"
           # The smoke test talks to the local HTTP listener while the reverse proxy
           # correctly advertises HTTPS to x-ui. Extract Set-Cookie and send it explicitly
           # so curl does not suppress a Secure cookie on this local HTTP-only test hop.
@@ -186,6 +188,7 @@ jobs:
             docker logs --tail 200 pomp-smoke || true
             exit 1
           fi
+          echo "CHECKPOINT: dashboard passed"
 
           status=""
           status_code=""
@@ -206,6 +209,7 @@ jobs:
             exit 1
           fi
           printf '%s\n' "$status" | grep -q 'POMP NET MOHAMMAD'
+          echo "CHECKPOINT: branded status passed"
           echo "PASS: branded POMP status endpoint"
           for path in /pompnet-check /jx-check; do
             check_code=$(curl --max-time 10 -sS -o /tmp/pomp-check.html -w '%{http_code}' "http://127.0.0.1:8080$path")
@@ -213,6 +217,7 @@ jobs:
             grep -q 'عیب‌یابی پنل POMP NET MOHAMMAD' /tmp/pomp-check.html
             echo "PASS: diagnostic page $path"
           done
+          echo "CHECKPOINT: diagnostics pages passed"
           legacy_status_code=$(curl --max-time 10 -sS -o /tmp/pomp-status.txt -w '%{http_code}' 'http://127.0.0.1:8080/jx-status?deep=1')
           [ "$legacy_status_code" = "200" ]
           grep -q 'POMP NET MOHAMMAD status' /tmp/pomp-status.txt
@@ -226,6 +231,7 @@ jobs:
             'http://127.0.0.1:8080/jx-qr?d=vless%3A%2F%2Fci-test')
           [ "$legacy_qr_code" = "200" ]
           file /tmp/pomp-qr-legacy.png | grep -qi 'PNG image'
+          echo "CHECKPOINT: QR passed"
           echo "PASS: legacy QR endpoint"
 
           xhttp_path=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
@@ -239,6 +245,7 @@ jobs:
           sub_id=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db \
             "SELECT json_extract(settings,'$.clients[0].subId') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ -n "$sub_id" ]
+          echo "CHECKPOINT: database inbound and subId passed"
           fetch_subscription_with_retry() {
             local accept="$1" output="$2" code=""
             for attempt in $(seq 1 8); do
@@ -269,6 +276,7 @@ jobs:
             base64 -d /tmp/pomp-sub.txt > /tmp/pomp-sub-decoded.txt
             grep -q 'vless://' /tmp/pomp-sub-decoded.txt
           fi
+          echo "CHECKPOINT: public subscription passed"
 
           docker exec -e PYTHONPATH=/opt/pompnet -e PORT_INTERNAL=8080 -e JX_DOMAIN=ci.example pomp-smoke \
             python3 -c "from speed import ws_handshake; assert ws_handshake(8080, '/pomp-ws', 'ci.example') is not None"
