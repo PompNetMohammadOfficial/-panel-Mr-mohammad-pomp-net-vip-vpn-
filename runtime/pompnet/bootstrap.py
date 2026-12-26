@@ -83,6 +83,16 @@ def main():
             create_db(base)
     if not integrity_ok():
         log("FATAL: panel database could not be prepared"); sys.exit(1)
+    # If a verified backup was restored, use the base path stored in that database.
+    if not os.environ.get("XUI_PANEL_PATH") and not os.environ.get("JX_PANEL_PATH") and not st.get("base"):
+        c0 = db()
+        restored_base = get_setting(c0, "webBasePath", "") or ""
+        c0.close()
+        if restored_base:
+            base = "/" + restored_base.strip("/") + "/"
+            if not path_re.fullmatch(base):
+                log("FATAL: restored database contains an unsafe panel base path")
+                sys.exit(1)
 
     existing_ws = ""
     try:
