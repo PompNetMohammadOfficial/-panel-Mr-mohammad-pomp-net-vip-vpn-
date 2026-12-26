@@ -146,6 +146,8 @@
             </div>
             <a-row type="flex" justify="center">
               <a-col span="24">
+                <a-alert v-if="loginError" type="error" show-icon :message="loginError" class="mb-10" />
+                <a-alert v-if="loginNotice" type="warning" show-icon :message="loginNotice" class="mb-10" />
                 <a-form @submit.prevent="login">
                   <a-space direction="vertical" size="middle">
                     <a-form-item>
@@ -218,34 +220,54 @@
         twoFactorCode: ""
       },
       twoFactorEnable: false,
+      loginError: "",
+      loginNotice: "",
       lang: "",
       animationStarted: false
     },
     async mounted() {
       this.lang = LanguageManager.getLanguage();
-      this.twoFactorEnable = await this.getTwoFactorEnable();
+      await this.getTwoFactorEnable();
     },
     methods: {
       async login() {
+        if (this.loadingStates.spinning) return;
+        this.loginError = "";
         this.loadingStates.spinning = true;
-        const msg = await HttpUtil.post('/login', this.user);
-        if (msg.success) {
-          location.href = basePath + 'panel/';
+        try {
+          const msg = await HttpUtil.post('/login', this.user);
+          if (msg && msg.success) {
+            location.href = basePath + 'panel/';
+            return;
+          }
+          this.loginError = (msg && msg.msg) || "ورود انجام نشد؛ نام کاربری، رمز عبور و کد دومرحله‌ای را بررسی کنید.";
+        } catch (error) {
+          this.loginError = "ارتباط با سرور برقرار نشد. اتصال را بررسی کنید و دوباره تلاش کنید.";
+        } finally {
+          this.loadingStates.spinning = false;
         }
-        this.loadingStates.spinning = false;
       },
       async getTwoFactorEnable() {
-        const msg = await HttpUtil.post('/getTwoFactorEnable');
-        if (msg.success) {
-          this.twoFactorEnable = msg.obj;
+        try {
+          const msg = await HttpUtil.post('/getTwoFactorEnable');
+          if (msg && msg.success) {
+            this.twoFactorEnable = Boolean(msg.obj);
+            this.loginNotice = "";
+            this.$nextTick(() => {
+              if (!this.animationStarted) {
+                this.animationStarted = true;
+                this.initHeadline();
+              }
+            });
+            return this.twoFactorEnable;
+          }
+          this.loginNotice = (msg && msg.msg) || "وضعیت ورود دومرحله‌ای دریافت نشد؛ اگر ورود دومرحله‌ای فعال است، کد آن را وارد کنید.";
+          return false;
+        } catch (error) {
+          this.loginNotice = "دریافت تنظیمات ورود با مشکل شبکه روبه‌رو شد. در صورت فعال بودن ورود دومرحله‌ای، کد را وارد کنید.";
+          return false;
+        } finally {
           this.loadingStates.fetched = true;
-          this.$nextTick(() => {
-            if (!this.animationStarted) {
-              this.animationStarted = true;
-              this.initHeadline();
-            }
-          });
-          return msg.obj;
         }
       },
       initHeadline() {
