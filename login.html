@@ -56,9 +56,8 @@
             </div>
           </template>
           <template v-else>
-            <section class="pomp-login-heart" aria-label="POMP NET MOHAMMAD social links">
+            <section class="pomp-login-heart" aria-label="POMP NET MOHAMMAD">
               <div class="pomp-heart-head">
-         </span>
                 <span class="pomp-heart-live" aria-hidden="true">
                   <svg viewBox="0 0 320 132" role="img" aria-label="ضربان قلب برند POMP NET">
                     <circle class="pomp-heart-ring" cx="160" cy="63" r="52"/>
@@ -70,19 +69,19 @@
                 <strong>💎 POMP NET MOHAMMAD ⚡</strong>
                 <small>NETWORK · AUTOMATION · DIGITAL ENGINEERING</small>
               </div>
-        </div>
             </section>
-            <section class="pomp-welcome" dir="rtl" aria-label="خوش‌آمدگویی POMP NET MOHAMMAD">
-              <div class="pomp-welcome-kicker">NETWORK · AUTOMATION · DIGITAL ENGINEERING</div>
-              <h2>فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال</h2>
-              <p>به فضای اختصاصی مدیریت شبکه و اشتراک‌های POMP NET MOHAMMAD وارد شوید.</p>
+            <section class="pomp-welcome" dir="rtl" aria-label="خوش‌آمدگویی">
+              <div class="pomp-greeting">سلام</div>
+              <div class="pomp-greeting-sub">به پنل اختصاصی</div>
+              <div class="pomp-greeting-brand">💎 POMP NET MOHAMMAD ⚡</div>
+              <div class="pomp-greeting-end">خوش آمدید</div>
             </section>
             <style>
-              .pomp-welcome{margin:0 auto 14px;padding:11px 12px;text-align:center;border:1px solid rgba(220,20,60,.22);border-radius:12px;background:var(--component-background,rgba(12,15,22,.82));box-shadow:0 5px 16px rgba(0,0,0,.12),inset 0 1px rgba(255,255,255,.04)}
-              .pomp-welcome-kicker{font-size:8px;letter-spacing:1.15px;color:var(--primary-color,#dc143c);font-weight:800}
-              .pomp-welcome h2{margin:5px 0 4px;color:#fff5f7;font-size:13px;font-weight:800;line-height:1.75}
-              .pomp-welcome p{margin:0;color:#d4cbd7;font-size:10px;line-height:1.8}
-              @media(prefers-reduced-motion:reduce){.pomp-welcome{scroll-behavior:auto}}
+              .pomp-welcome{margin:0 auto 18px;padding:13px 10px 15px;text-align:center;border:1px solid rgba(220,20,60,.24);border-radius:14px;background:var(--component-background,rgba(12,15,22,.82));box-shadow:0 6px 18px rgba(0,0,0,.14),inset 0 1px rgba(255,255,255,.04)}
+              .pomp-greeting{font-size:25px;font-weight:900;line-height:1.55;color:var(--text-color,#fff);margin-bottom:3px}
+              .pomp-greeting-sub{font-size:13px;font-weight:700;color:var(--text-color-secondary,#c5c5c5);line-height:1.8}
+              .pomp-greeting-brand{font-size:clamp(16px,4.2vw,20px);font-weight:900;letter-spacing:.25px;color:var(--primary-color,#dc143c);text-shadow:0 0 12px rgba(220,20,60,.28);line-height:1.9;direction:ltr}
+              .pomp-greeting-end{font-size:15px;font-weight:800;color:var(--text-color,#fff);line-height:1.8}
             </style>
             <div class="setting-section">
               <a-popover :overlay-class-name="themeSwitcher.currentTheme" title='{{ i18n "menu.settings" }}'
@@ -103,16 +102,6 @@
                 <a-button shape="circle" icon="setting"></a-button>
               </a-popover>
             </div>
-            <a-row type="flex" justify="center">
-              <a-col :style="{ width: '100%' }">
-                <h2 class="title headline zoom">
-                  <span class="words-wrapper">
-                    <b class="is-visible">{{ i18n "pages.login.hello" }}</b>
-                    <b>{{ i18n "pages.login.title" }}</b>
-                  </span>
-                </h2>
-              </a-col>
-            </a-row>
             <a-row type="flex" justify="center">
               <a-col span="24">
                 <a-form @submit.prevent="login">
