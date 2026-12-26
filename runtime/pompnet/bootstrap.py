@@ -110,13 +110,17 @@ def main():
         log("FATAL: invalid public domain; refusing to render proxy configuration")
         sys.exit(1)
     fast = turbo()
+    # Capture the previous public host before replacing it in persistent state.
+    # settings.ensure uses this value to refresh only POMP NET-managed subscription URLs;
+    # custom administrator URLs remain untouched.
+    previous_domain = st.get("domain", "")
     st.update({"base": base, "ws": ws, "domain": dom, "region": region(), "turbo": fast, "nginx_safe": False})
 
     # 3) settings + inbound
     c = db()
     with c:
         c.execute("PRAGMA journal_mode=WAL")
-        S.ensure(c, base, dom, st.get('domain', ''))
+        S.ensure(c, base, dom, previous_domain)
         XT.ensure(c, fast)
         iid, _ = IB.ensure(c, dom, ws, fast, st.get("clients"))
         xhttp_id, xhttp_path, _ = XH.ensure(c, dom, st.get("xhttp_path") or "/pomp-xhttp")

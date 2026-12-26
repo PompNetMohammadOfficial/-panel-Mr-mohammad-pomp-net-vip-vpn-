@@ -6,6 +6,7 @@ on:
     paths:
       - "Dockerfile"
       - "runtime/pompnet/**"
+      - "tests/**"
       - "railway.json"
       - "login.html"
       - "index.html"
@@ -119,6 +120,9 @@ jobs:
             exit 1
           fi
           jq -e '.build.builder == "DOCKERFILE" and .deploy.healthcheckPath == "/healthz" and .deploy.numReplicas == 1' railway.json >/dev/null
+
+      - name: Test subscription URL migration and administrator override preservation
+        run: python3 -m unittest discover -s tests -v
 
       - name: Build POMP NET image with transferred runtime
         run: docker build --pull -t pomp-net-mohammad:ci .
