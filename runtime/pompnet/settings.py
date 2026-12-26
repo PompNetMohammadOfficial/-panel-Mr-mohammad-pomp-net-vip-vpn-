@@ -21,7 +21,7 @@ SOFT = {  # only set when empty, so the admin can still change them
 }
 
 
-def ensure(c, base, dom):
+def ensure(c, base, dom, old_domain=''):
     changed = []
     for k, v in wanted(base, dom).items():
         # Existing administrator choices (especially subscription routes) are retained.
@@ -30,6 +30,18 @@ def ensure(c, base, dom):
     for k, v in SOFT.items():
         if not get_setting(c, k):
             set_setting(c, k, v)
+    # Keep a custom administrator subscription URI, but refresh our own generated URL
+    # when the public domain changes or becomes known for the first time.
+    sub_path = get_setting(c, "subPath", "/sub/") or "/sub/"
+    sub_path = "/" + sub_path.strip("/") + "/"
+    sub_uri = get_setting(c, "subURI", "") or ""
+    old_managed_uri = ("https://" + old_domain + sub_path) if old_domain else ""
+    if dom:
+        wanted_uri = "https://" + dom + sub_path
+        if not sub_uri or sub_uri == old_managed_uri or sub_uri == ("https://" + dom + "/sub/"):
+            if sub_uri != wanted_uri:
+                set_setting(c, "subURI", wanted_uri)
+                changed.append("subURI")
     # one-time upgrade of values that were our own earlier defaults (admin choices stay untouched)
     if get_setting(c, "subTitle") in OLD_REMARKS:
         set_setting(c, "subTitle", INBOUND_REMARK)
