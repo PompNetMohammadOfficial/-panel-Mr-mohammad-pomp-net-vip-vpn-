@@ -42,21 +42,33 @@ jobs:
           python3 -m compileall -q runtime/pompnet
           grep -Fq '💎 POMP NET MOHAMMAD ⚡' login.html
           grep -Fq 'pomp-login-brand' login.html
-          grep -Fq 'pomp-auth-shell' login.html
-          grep -Fq 'pomp-heart-trace' login.html
+          grep -Fq 'pomp-login-panel' login.html
+          grep -Fq 'pomp-login-mark' login.html
           grep -Fq 'pomp-dashboard-heartbeat' index.html
           grep -Fq 'pomp-dashboard-trace' index.html
-          grep -Fq 'animation:pomp-ecg' login.html
           grep -Fq 'finally {' login.html
           grep -Fq 'catch (error)' login.html
           grep -Fq 'this.loadingStates.fetched = true' login.html
           grep -Fq 'loginError' login.html
-          grep -Fq 'loginNotice' login.html
-          grep -Fq -- '--pomp-accent:#dc143c' login.html
-          grep -Fq 'class="pomp-heart-trace"' login.html
-          grep -Fq 'animation:pomp-ecg 2.1s linear infinite' login.html
-          grep -Fq 'animation:pomp-heart-beat 1.05s ease-in-out infinite' login.html
-          grep -Fq 'rgba(220,20,60,.19)' login.html
+          grep -Fq "HttpUtil.post('/login', this.user)" login.html
+          grep -Fq "HttpUtil.post('/getTwoFactorEnable')" login.html
+          grep -Fq "location.href = basePath + 'panel/'" login.html
+          grep -Fq 'autocomplete="current-password"' login.html
+          grep -Fq 'v-if="twoFactorEnable"' login.html
+          grep -Fq 'pomp-login-trace' login.html
+          grep -Fq 'pomp-welcome' login.html
+          grep -Fq 'سلام' login.html
+          grep -Fq 'به پنل اختصاصی' login.html
+          grep -Fq 'خوش آمدید' login.html
+          grep -Fq 'document.title = "💎 POMP NET MOHAMMAD ⚡"' login.html
+          grep -Fq 'https://t.me/NovaTunneli' login.html
+          grep -Fq 'https://t.me/pompnet' login.html
+          grep -Fq 'https://t.me/pompnett' login.html
+          grep -Fq 'https://instagram.com/mohammad_panel_pomp_net' login.html
+          grep -Fq 'https://youtube.com/@pompnetmohammad_m' login.html
+          grep -Fq 'کدنویسی و توسعه توسط تیم POMP NET MOHAMMAD' login.html
+          grep -Fq '.ant-menu-item' index.html
+          grep -Fq '.ant-card-body{padding:12px}' index.html
           grep -Fq 'POMP_NET_ADMIN' SETUP-FA.md
           grep -Fq 'رمز تصادفی قوی' SETUP-FA.md
           grep -Fq 'دیتابیس موجود' SETUP-FA.md
@@ -67,17 +79,20 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("login.html").read_text()
-          start = html.index('<section class="pomp-welcome"')
-          end = html.index("</section>", start)
-          welcome = html[start:end]
-          words = ["سلام", "به پنل اختصاصی", "💎 POMP NET MOHAMMAD ⚡", "خوش آمدید"]
-          positions = [welcome.find(word) for word in words]
-          assert all(p >= 0 for p in positions) and positions == sorted(positions), positions
+          required = [
+              '<h2 class="title headline zoom">',
+              '@submit.prevent="login"',
+              'HttpUtil.post(\'/login\', this.user)',
+              'HttpUtil.post(\'/getTwoFactorEnable\')',
+              'autocomplete="username"',
+              'autocomplete="current-password"',
+              'v-if="twoFactorEnable"',
+              "location.href = basePath + 'panel/'",
+          ]
+          missing = [item for item in required if item not in html]
+          assert not missing, f"Native upstream login flow missing: {missing}"
+          assert "MutationObserver" not in html, "Input-style MutationObserver must not override native Ant Design behavior"
           PY
-          if grep -Fq 'به پنل اختصاصی POMP NET MOHAMMAD خوش آمدید' login.html; then
-            echo "Old generic login welcome copy remains"
-            exit 1
-          fi
           grep -Fq 'POMP NET MOHAMMAD' index.html
           grep -Fq 'POMP NET MOHAMMAD' runtime/pompnet/sub.html
           grep -Fq "pompnet:'POMP NET MOHAMMAD'" runtime/pompnet/sub.html
@@ -126,8 +141,22 @@ jobs:
           set -euo pipefail
           set -x
           docker volume create pomp-smoke-data >/dev/null
+          # A production-like container without a real mount must refuse to start.
+          if docker run --rm --name pomp-no-volume \
+            -e RAILWAY_ENVIRONMENT_NAME=production \
+            -e RAILWAY_VOLUME_MOUNT_PATH=/etc/x-ui \
+            -e PORT=8080 -e PORT_INTERNAL=8080 \
+            pomp-net-mohammad:ci >/tmp/pomp-no-volume.log 2>&1; then
+            echo "Production container incorrectly started without a persistent volume"
+            cat /tmp/pomp-no-volume.log
+            exit 1
+          fi
+          grep -q 'requires a Railway persistent volume' /tmp/pomp-no-volume.log
+          echo "PASS: production startup blocks without persistent volume"
           docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
             -e PORT=8080 -e PORT_INTERNAL=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
+            -e RAILWAY_ENVIRONMENT_NAME=production -e RAILWAY_VOLUME_NAME=pomp-smoke-data \
+            -e RAILWAY_VOLUME_MOUNT_PATH=/etc/x-ui \
             -e XUI_PANEL_PATH=ci-panel -e XUI_USERNAME=ci-admin \
             -e XUI_PASSWORD='CI-only-NotARealSecret-93841' -e JX_TURBO=off \
             pomp-net-mohammad:ci
@@ -311,13 +340,23 @@ jobs:
           ws_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(stream_settings,'$.wsSettings.path') FROM inbounds WHERE remark='💎 POMP NET MOHAMMAD | VIP · VLESS WS';")
           xhttp_before=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT id || ':' || port || ':' || json_extract(settings,'$.clients[0].id') || ':' || json_extract(settings,'$.clients[0].subId') || ':' || json_extract(stream_settings,'$.xhttpSettings.path') FROM inbounds WHERE tag='inbound-pompnet-xhttp';")
           [ -n "$ws_before" ] && [ -n "$xhttp_before" ]
-          docker restart pomp-smoke >/dev/null
+          # Recreate the container from scratch while reusing the exact same named volume.
+          # This proves DB and client identity live on persistent storage, not the container layer.
+          docker rm -f pomp-smoke >/dev/null
+          docker run -d --name pomp-smoke -p 8080:8080 -v pomp-smoke-data:/etc/x-ui \
+            -e PORT=8080 -e PORT_INTERNAL=8080 -e RAILWAY_PUBLIC_DOMAIN=ci.example \
+            -e RAILWAY_ENVIRONMENT_NAME=production -e RAILWAY_VOLUME_NAME=pomp-smoke-data \
+            -e RAILWAY_VOLUME_MOUNT_PATH=/etc/x-ui \
+            -e XUI_PANEL_PATH=ci-panel -e XUI_USERNAME=ci-admin \
+            -e XUI_PASSWORD='CI-only-NotARealSecret-93841' -e JX_TURBO=off \
+            pomp-net-mohammad:ci >/dev/null
+          code=""
           for i in $(seq 1 90); do
             code=$(curl --max-time 3 -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/healthz || true)
             [ "$code" = "200" ] && break
             sleep 2
           done
-          [ "$code" = "200" ] || { echo "Health failed after restart"; exit 1; }
+          [ "$code" = "200" ] || { echo "Health failed after container recreation with persistent volume"; docker logs pomp-smoke || true; exit 1; }
           admin_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT username FROM users ORDER BY id LIMIT 1;")
           inbounds_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM inbounds;")
           clients_after=$(docker exec pomp-smoke sqlite3 /etc/x-ui/x-ui.db "SELECT COUNT(*) FROM client_traffics;")

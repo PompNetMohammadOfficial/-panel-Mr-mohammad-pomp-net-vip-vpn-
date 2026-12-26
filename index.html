@@ -45,6 +45,33 @@
   .pomp-dashboard-credit small{display:block;direction:ltr;font-size:9px;letter-spacing:1px;opacity:.7}
   @media(prefers-reduced-motion:reduce){.pomp-dashboard-credit *{animation:none!important}}
 
+/* Compact dashboard cards and navigation controls for phone screens. */
+.index-page .ant-menu-item,
+.index-page .ant-menu-submenu-title{
+  min-height:36px!important;height:36px!important;line-height:36px!important;
+  padding-inline:12px!important;font-size:12px!important
+}
+.index-page .ant-menu-sub .ant-menu-item{
+  min-height:32px!important;height:32px!important;line-height:32px!important;
+  padding-inline:28px!important;font-size:11px!important
+}
+.index-page .ant-menu-item .anticon,
+.index-page .ant-menu-submenu-title .anticon{font-size:14px!important}
+.index-page .ant-card-head{min-height:40px;padding:0 12px}
+.index-page .ant-card-head-title{padding:10px 0;font-size:13px}
+.index-page .ant-card-body{padding:12px}
+.index-page .ant-card-actions>li{margin:7px 0}
+.index-page .ant-card-actions>li>a{font-size:11px}
+.index-page .ant-card-actions .anticon{font-size:14px}
+.index-page .ant-tag{margin:2px 3px 2px 0;font-size:10px;line-height:19px;padding:0 6px}
+.index-page .ant-statistic-title{font-size:11px;margin-bottom:3px}
+.index-page .ant-statistic-content{font-size:17px}
+@media(max-width:480px){
+  .index-page .ant-card-body{padding:10px}
+  .index-page .ant-card-head{padding:0 10px}
+  .index-page .ant-menu-item,.index-page .ant-menu-submenu-title{padding-inline:10px!important}
+}
+
 /* POMP NET dashboard heartbeat: a visual signature, never a fake server status. */
 .pomp-dashboard-heartbeat{width:min(100% - 24px,720px);margin:0 auto 14px;padding:10px 14px 8px;overflow:hidden;border:1px solid rgba(220,20,60,.35);border-radius:16px;background:radial-gradient(ellipse at 50% 50%,rgba(220,20,60,.13),transparent 72%),linear-gradient(135deg,#10070b,#09090d);box-shadow:0 8px 26px rgba(90,0,20,.16),inset 0 1px rgba(255,255,255,.06)}
 .pomp-dashboard-heartbeat svg{display:block;width:100%;height:auto;max-height:92px;overflow:visible}
