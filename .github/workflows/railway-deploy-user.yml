@@ -47,7 +47,7 @@ jobs:
           set -euo pipefail
           for pair in "Project:$PROJECT_ID" "Environment:$ENVIRONMENT_ID" "Service:$SERVICE_ID"; do
             value="${pair#*:}"
-            if ! [[ "$value" =~ ^[0-9a-fA-F-]{36}$ ]]; then
+            if ! [[ "$value" =~ ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$ ]]; then
               echo "::error::Invalid ${pair%%:*} ID. Copy the UUID from your own Railway project."
               exit 1
             fi
