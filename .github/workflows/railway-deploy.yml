@@ -1,18 +1,17 @@
 name: POMP NET MOHAMMAD — Railway deployment
 
 on:
+  # Production deploys are intentionally manual-only. Merging to main must never deploy.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "Dockerfile"
-      - "runtime/pompnet/**"
-      - "railway.json"
-      - "login.html"
-      - "index.html"
-      - "subpage.html"
-      - "sjTelegram.html"
-      - ".github/workflows/railway-deploy.yml"
+    inputs:
+      confirm_production:
+        description: "Type yes to authorize a production deployment after backup and volume checks"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
 
 permissions:
   contents: read
@@ -27,6 +26,18 @@ jobs:
     environment: production
     timeout-minutes: 45
     steps:
+      - name: Require explicit production confirmation
+        env:
+          CONFIRM_PRODUCTION: ${{ inputs.confirm_production }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${CONFIRM_PRODUCTION:-no}" != "yes" ]; then
+            echo "::error::Production deployment blocked. Select confirm_production=yes only after backup, persistent-volume and rollback checks."
+            exit 1
+          fi
+          echo "Explicit production confirmation received."
+
       - name: Checkout POMP NET source
         uses: actions/checkout@v4
 
