@@ -116,7 +116,7 @@ def main():
     c = db()
     with c:
         c.execute("PRAGMA journal_mode=WAL")
-        S.ensure(c, base, dom)
+        S.ensure(c, base, dom, st.get('domain', ''))
         XT.ensure(c, fast)
         iid, _ = IB.ensure(c, dom, ws, fast, st.get("clients"))
         xhttp_id, xhttp_path, _ = XH.ensure(c, dom, st.get("xhttp_path") or "/pomp-xhttp")
