@@ -38,10 +38,18 @@ jobs:
           set -euo pipefail
           bash -n runtime/pompnet/init.sh
           python3 -m compileall -q runtime/pompnet
-          grep -Fq 'POMP NET MOHAMMAD' login.html
-          grep -Fq 'فراتر از اتصال؛ مهندسیِ تجربه‌های دیجیتال' login.html
-          grep -Fq 'NETWORK · AUTOMATION · DIGITAL ENGINEERING' login.html
-          grep -Fq '.pomp-welcome h2{margin:5px 0 4px;color:#fff5f7;font-size:13px' login.html
+          grep -Fq '💎 POMP NET MOHAMMAD ⚡' login.html
+          grep -Fq 'pomp-login-brand' login.html
+          grep -Fq 'pomp-auth-shell' login.html
+          grep -Fq 'pomp-heart-trace' login.html
+          grep -Fq 'animation:pomp-ecg' login.html
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("login.html").read_text()
+          words = ["سلام", "به پنل اختصاصی", "💎 POMP NET MOHAMMAD ⚡", "خوش آمدید"]
+          positions = [html.find(word) for word in words]
+          assert all(p >= 0 for p in positions) and positions == sorted(positions), positions
+          PY
           if grep -Fq 'به پنل اختصاصی POMP NET MOHAMMAD خوش آمدید' login.html; then
             echo "Old generic login welcome copy remains"
             exit 1
