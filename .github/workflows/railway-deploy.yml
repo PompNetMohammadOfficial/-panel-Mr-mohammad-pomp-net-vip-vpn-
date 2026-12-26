@@ -29,7 +29,8 @@ jobs:
       - name: Checkout POMP NET source
         uses: actions/checkout@v4
 
-      - name: Validate deployment credentials
+      - name: Check Railway deployment credentials
+        id: railway_credentials
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
@@ -38,21 +39,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          missing=""
           for name in RAILWAY_TOKEN RAILWAY_PROJECT_ID RAILWAY_ENVIRONMENT_ID RAILWAY_SERVICE_ID; do
             if [ -z "${!name:-}" ]; then
-              echo "::error::Missing GitHub Actions secret: $name"
-              exit 1
+              missing="$missing $name"
             fi
           done
-          echo "Railway credentials are present (values are not printed)."
+          if [ -n "$missing" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Railway deployment skipped. Add these GitHub Actions secrets to enable automatic deployment:$missing"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            echo "Railway deployment credentials are present (values are not printed)."
+          fi
 
       - name: Install Railway CLI
+        if: steps.railway_credentials.outputs.ready == 'true'
         run: |
           set -euo pipefail
           npm install --global @railway/cli
           railway --version
 
       - name: Deploy POMP NET MOHAMMAD panel
+        if: steps.railway_credentials.outputs.ready == 'true'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
           RAILWAY_PROJECT_ID: ${{ secrets.RAILWAY_PROJECT_ID }}
@@ -68,4 +77,13 @@ jobs:
             -m "Deploy POMP NET MOHAMMAD panel"
 
       - name: Deployment result
-        run: echo "Railway CLI completed successfully. Verify the service health, persistent volume, domain and V2Ray client connectivity before announcing production handoff."
+        if: always()
+        env:
+          RAILWAY_READY: ${{ steps.railway_credentials.outputs.ready }}
+        shell: bash
+        run: |
+          if [ "$RAILWAY_READY" = "true" ]; then
+            echo "Railway CLI completed. Verify health, persistent volume, domain and V2Ray client connectivity before production handoff."
+          else
+            echo "No Railway deployment was performed. Add the four documented GitHub Actions secrets to enable it."
+          fi
