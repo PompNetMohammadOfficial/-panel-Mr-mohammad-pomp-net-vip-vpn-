@@ -190,7 +190,9 @@ def prune():
 
 
 def main():
-    log("guardian online | tick %ss | turbo %s" % (TICK, "ON" if FAST else "off"))
+    log("guardian online | tick %ss | turbo %s | warmup 20s" % (TICK, "ON" if FAST else "off"))
+    # Let the panel finish startup migrations before the guardian reads or writes SQLite.
+    time.sleep(20)
     n = 0
     while True:
         try:
